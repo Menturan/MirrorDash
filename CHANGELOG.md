@@ -35,6 +35,10 @@ There are two kinds of releases:
 - The OS image's own scripts, which run with full rights, no longer read or write through a link the MirrorDash app could put in its folder, nor run what such a file holds; the screen-brightness rule lets only a brightness through.
 - The script that opens the home network to modules takes only plain addresses: an address with extra text after it can no longer change the mirror's other firewall rules.
 
+### App
+
+- **A module keeps its home-network access when a name lookup fails once**: when the address of a `lan-url` host (such as `homeassistant.local`, found through mDNS) can't be looked up, which happens now and then on a weak Wi-Fi, the mirror keeps the last addresses it found instead of cutting the module off for ten minutes. A lookup that works always replaces them, and a name never found yet (a mirror that starts while the lookup fails) is tried again every 30 seconds instead of every ten minutes.
+
 ## [0.21.1] - 2026-11-27
 
 ### App

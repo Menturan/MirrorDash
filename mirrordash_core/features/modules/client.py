@@ -607,9 +607,10 @@ class ModuleHost:
             self.lan = await lan.apply(modules, self._uids, self.lan)
 
     async def _refresh_lan(self) -> None:
-        # ponytail: a lan-url host that moves to another address is found again within lan.LAN_REFRESH seconds
+        # ponytail: a lan-url host that moves to another address is found again within lan.LAN_REFRESH seconds,
+        # one never found yet (a boot on flaky mDNS) within lan.LAN_RETRY
         while True:
-            await asyncio.sleep(lan.LAN_REFRESH)
+            await asyncio.sleep(lan.next_refresh())
             try:
                 modules = {k: v for k, v in merged_instances(load_config()).items() if k not in self.paused}
                 await self._apply_lan(modules)

@@ -608,6 +608,52 @@ async def test_lan_access_is_what_the_owner_typed_on_the_home_network(tmp_path, 
         {"url": "http://192.168.1.20:8123"})
 
 
+@pytest.mark.asyncio
+async def test_lan_lookup_that_fails_keeps_the_last_known_addresses(monkeypatch):
+    """A failed lookup (flaky mDNS) keeps the name's last answer, so the module keeps its access; a successful
+    one is the truth, even when it holds no home address."""
+    import socket
+
+    from mirrordash_core.features.modules import lan
+
+    monkeypatch.setattr(lan, "_last_addresses", {})
+    monkeypatch.setattr(lan, "_never_found", set())
+    answers = []
+
+    async def getaddrinfo(host, *args, **kwargs):
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, 0)) for ip in answer]
+
+    monkeypatch.setattr(asyncio.get_running_loop(), "getaddrinfo", getaddrinfo)
+
+    async def look_up():
+        return (await lan.lan_addresses({"ha.local"}))["ha.local"]
+
+    assert lan.next_refresh() == lan.LAN_REFRESH
+    answers[:] = [OSError("mDNS")]
+    assert await look_up() == []  # no history
+    assert lan.next_refresh() == lan.LAN_RETRY  # never found: look again soon
+    answers[:] = [["192.168.1.20"], OSError("mDNS"), TimeoutError()]
+    assert await look_up() == ["192.168.1.20"]
+    assert lan.next_refresh() == lan.LAN_REFRESH
+    assert await look_up() == ["192.168.1.20"]  # failed: kept
+    assert await look_up() == ["192.168.1.20"]
+    answers[:] = [["192.168.1.21"]]
+    assert await look_up() == ["192.168.1.21"]  # a new answer replaces it
+    answers[:] = [["8.8.8.8"], OSError("mDNS")]
+    assert await look_up() == []  # a successful answer without home addresses is the truth
+    assert await look_up() == []
+    assert lan.next_refresh() == lan.LAN_REFRESH  # it was found once: no quick retry
+
+    answers[:] = [OSError("mDNS")]
+    assert (await lan.lan_addresses({"nas.local"}))["nas.local"] == []
+    assert lan.next_refresh() == lan.LAN_RETRY
+    assert await lan.lan_addresses(set()) == {}  # taken out of the settings
+    assert lan.next_refresh() == lan.LAN_REFRESH
+
+
 async def _until(check, timeout=5.0):
     for _ in range(int(timeout / 0.02)):
         if check():

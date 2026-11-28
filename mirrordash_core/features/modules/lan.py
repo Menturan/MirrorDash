@@ -22,7 +22,10 @@ logger = logging.getLogger("mirrordash.core.modules.client")
 
 LAN_HELPER = "/usr/local/bin/mirrordash-module-network"  # an OS image file; the home-network addresses per module
 LAN_REFRESH = 600  # seconds between looking up the lan-url hosts again (a DHCP address can change)
+LAN_RETRY = 30  # seconds before looking again while a name has never been found (a mirror that boots on flaky mDNS)
 LAN_ADDRESS_LIMIT = 64  # the helper's
+_last_addresses: dict[str, list[str]] = {}  # what each name last resolved to: a failed lookup keeps it
+_never_found: set[str] = set()  # names whose every lookup so far failed: the refresh comes back after LAN_RETRY
 
 
 def lan_hosts(modules: dict) -> dict[str, set[str]]:
@@ -64,23 +67,37 @@ async def lan_addresses(hosts: set[str]) -> dict[str, list[str]]:
     """The home-network addresses each name has now (an IP as is, a name looked up, mDNS too)."""
     loop = asyncio.get_running_loop()
 
-    async def lookup(host: str) -> list:  # all at once: one name that doesn't answer holds the modules' start 5 s, not 5 s each
+    async def lookup(host: str) -> list | None:  # all at once: one name that doesn't answer holds the modules' start 5 s, not 5 s each
         try:
             return await asyncio.wait_for(loop.getaddrinfo(host, None, type=socket.SOCK_STREAM), 5)
         except (OSError, TimeoutError, UnicodeError):
-            logger.warning(f"Could not look up {host} for a module's home-network address")
-            return []
+            return None
 
     names = sorted(hosts)
+    _never_found.intersection_update(hosts)  # a name taken out of the settings no longer keeps the refresh quick
     found = {}
     for host, infos in zip(names, await asyncio.gather(*map(lookup, names)), strict=True):
+        if infos is None:  # mDNS on a flaky Wi-Fi fails now and then: the address hasn't changed, so keep its access
+            known = _last_addresses.get(host, [])
+            if host not in _last_addresses:
+                _never_found.add(host)
+            logger.warning(f"Could not look up {host} for a module's home-network address"
+                           + (f", kept the last known: {', '.join(known)}" if known else ""))
+            found[host] = known
+            continue
         addresses = set()
         for *_, sockaddr in infos:
             ip = ipaddress.ip_address(sockaddr[0].split("%")[0])
             if is_home_address(ip):
                 addresses.add(str(ip))
-        found[host] = sorted(addresses)
+        found[host] = _last_addresses[host] = sorted(addresses)
+        _never_found.discard(host)
     return found
+
+
+def next_refresh() -> int:
+    """Seconds until the lan-url hosts are looked up again: sooner while one has never been found."""
+    return LAN_RETRY if _never_found else LAN_REFRESH
 
 
 async def apply(modules: dict, uids: dict[str, int], current: list[str] | None) -> list[str] | None:
