@@ -1617,15 +1617,19 @@ def test_the_usb_switch(client):
 def test_update_check_lists_module_updates_and_when_it_checked(client, monkeypatch):
     """The same check asks about every module (fresh within a minute) and says when; Update All asks again
     itself and installs every update in one go, so MirrorDash restarts once."""
+    import time
     from datetime import datetime
+    from types import SimpleNamespace
 
     from mirrordash_core.features.modules import routes as module_routes
     from mirrordash_core.features.updates import known
     news = {"module_name": "mirrordash_news", "package_name": "mirrordash-news", "current_version": "1.2.0",
             "latest_version": "1.2.1", "target": "git+https://github.com/Menturan/mirrordash-news@v1.2.1", "notes": False}
-    checked = datetime.now().replace(hour=0, minute=5).timestamp()  # earlier today: the oldest answer counts
+    now = datetime(2026, 3, 11, 12, 0).timestamp()  # a fixed clock: the real one at 00:01 put "now" before 00:05
+    checked = datetime(2026, 3, 11, 0, 5).timestamp()  # earlier today: the oldest answer counts
     module_updates = AsyncMock(return_value=([news], checked))
     monkeypatch.setattr(known, "module_updates", module_updates)
+    monkeypatch.setattr(known, "time", SimpleNamespace(time=lambda: now, monotonic=time.monotonic))
     monkeypatch.setattr(known, "check_core_update", AsyncMock(return_value={"current_version": "0.9.0", "latest_version": "0.9.0", "update_available": False}))
     monkeypatch.setattr(known, "check_os_update", AsyncMock(return_value={"supported": False}))
     key = {"X-API-Key": "secret"}
