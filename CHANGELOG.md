@@ -9,10 +9,6 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
-### App
-
-- **`<name>.local` keeps working on Wi-Fi routers that delay multicast to the mirror**: the mirror now repeats its address on the home network every 30 seconds, so phones and computers have it at hand instead of waiting for a query that arrives late.
-
 ### OS image
 
 - **No going back to an older system**: a system update older than the one the mirror runs is refused, so an update can't take the mirror back to a version with a known security hole. Installing the same version again still works, and the update page says why it was refused.
@@ -38,6 +34,12 @@ There are two kinds of releases:
 - Modules can play sound, such as a radio module, through the 3.5 mm jack or a screen's own speakers over HDMI. None of them can listen to a microphone, also one plugged in later.
 - The OS image's own scripts, which run with full rights, no longer read or write through a link the MirrorDash app could put in its folder, nor run what such a file holds; the screen-brightness rule lets only a brightness through.
 - The script that opens the home network to modules takes only plain addresses: an address with extra text after it can no longer change the mirror's other firewall rules.
+
+## [0.21.3] - 2026-11-30
+
+### App
+
+- **`<name>.local` keeps working on Wi-Fi routers that delay multicast to the mirror**: the mirror now repeats its address on the home network every 30 seconds, so phones and computers have it at hand instead of waiting for a query that arrives late.
 
 ## [0.21.2] - 2026-11-29
 
