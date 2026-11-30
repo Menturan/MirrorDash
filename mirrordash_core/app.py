@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from mirrordash_core import admin
+from mirrordash_core import admin, local_names
 from mirrordash_core.admin import PACKAGE_DIR, write_local_token
 from mirrordash_core.event_bus import event_bus
 from mirrordash_core.features.api import api as api_v1
@@ -51,6 +51,7 @@ logger = logging.getLogger("mirrordash.core.app")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    local_names.install(query=True)  # first: everything below that connects by name (#70)
     write_local_token()
     system_settings.apply_saved_system_settings_at_startup()
     updates_service.turn_modules_back_on_after_rollback()

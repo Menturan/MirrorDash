@@ -26,6 +26,7 @@ class Connection:
         self.key: str | None = None  # an instance's settings_key
         self.html: str | None = None  # its last card, sent again when the screen reloads
         self.running = False
+        self.hosts_sent: dict[str, list[str]] = {}  # the lan-url names' addresses last sent to it (local_names.py)
         self.started = time.monotonic()
         self.module = ""  # an instance's module (its package name): the start of its public events' names
         self.published: collections.deque[float] = collections.deque(maxlen=EVENT_RATE_PER_SECOND)  # when, the last ones

@@ -24,6 +24,7 @@ import threading
 
 from fastapi import APIRouter, FastAPI
 
+from mirrordash_core import local_names
 from mirrordash_core.event_bus import event_bus
 from mirrordash_core.features.hardware.gpio import GpioLines
 from mirrordash_core.features.modules.choices import setting_choices
@@ -208,6 +209,14 @@ async def read_lines(reader: asyncio.StreamReader, handle) -> None:
         logger.warning(f"The connection to the core ended: {e}")
 
 
+def known_hosts(value) -> dict[str, list[str]]:
+    """The core's answers for the instance's lan-url names (local_names.set_known), what isn't a name with a list of addresses left out."""
+    if not isinstance(value, dict):
+        return {}
+    return {name: list(addresses) for name, addresses in value.items()
+            if isinstance(name, str) and isinstance(addresses, list) and all(isinstance(a, str) for a in addresses)}
+
+
 class Host:
     """One instance's connection from the core, and the module it runs (in the instance's own process)."""
 
@@ -250,6 +259,8 @@ class Host:
         kind = message.get("t")
         if kind == "start":
             self._spawn(self._start(message))
+        elif kind == "hosts":
+            local_names.set_known(known_hosts(message.get("hosts")))
         elif kind == "awake":
             self.link.awake.set() if message.get("on") else self.link.awake.clear()
             self._spawn(self.loader.shown(self.link.awake.is_set() and not self.link.hidden))
@@ -284,6 +295,7 @@ class Host:
             self.link.gen = message.get("gen", 0)
             self.link.awake.set() if message.get("awake", True) else self.link.awake.clear()
             self.link.hidden = message.get("hidden") is True
+            local_names.set_known(known_hosts(message.get("hosts")))
             await self.loader.start_modules(message.get("modules") or {}, message.get("globals") or {})
             await self.loader.shown(self.link.awake.is_set() and not self.link.hidden)
             await self.link.send({"t": "status", "gen": self.link.gen, "running": sorted(self.loader.tasks)})
@@ -329,6 +341,7 @@ class Host:
 async def instance_main(stream: socket.socket, fds: socket.socket, instance: str) -> None:
     """One module instance, as its own user: the core's connection for it and the module (which adds its
     own folder only: ModuleLoader.start_modules)."""
+    local_names.install(query=False)  # before a module is imported: it only gets the core's answers (#70)
     reader, writer = await asyncio.open_unix_connection(sock=stream, limit=LINE_LIMIT)
     host = Host(reader, writer)
     threading.Thread(target=receive_fds, args=(fds, host.link, asyncio.get_running_loop()), daemon=True).start()

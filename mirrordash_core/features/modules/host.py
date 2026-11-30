@@ -16,7 +16,8 @@ sends one end of each over the second connection (<socket>.fds, SOCK_SEQPACKET) 
 process the forkserver makes for it gets them, so its connection is who it is. Over it, the host protocol
 for that one instance (Host):
 
-  core -> instance  start {gen, modules, globals, awake, hidden}  start it with these settings
+  core -> instance  start {gen, modules, globals, awake, hidden, hosts}  start it with these settings
+                    hosts {hosts}                           its lan-url names' addresses, as the core found them (local_names.py)
                     awake {on}                              the screen went on or off
                     hidden {on}                             the screen hides its card (schedule, privacy mode)
                     event {name, data}                      a hardware event for the modules' event bus

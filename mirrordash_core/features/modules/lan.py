@@ -95,6 +95,11 @@ async def lan_addresses(hosts: set[str]) -> dict[str, list[str]]:
     return found
 
 
+def known_addresses(names: set[str]) -> dict[str, list[str]]:
+    """Each name's last known addresses (what the core found, ARCHITECTURE #70); a name never found is left out."""
+    return {name: list(_last_addresses[name]) for name in sorted(names) if _last_addresses.get(name)}
+
+
 def next_refresh() -> int:
     """Seconds until the lan-url hosts are looked up again: sooner while one has never been found."""
     return LAN_RETRY if _never_found else LAN_REFRESH

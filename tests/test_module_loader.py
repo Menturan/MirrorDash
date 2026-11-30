@@ -1289,3 +1289,57 @@ def test_children_keep_the_module_folder_when_their_home_changes(kind, tmp_path,
     for pair in pairs:
         for s in pair:
             s.close()
+
+
+# The core's answers for an instance's lan-url names (local_names.py, ARCHITECTURE #70)
+
+def _host_with_one_instance(monkeypatch, tmp_path):
+    from mirrordash_core.features.modules import client as client_module
+    from mirrordash_core.features.modules import lan
+    schemas = {"md_ha": {"properties": {"url": {"type": "string", "format": "lan-url"}}}}
+    config = {"globals": {}, "modules": {"ha": {"module": "md_ha", "url": "http://homeassistant.local:8123"}}}
+    monkeypatch.setattr(client_module, "load_config", lambda: config)
+    monkeypatch.setattr("mirrordash_core.features.modules.schema._installed_module_schemas", lambda: schemas)
+    monkeypatch.setattr(lan, "_last_addresses", {"homeassistant.local": ["192.168.1.20"], "other.local": ["10.0.0.1"]})
+    core = client_module.ModuleHost()
+    conn = MagicMock(send=AsyncMock(), hosts_sent={})
+    return client_module, lan, config, core, conn
+
+
+@pytest.mark.asyncio
+async def test_the_start_message_and_a_changed_refresh_carry_the_instances_hosts(monkeypatch, tmp_path):
+    _, lan, config, core, conn = _host_with_one_instance(monkeypatch, tmp_path)
+    core._open_instance = AsyncMock(return_value=conn)
+    core._serve = AsyncMock()
+    await core._start("ha", config["modules"]["ha"], {}, True)
+    await asyncio.sleep(0)
+    start = conn.send.await_args.args[0]
+    assert start["t"] == "start" and start["hosts"] == {"homeassistant.local": ["192.168.1.20"]}
+    assert conn.hosts_sent == start["hosts"]
+
+    core._instances["ha"] = conn
+    conn.send.reset_mock()
+    await core._send_hosts()
+    conn.send.assert_not_awaited()  # nothing changed
+
+    lan._last_addresses["homeassistant.local"] = ["192.168.1.21"]
+    await core._send_hosts()
+    conn.send.assert_awaited_once_with({"t": "hosts", "hosts": {"homeassistant.local": ["192.168.1.21"]}})
+    await core._send_hosts()
+    conn.send.assert_awaited_once()  # and not again
+
+
+@pytest.mark.asyncio
+async def test_an_instance_gives_the_cores_answers_to_local_names(monkeypatch):
+    from mirrordash_core import local_names
+    from mirrordash_core.features.modules.instance import Host
+    seen = []
+    monkeypatch.setattr(local_names, "set_known", seen.append)
+    host = Host(MagicMock(), MagicMock())
+    host.loader = MagicMock(stop_modules=AsyncMock(), start_modules=AsyncMock(), shown=AsyncMock(), tasks={})
+    host.link.send = AsyncMock()
+    await host._start({"t": "start", "hosts": {"ha.local": ["192.168.1.20"], "bad": "x", "worse.local": [1], 5: []}})
+    assert seen == [{"ha.local": ["192.168.1.20"]}]
+    host._handle({"t": "hosts", "hosts": {"cam.local": ["192.168.1.30"]}})
+    host._handle({"t": "hosts", "hosts": "nonsense"})
+    assert seen == [{"ha.local": ["192.168.1.20"]}, {"cam.local": ["192.168.1.30"]}, {}]

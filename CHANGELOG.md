@@ -9,6 +9,10 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
+### App
+
+- **`.local` devices such as Home Assistant are reached reliably on Wi-Fi** where multicast to the mirror arrives late: the mirror, and the modules for the addresses they have in their settings, now ask for the answer to be sent straight back, and fall back to the system's lookup.
+
 ### OS image
 
 - **No going back to an older system**: a system update older than the one the mirror runs is refused, so an update can't take the mirror back to a version with a known security hole. Installing the same version again still works, and the update page says why it was refused.

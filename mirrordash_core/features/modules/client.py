@@ -466,8 +466,9 @@ class ModuleHost:
         self._instances[instance_id] = conn
         # Served first: if the start can't be sent, its connection ends there, and it is started again like a crash
         run_in_background(self._serve(conn), name=f"module-{instance_id}")
+        conn.hosts_sent = lan.known_addresses(lan.lan_hosts({instance_id: cfg}).get(instance_id, set()))
         await conn.send({"t": "start", "gen": 1, "modules": {instance_id: cfg}, "globals": globals_cfg, "awake": awake,
-                         "hidden": instance_id in self._hidden})
+                         "hidden": instance_id in self._hidden, "hosts": conn.hosts_sent})
 
     async def _open_instance(self, instance_id: str) -> Connection:
         """A process named instance_id: one end of its two socket pairs to the host, which runs it as its user."""
@@ -605,6 +606,17 @@ class ModuleHost:
         """Let each instance's user reach exactly its lan-url addresses (lan.py)."""
         async with self._lan_lock:  # a start and the refresh: the later one's addresses must win
             self.lan = await lan.apply(modules, self._uids, self.lan)
+        await self._send_hosts()
+
+    async def _send_hosts(self) -> None:
+        """Tell each running instance its lan-url names' addresses when they changed (local_names.py, #70)."""
+        saved = merged_instances(load_config())
+        for instance_id, conn in list(self._instances.items()):
+            cfg = saved.get(instance_id)
+            hosts = lan.known_addresses(lan.lan_hosts({instance_id: cfg}).get(instance_id, set())) if cfg is not None else {}
+            if hosts != conn.hosts_sent:
+                conn.hosts_sent = hosts
+                await self._send_quietly(conn, {"t": "hosts", "hosts": hosts})
 
     async def _refresh_lan(self) -> None:
         # ponytail: a lan-url host that moves to another address is found again within lan.LAN_REFRESH seconds,
