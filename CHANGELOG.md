@@ -9,6 +9,10 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
+### App
+
+- **`<name>.local` keeps working on Wi-Fi routers that delay multicast to the mirror**: the mirror now repeats its address on the home network every 30 seconds, so phones and computers have it at hand instead of waiting for a query that arrives late.
+
 ### OS image
 
 - **No going back to an older system**: a system update older than the one the mirror runs is refused, so an update can't take the mirror back to a version with a known security hole. Installing the same version again still works, and the update page says why it was refused.
