@@ -23,7 +23,7 @@
 2. **Join** the mirror's own Wi-Fi with your phone (scan the QR code on the screen) and pick your home network.
 3. **Done.** Open `mirrordash.local` on your phone to choose what the mirror shows.
 
-No keyboard, no terminal, no config files, now or later.
+You never need a keyboard or a terminal, not even for updates.
 
 > **Status: beta.** Developed and tested on a Raspberry Pi 3 B+. The image carries what a Pi 4 and a Pi 5 need, but hasn't been tried on them yet: [tell us](https://github.com/Menturan/MirrorDash/discussions) how it goes.
 
@@ -77,8 +77,8 @@ The clock comes with the mirror. Install the others in the admin page under **Mo
 | [Photos](https://github.com/Menturan/mirrordash-photos) | A photo slideshow: your own photos, Immich, Unsplash, Pexels or a picture of the day, whole mirror or part of mirror |
 | [Now Playing on Spotify](https://github.com/Menturan/mirrordash-now-playing-spotify) | What's playing on your Spotify right now |
 | [Foreground Theme](https://github.com/Menturan/mirrordash-foreground-theme) | Seasonal decoration over the mirror: snow, Easter, Midsummer, Halloween, autumn leaves, birthdays and more, each theme with its own settings |
-| [Home Assistant](https://github.com/Menturan/mirrordash-homeassistant) | Sensors from Home Assistant |
-| [Radio](https://github.com/Menturan/mirrordash-radio) | Internet radio through the mirror's speakers: stations worldwide |
+| [Home Assistant](https://github.com/Menturan/mirrordash-homeassistant) | Sensors and todo lists from Home Assistant |
+| [Radio](https://github.com/Menturan/mirrordash-radio) | Internet radio through speakers on the Pi's 3.5 mm jack, or the screen's own: Sveriges Radio and stations worldwide |
 | [Krisinformation](https://github.com/Menturan/mirrordash-krisinformation) | Swedish crisis information from Krisinformation.se |
 | [Namnsdag](https://github.com/Menturan/mirrordash-namnsdag) | The Swedish name day |
 | [Heads-up](https://github.com/Menturan/mirrordash-heads-up) | A short text in the centre of the mirror for a few seconds, sent by your home automation: someone at the door, the laundry is done |
