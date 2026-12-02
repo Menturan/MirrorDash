@@ -1,0 +1,68 @@
+name: Hardware report
+description: Tell us how MirrorDash runs on your Raspberry Pi and screen
+title: "[Hardware] "
+labels: ["hardware"]
+body:
+  - type: dropdown
+    id: pi
+    attributes:
+      label: Raspberry Pi
+      options:
+        - Raspberry Pi 3 B
+        - Raspberry Pi 3 B+
+        - Raspberry Pi 4
+        - Raspberry Pi 5
+        - Other (say below)
+    validations:
+      required: true
+  - type: input
+    id: ram
+    attributes:
+      label: RAM
+      placeholder: 1 GB
+  - type: input
+    id: screen
+    attributes:
+      label: Screen, make and model
+      placeholder: Samsung S24D300
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection
+      options:
+        - HDMI
+        - Official 7" touchscreen (DSI)
+        - Other DSI screen
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: MirrorDash version
+      description: Shown on mirrordash.local under Settings, Updates, "MirrorDash" (Installed). The system image version is under "System" in the same place.
+      placeholder: "0.21.0"
+    validations:
+      required: true
+  - type: checkboxes
+    id: worked
+    attributes:
+      label: What worked
+      options:
+        - label: Started and the phone setup worked
+        - label: The picture fills the screen
+        - label: Brightness changes when it rests and wakes
+        - label: Sound works
+        - label: Wi-Fi stayed connected for a day
+  - type: textarea
+    id: problems
+    attributes:
+      label: What didn't work, or anything odd
+  - type: checkboxes
+    id: credit
+    attributes:
+      label: Credit
+      options:
+        - label: Put my GitHub name in the hardware table

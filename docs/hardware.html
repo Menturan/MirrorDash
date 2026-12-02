@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MirrorDash hardware</title>
+<meta name="description" content="Which Raspberry Pi and screen MirrorDash has been tested on, and how to report yours.">
+<link rel="canonical" href="https://mirrordash.net/hardware">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<style>
+.top { max-width: 640px; margin: 0 auto; padding-block: 32px 0; }
+.top a { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 500; }
+.top .mark { width: 32px; height: 32px; }
+main { max-width: 640px; margin: 0 auto; padding-block: 48px 64px; display: grid; gap: 40px; }
+h1 { font-size: clamp(36px, 7vw, 56px); font-weight: 100; letter-spacing: -.02em; line-height: 1.05; }
+section { display: grid; gap: 12px; justify-items: start; }
+ul { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.table-wrap { overflow-x: auto; width: 100%; }
+table.hw { width: 100%; border-collapse: collapse; font-size: 16px; }
+.hw th, .hw td { text-align: left; padding: 14px 12px 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.hw thead th { font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--gray); }
+.hw td:first-child { color: var(--white); white-space: nowrap; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 13px; font-weight: 500; border: 1px solid var(--line); }
+.badge.tested { color: var(--white); border-color: var(--white); }
+.badge.reported { color: var(--gray); border-color: var(--gray); }
+.badge.untested { color: var(--charcoal); border-color: var(--charcoal); }
+.legend { font-size: 14px; }
+@media (max-width: 640px) {
+  .hw thead { display: none; }
+  .hw tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .hw th, .hw td { border: 0; padding: 0; }
+  .hw td:first-child { flex-basis: 100%; white-space: normal; }
+  .hw td:nth-child(2) { flex: 1 1 auto; }
+  .hw td:nth-child(4) { flex-basis: 100%; }
+}
+</style>
+</head>
+<body>
+<nav class="top gutter"><a href="./"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M11.75 75.25V24.75L37.25 50L62.75 24.75V75.25H75.25A13.25 13.25 0 0 0 88.5 62V38A13.25 13.25 0 0 0 75.25 24.75" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>MirrorDash</a></nav>
+<main class="gutter">
+  <h1>Hardware</h1>
+  <p>MirrorDash is developed on one mirror: a Raspberry Pi 3 B+ with a Samsung S24D300 monitor. Everything else below is untested until someone reports it. If you have one of these, you can help.</p>
+  <section>
+    <div class="table-wrap">
+      <table class="hw">
+        <thead><tr><th>Pi</th><th>Screen</th><th>Status</th><th>Notes</th></tr></thead>
+        <tbody>
+        <tr><td>Pi 3 B+</td><td>Samsung S24D300 (HDMI)</td><td><span class="badge tested">Tested</span></td><td>The developer's own mirror. Brightness over DDC/CI doesn't reach this screen, and it has no speakers: sound goes through the Pi's 3.5 mm jack.</td></tr>
+        <tr><td>Pi 3 B</td><td>Any HDMI screen</td><td><span class="badge untested">Untested</span></td><td>Same family as the 3 B+; expected to work.</td></tr>
+        <tr><td>Pi 4</td><td>Any HDMI screen</td><td><span class="badge untested">Untested</span></td><td>The image carries what it needs.</td></tr>
+        <tr><td>Pi 5</td><td>Any HDMI screen</td><td><span class="badge untested">Untested</span></td><td>The image carries what it needs.</td></tr>
+        <tr><td>Any</td><td>Official 7" touchscreen or other DSI screen</td><td><span class="badge untested">Untested</span></td><td>Brightness goes through the backlight.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="legend"><b>Tested</b> by the developer. <b>Reported</b> by a tester, whose GitHub name is in the notes. <b>Untested</b> means nobody has tried it yet.</p>
+  </section>
+  <section>
+    <div class="label">Test it on yours</div>
+    <ul>
+      <li>It starts, and the phone setup works.</li>
+      <li>The picture fills the screen.</li>
+      <li>Brightness changes when the mirror rests and wakes.</li>
+      <li>Sound works, if you use Radio or TV.</li>
+      <li>Wi-Fi stays connected for a day.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/Menturan/MirrorDash/issues/new?template=hardware-report.yml">Send a hardware report</a>
+      <a class="btn ghost" href="download.html">Download the image</a>
+    </div>
+    <p>Every report that checks out goes into the table with your GitHub name.</p>
+  </section>
+</main>
+<footer class="site-footer gutter">
+  <a href="./">MirrorDash</a>
+  <a href="download.html">Download</a>
+  <a href="https://github.com/Menturan/MirrorDash/releases">All releases</a>
+  <a href="https://github.com/Menturan/MirrorDash/discussions">Discussions</a>
+</footer>
+</body>
+</html>
