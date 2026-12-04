@@ -9,10 +9,6 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
-### App
-
-- **Modules can keep secrets out of their fetch cache**: `fetch_json(..., cache=False)` neither saves the answer nor hands back an old one, for calls such as an OAuth token endpoint whose answer holds a login. Before, every token answer was kept as a plain file in the module's cache folder.
-
 ### OS image
 
 - **No going back to an older system**: a system update older than the one the mirror runs is refused, so an update can't take the mirror back to a version with a known security hole. Installing the same version again still works, and the update page says why it was refused.
@@ -38,6 +34,12 @@ There are two kinds of releases:
 - Modules can play sound, such as a radio module, through the 3.5 mm jack or a screen's own speakers over HDMI. None of them can listen to a microphone, also one plugged in later.
 - The OS image's own scripts, which run with full rights, no longer read or write through a link the MirrorDash app could put in its folder, nor run what such a file holds; the screen-brightness rule lets only a brightness through.
 - The script that opens the home network to modules takes only plain addresses: an address with extra text after it can no longer change the mirror's other firewall rules.
+
+## [0.21.5] - 2026-12-04
+
+### App
+
+- **Modules can keep secrets out of their fetch cache**: `fetch_json(..., cache=False)` neither saves the answer nor hands back an old one, for calls such as an OAuth token endpoint whose answer holds a login. Before, every token answer was kept as a plain file in the module's cache folder.
 
 ## [0.21.4] - 2026-11-30
 
