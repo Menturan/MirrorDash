@@ -9,6 +9,10 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
+### App
+
+- **Modules can keep secrets out of their fetch cache**: `fetch_json(..., cache=False)` neither saves the answer nor hands back an old one, for calls such as an OAuth token endpoint whose answer holds a login. Before, every token answer was kept as a plain file in the module's cache folder.
+
 ### OS image
 
 - **No going back to an older system**: a system update older than the one the mirror runs is refused, so an update can't take the mirror back to a version with a known security hole. Installing the same version again still works, and the update page says why it was refused.
