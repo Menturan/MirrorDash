@@ -105,6 +105,9 @@ def _make_fetch(cache_dir: str | None, module_name: str, awake: asyncio.Event, k
     can come up to two intervals after the last one, once; the cache file's mtime is the clock (and
     fetched_at), so a Pi booting on an old time may make one extra call.
 
+    cache=False: for a call whose answer holds secrets (an OAuth token endpoint): nothing is read or saved,
+    so no cache file is made, max_age is ignored, and an error comes with no answer (data None).
+
     fixtures (the admin's preview, preview_fixtures): every fetch answers from the module's sample answers,
     the first pattern matching host + path, else "offline"; never the network, the cache or a wait.
     """
@@ -112,7 +115,7 @@ def _make_fetch(cache_dir: str | None, module_name: str, awake: asyncio.Event, k
 
     async def fetch(url: str, *, parse=None, method: str = "GET", headers: dict | None = None,
                     params: dict | None = None, json: object = None, data: dict | bytes | None = None,
-                    timeout: float = 10, max_age: float | None = None) -> Answer:
+                    timeout: float = 10, max_age: float | None = None, cache: bool = True) -> Answer:
         if json is not None and data is not None:
             raise ValueError("fetch: pass json= or data=, not both")
         if params:
@@ -123,7 +126,7 @@ def _make_fetch(cache_dir: str | None, module_name: str, awake: asyncio.Event, k
         parse_answer = parse or (lambda raw: raw)
         url_parts = urllib.parse.urlsplit(url)
         where = f"{method} {url_parts.hostname}"  # only the host: user:password@, path (a Google Calendar private-… link), query, headers and body can hold keys
-        cache_file = _cache_file_for(cache_dir, method, url, body)
+        cache_file = _cache_file_for(cache_dir, method, url, body) if cache else None  # None: nothing read or saved
 
         if fixtures is not None:
             sample = next((raw for pattern, raw in fixtures.items()
@@ -167,7 +170,7 @@ def _make_fetch(cache_dir: str | None, module_name: str, awake: asyncio.Event, k
             return Answer(answer, None, time.time(), response_headers)
 
         logger.warning(f"{module_name}: fetching {where} failed ({error}); showing the last answer if there is one")
-        saved, saved_at = _read_cached_answer(cache_file, parse_answer)
+        saved, saved_at = _read_cached_answer(cache_file, parse_answer)  # (None, None) without a cache_file
         return Answer(saved, error, saved_at, response_headers)
 
     return (functools.partial(fetch, parse=None),
