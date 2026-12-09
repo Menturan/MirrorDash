@@ -2,8 +2,8 @@ name: Check WPE
 
 # Every Tuesday: red when Menturan/mirrordash-wpe has a WPE WebKit release that no OS build carries yet.
 # An image takes the newest release when it is built and nothing else starts a build, so red is the
-# signal to build a test version (scripts/release.py, option 3). mirrordash-wpe looks for a new Debian
-# version on Mondays. See RELEASING.md.
+# signal to build a test version (scripts/release.py, option 3); the run's summary lists the steps.
+# mirrordash-wpe looks for a new Debian version on Mondays. See RELEASING.md.
 on:
   schedule:
     - cron: "23 6 * * 2"
@@ -29,7 +29,24 @@ jobs:
           in_os=$(gh release download "$os" --repo "$GITHUB_REPOSITORY" -p '*.packages.txt' -O - | awk '$1 == "libwpewebkit-2.0-1" {print $2}')
           echo "Newest WPE release: $wpe; $os has: $in_os"
           # The release's tag is v<Debian version>-mirrordashN, the package's version <Debian version>~mirrordashN
-          if [ "v${in_os/\~/-}" != "$wpe" ]; then
-            echo "::error::WPE WebKit $wpe is in no OS build yet ($os has '$in_os'): build a test version (scripts/release.py, option 3)"
-            exit 1
+          if [ "v${in_os/\~/-}" = "$wpe" ]; then
+            echo "Nothing to do: $os carries WPE WebKit $wpe." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
+          # Red on purpose: nothing is broken, a new WPE WebKit is waiting for an OS build. Say what to do.
+          echo "::error title=A new WPE WebKit is waiting for an OS build::Nothing is broken. WPE WebKit $wpe is out, but the newest OS build ($os) has $in_os. To do: on master run 'python3 scripts/release.py' and choose 3 (Test version of the OS), try it on a test mirror, then run it again and choose 4 to release it. Steps in this run's summary."
+          cat >> "$GITHUB_STEP_SUMMARY" <<EOF
+          ## A new WPE WebKit is waiting for an OS build
+
+          Nothing is broken. WPE WebKit $wpe is out, but the newest OS build, \`$os\`, has \`$in_os\`. An image only takes the newest WPE when it is built, so this stays red until an OS build carries it.
+
+          **What to do**
+
+          1. Read the [release notes]($GITHUB_SERVER_URL/Menturan/mirrordash-wpe/releases/tag/$wpe): what changed in WPE and in Debian's package.
+          2. On an up-to-date \`master\`, run \`python3 scripts/release.py\` and choose **3. Test version of the OS**. CI builds the image (about 8 minutes) and publishes it as a pre-release.
+          3. On a test mirror with *Settings → Test versions* on: *Check for Updates → Install System Update*, and check that the screen works.
+          4. When it is good, run \`python3 scripts/release.py\` again and choose **4. Release the tested OS for everyone**.
+
+          The next run of this check (Tuesdays, or *Run workflow*) is green once an OS build has $wpe. See RELEASING.md.
+          EOF
+          exit 1
