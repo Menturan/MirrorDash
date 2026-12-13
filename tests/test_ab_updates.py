@@ -413,20 +413,28 @@ def run_guard(tmp_path, running, bundle_version):
         build.write_text(running + "\n")
     script = tmp_path / "guard"
     script.write_text(unit("/usr/local/lib/mirrordash/rauc-pre-install"))
-    env = {"PATH": f"{bin_dir}:/usr/bin:/bin", "MIRRORDASH_OS_BUILD_FILE": str(build), "RAUC_MF_VERSION": bundle_version}
+    # As RAUC 1.13 runs a handler: the bundle mounted with its manifest, and no RAUC_MF_* (only a bundle's install
+    # hooks get those). A version that would pass in RAUC_MF_VERSION must not count.
+    mounted = tmp_path / "bundle"
+    mounted.mkdir(exist_ok=True)
+    if bundle_version is not None:
+        (mounted / "manifest.raucm").write_text(f"[update]\ncompatible=mirrordash-rpi\n{bundle_version}\n\n"
+                                                "[bundle]\nformat=verity\n\n[image.rootfs]\nversion=0.0.0-29991231-2359\n")
+    env = {"PATH": f"{bin_dir}:/usr/bin:/bin", "MIRRORDASH_OS_BUILD_FILE": str(build),
+           "RAUC_BUNDLE_MOUNT_POINT": str(mounted), "RAUC_MF_VERSION": "9.9.9-29991231-2359"}
     done = subprocess.run(["bash", str(script)], env=env, capture_output=True, text=True)
     logged = tmp_path / "logged"
     return done.returncode, done.stderr, logged.read_text() if logged.exists() else ""
 
 
 @pytest.mark.parametrize("running, bundle_version, allowed", [
-    ("20261101-1200", "0.17.0-20261113-0900", True),   # newer
-    ("20261101-1200", "0.17.0-20261101-1200", True),   # the same build: a reinstall
-    ("20261101-1200", "0.17.0-20261101-1201", True),   # a minute later
-    ("20261101-1200", "0.16.0-20261031-2359", False),  # older
-    ("20261101-1200", "0.17.0-20261101-1159", False),  # a minute earlier
-    ("20261101-1200", "0.10.1rc2-20261001-0800", False),  # an old rc
-    ("20261001-0800", "0.10.1-20261101-1200", True),   # a release after its rc
+    ("20261101-1200", "version=0.17.0-20261113-0900", True),   # newer
+    ("20261101-1200", "version=0.17.0-20261101-1200", True),   # the same build: a reinstall
+    ("20261101-1200", "version=0.17.0-20261101-1201", True),   # a minute later
+    ("20261101-1200", "version=0.16.0-20261031-2359", False),  # older
+    ("20261101-1200", "version=0.17.0-20261101-1159", False),  # a minute earlier
+    ("20261101-1200", "version=0.10.1rc2-20261001-0800", False),  # an old rc
+    ("20261001-0800", "version=0.10.1-20261101-1200", True),   # a release after its rc
 ])
 def test_the_install_guard_refuses_only_an_older_os(tmp_path, running, bundle_version, allowed):
     code, error, logged = run_guard(tmp_path, running, bundle_version)
@@ -436,11 +444,12 @@ def test_the_install_guard_refuses_only_an_older_os(tmp_path, running, bundle_ve
 
 
 @pytest.mark.parametrize("running, bundle_version", [
-    (None, "0.17.0-20261113-0900"),            # no build file: an image from before A/B
-    ("garbage", "0.17.0-20261113-0900"),       # unreadable stamp
-    ("20261101-1200", "0.17.0"),               # a bundle version without a stamp
-    ("20261101-1200", ""),                     # RAUC gave no version
-    ("20261101-1200", "0.17.0-2026110-1200"),  # a malformed stamp
+    (None, "version=0.17.0-20261113-0900"),            # no build file: an image from before A/B
+    ("garbage", "version=0.17.0-20261113-0900"),       # unreadable stamp
+    ("20261101-1200", "version=0.17.0"),               # a bundle version without a stamp
+    ("20261101-1200", ""),                             # a manifest without a version
+    ("20261101-1200", None),                           # no manifest where RAUC says the bundle is
+    ("20261101-1200", "version=0.17.0-2026110-1200"),  # a malformed stamp
 ])
 def test_the_install_guard_lets_unknown_versions_through_and_says_so(tmp_path, running, bundle_version):
     code, _, logged = run_guard(tmp_path, running, bundle_version)
