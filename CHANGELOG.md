@@ -9,7 +9,9 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
-### OS image
+## [0.21.5-os3] - 2026-12-13
+
+OS image with MirrorDash 0.21.5.
 
 - **A Raspberry Pi 3 Model B gets on Wi-Fi with the new system**: a Raspberry Pi firmware update gave its Wi-Fi chip a version that can't join a home network, so the system update went back to the old system every night. The mirror keeps the Wi-Fi firmware it had (WPA2, not WPA3) until Raspberry Pi fixes it.
 - **No going back to an older system**: a system update older than the one the mirror runs is refused, so an update can't take the mirror back to a version with a known security hole. Installing the same version again still works, and the update page says why it was refused.
