@@ -11,6 +11,7 @@ There are two kinds of releases:
 
 ### OS image
 
+- **A Raspberry Pi 3 Model B gets on Wi-Fi with the new system**: a Raspberry Pi firmware update gave its Wi-Fi chip a version that can't join a home network, so the system update went back to the old system every night. The mirror keeps the Wi-Fi firmware it had (WPA2, not WPA3) until Raspberry Pi fixes it.
 - **No going back to an older system**: a system update older than the one the mirror runs is refused, so an update can't take the mirror back to a version with a known security hole. Installing the same version again still works, and the update page says why it was refused.
 - **Reset Mirror removes the root key file** from the card too, so a mirror you give away has no way in for you.
 - **More TV channels can play**: the system now understands MPEG-TS video, the format most international news channels (DW, tagesschau24, RTVE, Rai News, TRT, Bloomberg, ABC Australia and others) stream in, and radio streams that start with an ID3 tag. Takes effect with the next system update.

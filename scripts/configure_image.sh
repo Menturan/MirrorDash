@@ -188,6 +188,15 @@ step_installing_packages() {
 
   # HDMI screens take brightness over DDC/CI (I2C on the HDMI cable); ddcutil needs /dev/i2c-*
   echo "i2c-dev" > /etc/modules-load.d/mirrordash-i2c.conf
+
+  # firmware-brcm80211 +rpt3 gives the Pi 3B the 43436s firmware (7.45.96.s1, for WPA3), which can't join a home
+  # Wi-Fi on kernel 6.18.65 (RPi-Distro/firmware-nonfree#67): v0.21.5-os1 rolled back three nights in a row. The
+  # board goes back to the Cypress 7.45.98 it ran before; -e fails the build if a package update drops that file.
+  # ponytail: no WPA3 on a Pi 3B until #67 is fixed. At every kernel or firmware-brcm80211 update, try the 43436s
+  # firmware on a Pi 3B (link it back by hand on a test mirror) and delete these lines once it joins.
+  echo "Pinning the Pi 3B's Wi-Fi firmware..."
+  ln -sf ../cypress/cyfmac43430-sdio.bin "/usr/lib/firmware/brcm/brcmfmac43430-sdio.raspberrypi,3-model-b.bin"
+  [ -e "/usr/lib/firmware/brcm/brcmfmac43430-sdio.raspberrypi,3-model-b.bin" ]
 }
 
 # Sound and hardware video for modules (ARCHITECTURE #32): GStreamer's base plugins, and only the

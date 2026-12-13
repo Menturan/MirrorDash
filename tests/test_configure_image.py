@@ -412,3 +412,13 @@ def test_root_logs_in_only_by_the_key_file_on_p1():
     match = conf[conf.index("Match User root"):]
     assert "AuthorizedKeysFile /boot/autoboot/mirrordash-root-key.pub" in match
     assert "PasswordAuthentication no" in match and "AuthenticationMethods publickey" in match
+
+
+def test_the_pi_3b_keeps_the_wifi_firmware_that_joins():
+    """firmware-brcm80211 +rpt3's 43436s firmware can't join a home Wi-Fi on a Pi 3B (RPi-Distro/firmware-nonfree#67).
+    The link back to Cypress 7.45.98 comes after the full upgrade that brings the package, and the build stops
+    if the file it points at is gone (a dangling link would leave the Pi 3B with no Wi-Fi at all)."""
+    step = SETUP[SETUP.index("step_installing_packages() {"):SETUP.index("\n}\n", SETUP.index("step_installing_packages() {"))]
+    board = "/usr/lib/firmware/brcm/brcmfmac43430-sdio.raspberrypi,3-model-b.bin"
+    link = f'ln -sf ../cypress/cyfmac43430-sdio.bin "{board}"\n  [ -e "{board}" ]'
+    assert step.index("apt-get full-upgrade -y") < step.index(link)
