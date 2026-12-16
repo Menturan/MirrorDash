@@ -12,6 +12,8 @@ There are two kinds of releases:
 ### App
 
 - **Move a module to another place on the mirror right in the map**: drag a module in the map on the Modules page to another place, or onto another module to put it just before that one. Each module also has a *Move to* menu, for a phone or the keyboard, and the arrows still change the order within a place.
+- **The map on the Modules page shows what the mirror does with each module**: modules that take turns in one place are one stack, with the group's name and how often they switch, a wide module is as wide as on the mirror, and a module shows small marks for a schedule, for being shown in privacy mode and for a size of its own.
+- The map on the Modules page shows the bottom row the way the mirror does: there the first module is the lowest, and the arrows move a module the way they point.
 - **A wide module no longer lies over the others**: at the top and the bottom of the mirror, a module so wide that it reaches one in another column goes past it, or the other way round. Its place in the order decides: first, a full-width news card keeps the bottom edge and the corners go above it; moved up one step, it goes above the first module of every corner.
 - Modules that take turns at the bottom or top center stay in the middle when a full-width module is there too; they moved to the left edge.
 

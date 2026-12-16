@@ -1,8 +1,85 @@
 {# What is on the mirror, as its three bands (top, middle, bottom), each with left, center and right, and
    the full-screen layers in front and behind as a band each, shown only when a module is there.
    Heights follow the content, so a busy position never squeezes the others. Needs screen_layout; with
-   interactive set, a module opens its settings and has a switch that turns it on or off. #}
+   interactive set, a module opens its settings and has a switch that turns it on or off. A carousel group
+   is one stack, as the mirror shows it in one place, and a card wider than its column is as wide as on the
+   mirror, across the band at its place in the order (screen_map.py band_rows). #}
 {% macro icon(m) %}{% if m.icon.startswith('data:') %}<span class="module-svg-icon" style="--icon: url('{{ m.icon }}')" aria-hidden="true"></span>{% else %}<i class="fas {{ m.icon }}" aria-hidden="true"></i>{% endif %}{% endmacro %}
+{# The marks for the core settings that differ from the default: a schedule, privacy mode, a size (screen_map.py badges) #}
+{% macro marks(m) %}{% if m.badges %}<span class="mirror-tile-marks">{% for b in m.badges %}<span class="mirror-tile-mark" title="{{ b.label }}"><i class="fas {{ b.icon }}" aria-hidden="true"></i>{{ b.text }}<span class="sr-only">{{ b.label }}</span></span>{% endfor %}</span>{% endif %}{% endmacro %}
+{# One module at a position #}
+{% macro tile(m, position) %}
+    {% set placed = screen_layout[position] %}
+    {% if not m.module %}
+        <div class="mirror-tile missing">
+            <span class="mirror-tile-top">{{ icon(m) }}</span>
+            <span class="mirror-tile-name">{{ m.name }}</span>
+            <span class="mirror-tile-note">{% if m.disabled_reason %}Off: {{ m.disabled_reason }}{% else %}Not installed{% endif %}</span>
+            {% if interactive %}
+                {# Its module is gone (uninstalled elsewhere, a backup from another mirror), so only the settings are left #}
+                <button type="button" class="btn secondary btn-sm"
+                        hx-post="/admin/panels/modules/config/{{ m.id }}/remove?instance_id={{ m.id }}"
+                        hx-confirm="Remove {{ m.name }} from the mirror? Its settings are deleted."
+                        hx-target="#global-status">Remove</button>
+            {% endif %}
+        </div>
+    {% elif interactive %}
+        {# The name is the button; its ::after covers the tile, the switch sits above it.
+           Dragged onto another tile or a position (screen_map_drag.js): the mouse's way to the "Move to" menu #}
+        <div class="mirror-tile{% if not m.enabled %} off{% endif %}" draggable="true" data-instance="{{ m.id }}">
+            <span class="mirror-tile-top">
+                {{ icon(m) }}
+                <label class="switch">
+                    <input type="checkbox" {% if m.enabled %}checked{% endif %}
+                           aria-label="{{ m.name }} on the mirror"
+                           hx-post="/admin/panels/modules/config/{{ m.module }}/toggle?instance_id={{ m.id }}"
+                           hx-trigger="change" hx-swap="none"
+                           hx-on:change="this.closest('.mirror-tile').classList.toggle('off', !this.checked)"
+                           hx-on::response-error="this.checked = !this.checked; this.closest('.mirror-tile').classList.toggle('off', !this.checked)"
+                           hx-on::after-request="if (event.detail.successful) htmx.trigger(document.body, 'refreshModules')">
+                    <span class="slider round"></span>
+                </label>
+            </span>
+            <button type="button" class="mirror-tile-name"
+                    aria-label="{{ m.name }} settings, {{ position.replace('_', ' ') }}"
+                    hx-get="/admin/panels/modules/config/{{ m.module }}?instance_id={{ m.id }}"
+                    hx-target="#config-fields-global"
+                    onclick='openConfigureModule({{ m.module | tojson }})'>{{ m.name }}</button>
+            {{ marks(m) }}
+            {% set first, last = m.id == placed[0].id, m.id == placed[-1].id %}
+            <span class="mirror-tile-move">
+                {# To another position, last there; it lists every position, this one chosen #}
+                <select name="position" class="mirror-tile-place" aria-label="Move {{ m.name }} to"
+                        hx-post="/admin/panels/modules/move?instance_id={{ m.id }}"
+                        hx-trigger="change" hx-swap="none"
+                        hx-on::response-error='this.value = {{ position | tojson }}'>
+                    {% for p in POSITIONS %}
+                        <option value="{{ p }}" {% if p == position %}selected{% endif %}>{{ p.replace('_', ' ')|capitalize }}</option>
+                    {% endfor %}
+                </select>
+                {% if placed|length > 1 %}
+                    {# Order within this position, as the arrows look: the bottom positions stack upward on the mirror
+                       (style.css), so there the first is lowest and up moves a module later in the order #}
+                    {% set upward = position.startswith('bottom_') %}
+                    {% for dir, arrow, step, at_end in [('up', 'fa-chevron-up', 'down' if upward else 'up', last if upward else first),
+                                                        ('down', 'fa-chevron-down', 'up' if upward else 'down', first if upward else last)] %}
+                        <button type="button" class="mirror-tile-arrow"
+                                aria-label="Move {{ m.name }} {{ dir }}"
+                                {% if at_end %}hidden{% endif %}
+                                hx-post="/admin/panels/modules/move?instance_id={{ m.id }}&direction={{ step }}"
+                                hx-swap="none"><i class="fas {{ arrow }}" aria-hidden="true"></i></button>
+                    {% endfor %}
+                {% endif %}
+            </span>
+        </div>
+    {% else %}
+        <div class="mirror-tile{% if not m.enabled %} off{% endif %}">
+            <span class="mirror-tile-top">{{ icon(m) }}{% if not m.enabled %}<span class="mirror-tile-note">Off</span>{% endif %}</span>
+            <span class="mirror-tile-name">{{ m.name }}</span>
+            {{ marks(m) }}
+        </div>
+    {% endif %}
+{% endmacro %}
 <div class="mirror-pane">
     {% for label, positions in [('In front', ['foreground']),
                                 ('Top', ['top_left', 'top_center', 'top_right']),
@@ -10,82 +87,41 @@
                                 ('Bottom', ['bottom_left', 'bottom_center', 'bottom_right']),
                                 ('Behind', ['background'])]
           if positions|length > 1 or screen_layout.get(positions[0]) %}
+        {% set rows = screen_rows(screen_layout, positions) %}
         <div class="mirror-band">
             <span class="mirror-band-label">{{ label }}</span>
-            <div class="mirror-slots{% if positions|length == 1 %} mirror-slots--full{% endif %}">
-                {% for position in positions %}
-                    {% set placed = screen_layout.get(position, []) %}
-                    {% set where = position.replace('_', ' ') %}
-                    <div class="mirror-slot{% if not placed %} empty{% endif %}" title="{{ where|capitalize }}" data-position="{{ position }}">
-                        {% for m in placed %}
-                            {% if not m.module %}
-                                <div class="mirror-tile missing">
-                                    <span class="mirror-tile-top">{{ icon(m) }}</span>
-                                    <span class="mirror-tile-name">{{ m.name }}</span>
-                                    <span class="mirror-tile-note">{% if m.disabled_reason %}Off: {{ m.disabled_reason }}{% else %}Not installed{% endif %}</span>
-                                    {% if interactive %}
-                                        {# Its module is gone (uninstalled elsewhere, a backup from another mirror), so only the settings are left #}
-                                        <button type="button" class="btn secondary btn-sm"
-                                                hx-post="/admin/panels/modules/config/{{ m.id }}/remove?instance_id={{ m.id }}"
-                                                hx-confirm="Remove {{ m.name }} from the mirror? Its settings are deleted."
-                                                hx-target="#global-status">Remove</button>
+            {# The bottom band is pinned to the bottom edge, so its rows go upward from there as on the mirror #}
+            {% for row in (rows|reverse if label == 'Bottom' else rows) %}
+                {% if row.wide %}
+                    {# As wide as on the mirror, from where its position is anchored #}
+                    <div class="mirror-slot" title="{{ row.position.replace('_', ' ')|capitalize }}" data-position="{{ row.position }}"
+                         style="width: {{ row.wide.width_percent }}%; justify-self: {{ {'left': 'start', 'right': 'end'}.get(row.position.split('_')[1], 'center') }}">
+                        {{ tile(row.wide, row.position) }}
+                    </div>
+                {% else %}
+                    <div class="mirror-slots{% if positions|length == 1 %} mirror-slots--full{% endif %}">
+                        {% for position, items in row.cells.items() %}
+                            <div class="mirror-slot{% if not screen_layout.get(position) %} empty{% endif %}" title="{{ position.replace('_', ' ')|capitalize }}" data-position="{{ position }}">
+                                {% for item in items %}
+                                    {% if item.members %}
+                                        {# A carousel group: its modules take turns in one place on the mirror #}
+                                        <div class="mirror-stack">
+                                            <span class="mirror-stack-head">
+                                                <i class="fas fa-layer-group" aria-hidden="true"></i>
+                                                <span class="mirror-stack-name">{{ item.group }}</span>
+                                                <span>every {{ item.interval }} s</span>
+                                            </span>
+                                            {% for m in item.members %}{{ tile(m, position) }}{% endfor %}
+                                        </div>
+                                    {% else %}
+                                        {{ tile(item.tile, position) }}
                                     {% endif %}
-                                </div>
-                            {% elif interactive %}
-                                {# The name is the button; its ::after covers the tile, the switch sits above it.
-                                   Dragged onto another tile or a position (screen_map_drag.js): the mouse's way to the "Move to" menu #}
-                                <div class="mirror-tile{% if not m.enabled %} off{% endif %}" draggable="true" data-instance="{{ m.id }}">
-                                    <span class="mirror-tile-top">
-                                        {{ icon(m) }}
-                                        <label class="switch">
-                                            <input type="checkbox" {% if m.enabled %}checked{% endif %}
-                                                   aria-label="{{ m.name }} on the mirror"
-                                                   hx-post="/admin/panels/modules/config/{{ m.module }}/toggle?instance_id={{ m.id }}"
-                                                   hx-trigger="change" hx-swap="none"
-                                                   hx-on:change="this.closest('.mirror-tile').classList.toggle('off', !this.checked)"
-                                                   hx-on::response-error="this.checked = !this.checked; this.closest('.mirror-tile').classList.toggle('off', !this.checked)"
-                                                   hx-on::after-request="if (event.detail.successful) htmx.trigger(document.body, 'refreshModules')">
-                                            <span class="slider round"></span>
-                                        </label>
-                                    </span>
-                                    <button type="button" class="mirror-tile-name"
-                                            aria-label="{{ m.name }} settings, {{ where }}"
-                                            hx-get="/admin/panels/modules/config/{{ m.module }}?instance_id={{ m.id }}"
-                                            hx-target="#config-fields-global"
-                                            onclick='openConfigureModule({{ m.module | tojson }})'>{{ m.name }}</button>
-                                    {% set first, last = loop.first, loop.last %}
-                                    <span class="mirror-tile-move">
-                                        {# To another position, last there; it lists every position, this one chosen #}
-                                        <select name="position" class="mirror-tile-place" aria-label="Move {{ m.name }} to"
-                                                hx-post="/admin/panels/modules/move?instance_id={{ m.id }}"
-                                                hx-trigger="change" hx-swap="none"
-                                                hx-on::response-error='this.value = {{ position | tojson }}'>
-                                            {% for p in POSITIONS %}
-                                                <option value="{{ p }}" {% if p == position %}selected{% endif %}>{{ p.replace('_', ' ')|capitalize }}</option>
-                                            {% endfor %}
-                                        </select>
-                                        {% if placed|length > 1 %}
-                                            {# Order within this position; no up arrow on the first, no down arrow on the last #}
-                                            {% for dir, arrow in [('up', 'fa-chevron-up'), ('down', 'fa-chevron-down')] %}
-                                                <button type="button" class="mirror-tile-arrow"
-                                                        aria-label="Move {{ m.name }} {{ dir }}"
-                                                        {% if (dir == 'up' and first) or (dir == 'down' and last) %}hidden{% endif %}
-                                                        hx-post="/admin/panels/modules/move?instance_id={{ m.id }}&direction={{ dir }}"
-                                                        hx-swap="none"><i class="fas {{ arrow }}" aria-hidden="true"></i></button>
-                                            {% endfor %}
-                                        {% endif %}
-                                    </span>
-                                </div>
-                            {% else %}
-                                <div class="mirror-tile{% if not m.enabled %} off{% endif %}">
-                                    <span class="mirror-tile-top">{{ icon(m) }}{% if not m.enabled %}<span class="mirror-tile-note">Off</span>{% endif %}</span>
-                                    <span class="mirror-tile-name">{{ m.name }}</span>
-                                </div>
-                            {% endif %}
+                                {% endfor %}
+                            </div>
                         {% endfor %}
                     </div>
-                {% endfor %}
-            </div>
+                {% endif %}
+            {% endfor %}
         </div>
     {% endfor %}
 </div>

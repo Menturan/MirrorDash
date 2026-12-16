@@ -3,6 +3,7 @@
 // bottom band the cards are laid out from the edge inward, the first card of each column, then the second, and
 // so on, the widest first. A card that would lie over one already there gets a margin that moves it past it.
 // The cards are measured, not judged by their Width setting: nothing moves while no card reaches another's.
+// The admin page's screen map draws the same order (features/modules/screen_map.py band_rows).
 // ponytail: the middle band grows from the screen's middle both ways, so it is left as it is.
 function layoutBand(edge, margin) {
     const columns = ['left', 'center', 'right'].map(column => document.getElementById(`${edge}_${column}`));

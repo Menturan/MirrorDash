@@ -26,6 +26,7 @@ from mirrordash_core.features.modules.module_requirements import folder_problem
 from mirrordash_core.features.modules.package_names import package_key
 from mirrordash_core.features.modules.releases import candidate_release
 from mirrordash_core.features.modules.schema import get_module_schema
+from mirrordash_core.features.modules.screen_map import badges
 from mirrordash_core.features.modules.site_folders import site_links, site_paths
 from mirrordash_core.fetch import REMOTE_JSON_TTL, answered_at, fetch_json_cached
 from mirrordash_core.forms import POSITIONS
@@ -140,6 +141,10 @@ def screen_layout() -> dict[str, list[dict]]:
             "module": ep.name if ep else None,
             "package": ep.dist.name if ep and ep.dist else None,
             "disabled_reason": instance_config.get("disabled_reason"),  # e.g. turned off by an update to a newer Python
+            "carousel_group": instance_config.get("carousel_group") or "",
+            "carousel_interval": instance_config.get("carousel_interval"),
+            "width_percent": instance_config.get("width_percent") if isinstance(instance_config.get("width_percent"), int) else 0,
+            "badges": badges(instance_config),
         })
     return layout
 
