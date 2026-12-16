@@ -9,8 +9,7 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
-### App
-
+- **Saved module settings show on the mirror in a few seconds**: on a Raspberry Pi 3 the mirror took about 13 seconds after *Save* before its cards came back; now it takes 3 to 5. A home-network address that doesn't answer (such as `homeassistant.local`) no longer holds every save up for 5 seconds.
 - The Dashboard no longer says *Not connected* when the mirror is on Wi-Fi: it asked for a new search for networks first, which often took too long.
 - **The MQTT card shows whether the mirror is online, and can test it**: the status updates by itself while the card is open, and *Test Connection* sends a message through the broker and back and says how long it took, or what is wrong.
 

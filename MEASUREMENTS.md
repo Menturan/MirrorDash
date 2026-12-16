@@ -108,6 +108,12 @@ Behind ARCHITECTURE #41's choice of a forkserver over a unit per instance.
 
 * Measured 2026-10-27 (x86-64, six instances each doing a module's work: a Jinja render, JSON, logging, an asyncio loop): a fresh Python per instance, as `mirrordash-module@.service` with `DynamicUser=` would start, has 32 MB of memory of its own (Private_Dirty, not RSS: libpython's shared pages aside), a fork of the forkserver 4 MB (9 MB on the Pi with real modules, above). So the 34 MB measured on the Pi 3B before was the process's own memory, not shared pages counted twice. Of the 32 MB, fastapi (for a module's routes) is 16 MB; an instance with only the loader, Jinja and httpx would still have 21 MB of its own, and take 1.2–1.5 s to start (here; about 4 s on a Pi 3B). For the test mirror's nine instances that is 100 to 250 MB more than now, against a 278 MB limit on a Pi 3B and 154 MB on a Pi 3 A+: still not an option. What it would buy is systemd doing the uid change (no `capset` of our own) and a memory limit per instance; the users per instance the forkserver already gives, and a limit per instance stays the open gap (Limits).
 
+## Saving a module's settings
+
+Behind ARCHITECTURE #41 (a changed setting restarts that instance alone, the others' cards sent again).
+
+* On the Pi 3B test mirror (2026-12-16, app 0.21.5, 12 instances), a WebSocket client on the mirror logging when each card arrived and the admin's toggle on the weather instance (the same restart as a save): the page was back 1.7–3.3 s after a save, but every card came 12.6 s after it, as `_sync` sends them again at its end. Of that, about 7 s was reading the installed modules' schemas (0.5 s a time, mostly `Path.resolve` in `module_file` and the installed titles, asked about 15 times a sync) and 5 s waiting for `homeassistant.local`, which didn't resolve on the mirror. Tried on the mirror with switches: schemas once took it to 6 s; with no wait for the lookup the sync ended after 1.3 s and the restarted card was drawn after 2.3–2.9 s; keeping the screen's card cache over the reload gained nothing more (the cards came before the page was back); no page reload at all drew the card after about 2.3 s, half a second to a second sooner. Built: schemas once per reload, and a save looks up only names never tried. With it the cards came 1.4–3.1 s after a save and the restarted weather card was drawn after 3.2–4.9 s. When WebKit painted them wasn't measured (no camera on the screen).
+
 ## Module host memory
 
 Behind ARCHITECTURE #41's Limits.

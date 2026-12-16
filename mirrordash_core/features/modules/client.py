@@ -41,6 +41,7 @@ from mirrordash_core.features.modules.module_files import (
     module_entry_points,
     scripts_allowed,
 )
+from mirrordash_core.features.modules.schema import forget_installed_schemas
 from mirrordash_core.features.modules.settings_process import SettingsProcesses
 from mirrordash_core.features.modules.shared_settings import (
     merged_instances,
@@ -178,6 +179,7 @@ class ModuleHost:
 
     async def reload_modules(self) -> None:
         """After a settings change: the screen reloads, and the instances whose settings changed start again."""
+        forget_installed_schemas()  # read once for this reload, not once per ask
         manager.clear_cache()
         await manager.broadcast({"action": "reload"})
         self._settings.close_all()  # a reinstalled module's settings process would answer with its old code
@@ -439,7 +441,7 @@ class ModuleHost:
             uids = reply.get("uids") if isinstance(reply.get("uids"), dict) else {}
             self._uids = {instance_id: uid for instance_id, uid in uids.items()
                           if instance_id in wanted and type(uid) is int and uid in MODULE_UIDS}
-            await self._apply_lan(wanted)  # before they start, so their first call gets through
+            await self._apply_lan(wanted)  # before they start, so their first call gets through (a new name is looked up here)
             for instance_id, conn in list(self._instances.items()):
                 if instance_id not in wanted or conn.key != settings_key(wanted[instance_id], globals_cfg):
                     self._stop(instance_id)
@@ -625,6 +627,8 @@ class ModuleHost:
             await asyncio.sleep(lan.next_refresh())
             try:
                 modules = {k: v for k, v in merged_instances(load_config()).items() if k not in self.paused}
+                # Outside the lock: a save's sync (_apply_lan) never waits behind a slow lookup
+                await lan.lan_addresses(set().union(*lan.lan_hosts(modules).values()))
                 await self._apply_lan(modules)
             except Exception as e:
                 logger.warning(f"Could not refresh the modules' home-network addresses: {e!r}")
