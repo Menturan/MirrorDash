@@ -36,7 +36,7 @@ from mirrordash_core.features.modules.module_files import (
     site_name,
 )
 from mirrordash_core.features.modules.schema import get_module_schema
-from mirrordash_core.features.modules.screen_map import band_rows
+from mirrordash_core.features.modules.screen_map import band_rows, step_past
 from mirrordash_core.features.modules.service import (
     allow_auto_update,
     allow_scripts,
@@ -82,6 +82,7 @@ logger = logging.getLogger("mirrordash.core.modules")
 router = APIRouter(prefix="/admin")
 MODULES_CSS = Path(__file__).parents[2] / "static" / "modules.css"  # the cards' own styles, in the preview too
 templates.env.globals["screen_rows"] = band_rows  # the screen map: carousels as stacks, wide cards across
+templates.env.globals["step_past"] = step_past  # its arrows
 
 
 @router.get("/panels/modules", dependencies=[Depends(require_api_key)])
@@ -414,14 +415,14 @@ async def toggle_module_instance(module_name: str, instance_id: str | None = Non
 
 @router.post("/panels/modules/move", dependencies=[Depends(require_api_key)])
 async def move_module_instance(instance_id: str, direction: str | None = None, position: str | None = Form(None),
-                               before: str | None = Form(None)):
-    """The screen map: one place up or down among the instances at the same screen position (its arrows), or
-    to a position, last there (its "Move to" menu) or before another instance there (a drop on its tile)."""
+                               before: str | None = Form(None), after: str | None = Form(None)):
+    """The screen map: one step up or down in the order of its band (its arrows), or to a position, last there
+    (its "Move to" menu) or just before or after another instance in the order (a drop)."""
     if position is None and direction not in ("up", "down"):
         raise HTTPException(status_code=422, detail="direction is up or down")
     try:
         if position is not None:
-            moved = modules_service.place_instance(instance_id, position, before)
+            moved = modules_service.place_instance(instance_id, position, before, after)
         else:
             moved = modules_service.move_instance(instance_id, -1 if direction == "up" else 1)
     except KeyError:

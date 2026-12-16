@@ -1,7 +1,7 @@
 """What the screen map (templates/screen_map.html) shows besides a module's name: the marks for its core
 settings that differ from the default, the carousel groups that take turns in one place, and a card wider
 than its column as wide as on the mirror."""
-from itertools import groupby, zip_longest
+from itertools import groupby
 
 from mirrordash_core.forms import DAYS
 
@@ -58,22 +58,51 @@ def stacks(placed: list[dict]) -> list[dict]:
 WIDE = 50
 
 
-def band_rows(screen_layout: dict, positions: list[str]) -> list[dict]:
-    """A band of the map as rows, from its edge inward: {"cells": {position: its items (stacks())}}, and
-    {"wide": m, "position"} for a wide card, across the band. A wide card goes by its place in its own position:
-    it comes before the items at the same place in the others, as on the mirror (static/js/kiosk/bands.js)."""
-    def is_wide(item):
-        return len(positions) > 1 and ((item or {}).get("tile") or {}).get("width_percent", 0) >= WIDE
+def band_of(position: str) -> list[str]:
+    """The positions side by side with this one, itself included: one band of the screen."""
+    row, _, column = position.partition("_")
+    return [f"{row}_{c}" for c in ("left", "center", "right")] if column in ("left", "center", "right") else [position]
 
+
+def first_tile(item: dict) -> dict:
+    return item.get("tile") or item["members"][0]
+
+
+def band_rows(screen_layout: dict, positions: list[str]) -> list[dict]:
+    """A band of the map as rows, from its edge inward: {"cells": {position: its items (stacks())}}, and {"wide": m,
+    "position"} for a wide card, across the band. The order of the instances (`order`) decides, whatever their position:
+    a wide card goes beyond those before it, and those after it go beyond it, as on the mirror (static/js/kiosk/bands.js).
+    "first" and "last" are the instances a module moved past the whole row goes before and after."""
+    items = sorted(((p, item) for p in positions for item in stacks(screen_layout.get(p, []))),
+                   key=lambda placed: first_tile(placed[1])["order"])
     rows = [{"cells": {p: [] for p in positions}}]
-    for items in zip_longest(*(stacks(screen_layout.get(p, [])) for p in positions)):
-        wides = [{"wide": item["tile"], "position": p} for p, item in zip(positions, items, strict=True) if is_wide(item)]
-        if wides:
-            wides.sort(key=lambda row: -row["wide"]["width_percent"])
-            rows += [*wides, {"cells": {p: [] for p in positions}}]
-        for p, item in zip(positions, items, strict=True):
-            if item and not is_wide(item):
-                rows[-1]["cells"][p].append(item)
+    for position, item in items:
+        if len(positions) > 1 and "tile" in item and item["tile"]["width_percent"] >= WIDE:
+            row = {"wide": item["tile"], "position": position}
+            rows += [row, {"cells": {p: [] for p in positions}}]
+        else:
+            row = rows[-1]
+            row["cells"][position].append(item)
+        row["last"] = first_tile(item)["id"]
+        row.setdefault("first", row["last"])
     # A row of cells with nothing in it goes, but an empty band keeps one: the places to drop a module
-    filled = [row for row in rows if "wide" in row or any(row["cells"].values())]
+    filled = [row for row in rows if "first" in row]
     return filled if any("cells" in row for row in filled) else [*filled, rows[-1]]
+
+
+def step_past(rows: list[dict], instance_id: str, direction: int) -> str | None:
+    """The instance that one step away from the band's edge (1) or toward it (-1) moves this one past: the next one at
+    its position in its row, else the wide card beyond the row; for a wide card, the whole row. None at the end."""
+    for i, row in enumerate(rows):
+        beyond = rows[i + direction] if 0 <= i + direction < len(rows) else {}
+        past_row = beyond.get("last" if direction > 0 else "first")
+        if "wide" in row:
+            if row["wide"]["id"] == instance_id:
+                return past_row
+            continue
+        for items in row["cells"].values():
+            column = [m["id"] for item in items for m in item.get("members") or [item["tile"]]]
+            if instance_id in column:
+                target = column.index(instance_id) + direction
+                return column[target] if 0 <= target < len(column) else past_row
+    return None

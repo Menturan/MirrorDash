@@ -1,14 +1,19 @@
 """The screen map's marks and carousel stacks (features/modules/screen_map.py)."""
 from mirrordash_core.admin import templates
 from mirrordash_core.features.modules import routes  # noqa: F401  registers screen_rows
-from mirrordash_core.features.modules.screen_map import badges, band_rows, stacks
+from mirrordash_core.features.modules.screen_map import (
+    badges,
+    band_rows,
+    stacks,
+    step_past,
+)
 from mirrordash_core.forms import DAYS
 
 BOTTOM = ["bottom_left", "bottom_center", "bottom_right"]
 
 
-def _tile(name, **settings):
-    return {"id": name.lower(), "name": name, "icon": "fa-clock", "enabled": True, "module": "m", "package": None,
+def _tile(name, order=0, **settings):
+    return {"id": name.lower(), "order": order, "name": name, "icon": "fa-clock", "enabled": True, "module": "m", "package": None,
             "disabled_reason": None, "carousel_group": "", "carousel_interval": None, "width_percent": 0,
             "badges": badges(settings), **settings}
 
@@ -67,21 +72,40 @@ def test_the_bottom_row_stacks_upward_so_its_arrows_turn_round():
     assert "direction=down" in arrow(top, "down") and "hidden" not in arrow(top, "down") and "hidden" in arrow(top, "up")
 
 
-def test_a_wide_card_goes_across_the_band_at_its_place():
-    """As the mirror lays it out (bands.js): first in its position, News keeps the edge and the others go beyond
-    it; second, it goes beyond the first card of every position and before their second."""
-    def rows(**layout):
-        return [row["wide"]["name"] if "wide" in row else [[i["tile"]["name"] for i in items] for items in row["cells"].values()]
-                for row in band_rows({f"bottom_{column}": tiles for column, tiles in layout.items()}, BOTTOM)]
-    hours, waste, skollov, news = _tile("Hours"), _tile("Waste"), _tile("Skollov"), _tile("News", width_percent=100)
-    assert rows(left=[hours, waste], center=[news, skollov]) == ["News", [["Hours", "Waste"], ["Skollov"], []]]
-    assert rows(left=[hours, waste], center=[skollov, news]) == [[["Hours"], ["Skollov"], []], "News", [["Waste"], [], []]]
-    assert rows(center=[news]) == ["News", [[], [], []]]  # the places to drop a module are still there
-    assert rows() == [[[], [], []]]
-    assert rows(left=[_tile("Weather", width_percent=35)]) == [[["Weather"], [], []]]  # a little over a third: in its column
+def _band(*names_and_columns):
+    """The bottom band with these in the settings' order; a name in capitals is a wide card."""
+    layout = {}
+    for order, (name, column) in enumerate(names_and_columns):
+        layout.setdefault(f"bottom_{column}", []).append(_tile(name, order, width_percent=100 if name.isupper() else 30))
+    return layout
 
 
-def test_the_map_draws_a_wide_card_as_wide_as_on_the_mirror():
-    html = _map({"bottom_left": [_tile("Hours")], "bottom_center": [_tile("News", width_percent=100)]})
-    wide = 'style="width: 100%; justify-self: center"'
-    assert html.index("Hours settings") < html.index(wide) < html.index("News settings")  # drawn upward: Hours above News
+def _rows(layout):
+    return [row["wide"]["name"] if "wide" in row else [[i["tile"]["name"] for i in items] for items in row["cells"].values()]
+            for row in band_rows(layout, BOTTOM)]
+
+
+def test_the_order_decides_the_rows_whatever_the_position():
+    """As the mirror lays it out (bands.js): a wide card goes beyond those before it, those after it beyond it."""
+    news, candles, hours, skollov = ("NEWS", "center"), ("CANDLES", "center"), ("Hours", "left"), ("Skollov", "center")
+    ha = ("Ha", "right")
+    three = [["Hours"], ["Skollov"], ["Ha"]]
+    assert _rows(_band(news, hours, skollov, ha, candles)) == ["NEWS", three, "CANDLES"]
+    assert _rows(_band(news, candles, hours, skollov, ha)) == ["NEWS", "CANDLES", three]  # the corners too
+    assert _rows(_band(hours, news, skollov)) == [[["Hours"], [], []], "NEWS", [[], ["Skollov"], []]]
+    assert _rows(_band(news)) == ["NEWS", [[], [], []]]  # the places to drop a module are still there
+    assert _rows({}) == [[[], [], []]]
+
+
+def test_a_step_goes_past_a_whole_row_or_the_next_in_its_column():
+    rows = band_rows(_band(("NEWS", "center"), ("Hours", "left"), ("Skollov", "center"), ("Waste", "left"), ("CANDLES", "center")), BOTTOM)
+    assert step_past(rows, "candles", -1) == "hours" and step_past(rows, "news", 1) == "waste"  # the row's first and last
+    assert step_past(rows, "hours", 1) == "waste" and step_past(rows, "hours", -1) == "news"
+    assert step_past(rows, "skollov", 1) == "candles"  # alone in its column there: past the wide card
+    assert step_past(rows, "news", -1) is None and step_past(rows, "candles", 1) is None
+
+
+def test_the_map_draws_the_rows_with_their_ends():
+    html = _map(_band(("NEWS", "center"), ("Hours", "left"), ("Skollov", "center"), ("CANDLES", "center")))
+    assert html.count('data-first="hours" data-last="skollov"') == 1
+    assert html.index("mirror-tile-grip") < html.index("fa-clock")  # the grip is leftmost

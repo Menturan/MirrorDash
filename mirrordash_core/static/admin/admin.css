@@ -2363,9 +2363,18 @@ button.mirror-tile-name:focus-visible::after { outline: 2px solid var(--primary)
    would drag that text, not the tile */
 .mirror-tile[draggable="true"] { cursor: grab; -webkit-user-select: none; user-select: none; -webkit-user-drag: element; }
 .mirror-tile.dragging { opacity: 0.4; }
+/* The finger's handle (screen_map_drag.js), only where there is no mouse: a drag from it never scrolls the page */
+.mirror-tile-grip { display: none; }
+@media (pointer: coarse) {
+    .mirror-tile-grip { display: block; flex: none; position: relative; z-index: 1; color: var(--text-muted); font-size: 0.8rem; touch-action: none; -webkit-touch-callout: none; }
+    .mirror-tile-grip + * { margin-right: auto; }  /* the icon stays beside it, the switch at the other end */
+    .mirror-tile .switch { margin-left: -13px; }  /* scaled down, it leaves empty room there: the grip needs it on a narrow tile */
+    .mirror-tile-grip::before { content: ""; position: absolute; inset: -14px -24px -12px -8px; }  /* a finger's size */
+}
 .mirror-slot.drop-target { outline: 1px dashed var(--primary); outline-offset: 2px; }
-.mirror-tile.drop-before { box-shadow: 0 -3px 0 var(--primary); }
-.mirror-slot[data-position^="bottom_"] .mirror-tile.drop-before { box-shadow: 0 3px 0 var(--primary); }  /* before it in the order is under it there */
+/* Where it will land: a line along that edge of a tile or a whole row */
+.drop-above { box-shadow: 0 -3px 0 var(--primary); }
+.drop-below { box-shadow: 0 3px 0 var(--primary); }
 .mirror-tile.off { background: none; border-color: var(--border-color); color: var(--text-muted); }
 .mirror-tile.missing { background: none; border: 1px dashed rgba(245, 158, 11, 0.5); color: var(--text-secondary); }
 .mirror-tile-note { color: var(--text-muted); font-size: 0.68rem; font-weight: 500; }

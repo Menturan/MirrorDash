@@ -2041,11 +2041,11 @@ def test_move_instance_swaps_within_a_position_and_skips_the_others():
     with patch("mirrordash_core.features.modules.service.load_config", return_value=_order_cfg()), \
          patch("mirrordash_core.features.modules.service.save_config") as save:
         assert move_instance("b", -1) is True
-    assert list(save.call_args[0][0]["modules"]) == ["b", "x", "a", "junk", "c", "d"]
+    assert list(save.call_args[0][0]["modules"]) == ["b", "a", "x", "junk", "c", "d"]
     with patch("mirrordash_core.features.modules.service.load_config", return_value=_order_cfg()), \
          patch("mirrordash_core.features.modules.service.save_config") as save:
         assert move_instance("b", 1) is True
-    assert list(save.call_args[0][0]["modules"]) == ["a", "x", "d", "junk", "c", "b"]
+    assert list(save.call_args[0][0]["modules"]) == ["a", "x", "junk", "c", "d", "b"]
 
 
 def test_move_instance_does_nothing_at_the_edges_and_rejects_unknown():
@@ -2059,6 +2059,24 @@ def test_move_instance_does_nothing_at_the_edges_and_rejects_unknown():
         with pytest.raises(KeyError):
             move_instance("junk", 1)
     save.assert_not_called()
+
+
+def test_a_wide_module_moves_past_the_whole_row_and_back():
+    """News, then three small ones in a row, then the candles: one step toward the edge puts the candles between
+    the news and all three, also those in the corners."""
+    from mirrordash_core.features.modules.service import move_instance
+    cfg = {"modules": {"news": {"position": "bottom_center", "width_percent": 100}, "skollov": {"position": "bottom_center"},
+                       "clock": {"position": "top_left"}, "ha": {"position": "bottom_right"}, "hours": {"position": "bottom_left"},
+                       "candles": {"position": "bottom_center", "width_percent": 100}}}
+
+    def save(config):
+        cfg["modules"] = config["modules"]
+    with patch("mirrordash_core.features.modules.service.load_config", side_effect=lambda: {"modules": dict(cfg["modules"])}), \
+         patch("mirrordash_core.features.modules.service.save_config", side_effect=save):
+        assert move_instance("candles", -1) is True
+        assert list(cfg["modules"]) == ["news", "candles", "skollov", "clock", "ha", "hours"]
+        assert move_instance("candles", 1) is True
+        assert list(cfg["modules"]) == ["news", "skollov", "clock", "ha", "hours", "candles"]
 
 
 def test_move_route(client):
@@ -2108,12 +2126,15 @@ def test_place_instance_before_another_reorders_and_moves():
         assert top_left(save.call_args[0][0]["modules"]) == ["a", "x", "b", "d"]
         assert place_instance("d", "top_left", before="a") is True  # the same position: a new order
         assert top_left(save.call_args[0][0]["modules"]) == ["d", "a", "b"]
-        assert place_instance("x", "top_left", before="c") is True  # c is elsewhere: last
+        assert place_instance("x", "top_left", after="c") is True  # c is elsewhere, but has its place in the order
+        assert top_left(save.call_args[0][0]["modules"]) == ["a", "b", "x", "d"]
+        assert place_instance("x", "top_left", before="gone") is True  # removed meanwhile: last
         assert top_left(save.call_args[0][0]["modules"]) == ["a", "b", "d", "x"]
         assert place_instance("a", "top_left") is True  # dropped on the empty part of its own position: last
         assert top_left(save.call_args[0][0]["modules"]) == ["b", "d", "a"]
         save.reset_mock()
-        assert place_instance("a", "top_left", before="b") is False  # already just before b
+        assert place_instance("x", "top_right", before="b") is False  # already just before b
+        assert place_instance("a", "top_left", after="a") is False  # itself: its own place
         assert place_instance("d", "top_left") is False  # already last
     save.assert_not_called()
 
@@ -2128,7 +2149,7 @@ def test_move_route_to_another_position(client):
         assert r.status_code == 200 and "refreshModules" in r.headers["HX-Trigger-After-Swap"]
         assert save.call_args[0][0]["modules"]["a"]["position"] == "bottom_right"
         reload.assert_awaited_once()
-        assert client.post(f"{url}?instance_id=a", data={"position": "top_left", "before": "b"}, headers=headers).status_code == 204
+        assert client.post(f"{url}?instance_id=a", data={"position": "top_left", "before": "x"}, headers=headers).status_code == 204
         r = client.post(f"{url}?instance_id=d", data={"position": "top_left", "before": "a"}, headers=headers)
         assert r.status_code == 200 and next(iter(save.call_args[0][0]["modules"])) == "d"
         assert client.post(f"{url}?instance_id=a", data={"position": "nowhere"}, headers=headers).status_code == 422

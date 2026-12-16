@@ -1,7 +1,6 @@
 // Keeps a wide card from lying over the cards beside it (ARCHITECTURE #10). The regions are placed one by one
 // (style.css), so a full-width card at the bottom center would cover the bottom corners. In the top and the
-// bottom band the cards are laid out from the edge inward, the first card of each column, then the second, and
-// so on, the widest first. A card that would lie over one already there gets a margin that moves it past it.
+// bottom band the cards are laid out from the edge inward in the settings' order, whatever their column. A card that would lie over one already there gets a margin that moves it past it.
 // The cards are measured, not judged by their Width setting: nothing moves while no card reaches another's.
 // The admin page's screen map draws the same order (features/modules/screen_map.py band_rows).
 // ponytail: the middle band grows from the screen's middle both ways, so it is left as it is.
@@ -10,8 +9,8 @@ function layoutBand(edge, margin) {
     const gap = parseFloat(getComputedStyle(columns[0]).rowGap) || 0;
     const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--screen-scale')) || 1;
     const cards = columns.flatMap((column, i) => [...column.children].filter(el => el.getClientRects().length)
-        .map((el, place) => ({ el, column: i, place, box: el.getBoundingClientRect() })));
-    cards.sort((a, b) => a.place - b.place || b.box.width - a.box.width);
+        .map(el => ({ el, column: i, order: Number(el.dataset.order ?? -1), box: el.getBoundingClientRect() })));
+    cards.sort((a, b) => a.order - b.order || b.box.width - a.box.width);
 
     const beside = (a, b) => a.left < b.right - 1 && b.left < a.right - 1;  // a pixel's overlap is rounding
     const next = [0, 0, 0];  // where each column's next card starts by itself, from the edge

@@ -7,9 +7,8 @@
 {% macro icon(m) %}{% if m.icon.startswith('data:') %}<span class="module-svg-icon" style="--icon: url('{{ m.icon }}')" aria-hidden="true"></span>{% else %}<i class="fas {{ m.icon }}" aria-hidden="true"></i>{% endif %}{% endmacro %}
 {# The marks for the core settings that differ from the default: a schedule, privacy mode, a size (screen_map.py badges) #}
 {% macro marks(m) %}{% if m.badges %}<span class="mirror-tile-marks">{% for b in m.badges %}<span class="mirror-tile-mark" title="{{ b.label }}"><i class="fas {{ b.icon }}" aria-hidden="true"></i>{{ b.text }}<span class="sr-only">{{ b.label }}</span></span>{% endfor %}</span>{% endif %}{% endmacro %}
-{# One module at a position #}
-{% macro tile(m, position) %}
-    {% set placed = screen_layout[position] %}
+{# One module at a position; rows is its band (screen_rows), which its arrows move it in #}
+{% macro tile(m, position, rows) %}
     {% if not m.module %}
         <div class="mirror-tile missing">
             <span class="mirror-tile-top">{{ icon(m) }}</span>
@@ -25,9 +24,11 @@
         </div>
     {% elif interactive %}
         {# The name is the button; its ::after covers the tile, the switch sits above it.
-           Dragged onto another tile or a position (screen_map_drag.js): the mouse's way to the "Move to" menu #}
-        <div class="mirror-tile{% if not m.enabled %} off{% endif %}" draggable="true" data-instance="{{ m.id }}">
+           Dragged onto another tile or a position (screen_map_drag.js), with a finger by its grip: the quick way
+           to the "Move to" menu, which is also the keyboard's #}
+        <div class="mirror-tile{% if not m.enabled %} off{% endif %}" draggable="true" data-instance="{{ m.id }}" data-position="{{ position }}" data-width="{{ m.width_percent }}">
             <span class="mirror-tile-top">
+                <span class="mirror-tile-grip" aria-hidden="true"><i class="fas fa-grip-vertical"></i></span>
                 {{ icon(m) }}
                 <label class="switch">
                     <input type="checkbox" {% if m.enabled %}checked{% endif %}
@@ -46,7 +47,7 @@
                     hx-target="#config-fields-global"
                     onclick='openConfigureModule({{ m.module | tojson }})'>{{ m.name }}</button>
             {{ marks(m) }}
-            {% set first, last = m.id == placed[0].id, m.id == placed[-1].id %}
+            {% set first, last = not step_past(rows, m.id, -1), not step_past(rows, m.id, 1) %}
             <span class="mirror-tile-move">
                 {# To another position, last there; it lists every position, this one chosen #}
                 <select name="position" class="mirror-tile-place" aria-label="Move {{ m.name }} to"
@@ -57,8 +58,8 @@
                         <option value="{{ p }}" {% if p == position %}selected{% endif %}>{{ p.replace('_', ' ')|capitalize }}</option>
                     {% endfor %}
                 </select>
-                {% if placed|length > 1 %}
-                    {# Order within this position, as the arrows look: the bottom positions stack upward on the mirror
+                {% if not (first and last) %}
+                    {# Order within this band, as the arrows look: the bottom positions stack upward on the mirror
                        (style.css), so there the first is lowest and up moves a module later in the order #}
                     {% set upward = position.startswith('bottom_') %}
                     {% for dir, arrow, step, at_end in [('up', 'fa-chevron-up', 'down' if upward else 'up', last if upward else first),
@@ -94,12 +95,12 @@
             {% for row in (rows|reverse if label == 'Bottom' else rows) %}
                 {% if row.wide %}
                     {# As wide as on the mirror, from where its position is anchored #}
-                    <div class="mirror-slot" title="{{ row.position.replace('_', ' ')|capitalize }}" data-position="{{ row.position }}"
+                    <div class="mirror-slot mirror-row" title="{{ row.position.replace('_', ' ')|capitalize }}" data-position="{{ row.position }}" data-first="{{ row.first }}" data-last="{{ row.last }}"
                          style="width: {{ row.wide.width_percent }}%; justify-self: {{ {'left': 'start', 'right': 'end'}.get(row.position.split('_')[1], 'center') }}">
-                        {{ tile(row.wide, row.position) }}
+                        {{ tile(row.wide, row.position, rows) }}
                     </div>
                 {% else %}
-                    <div class="mirror-slots{% if positions|length == 1 %} mirror-slots--full{% endif %}">
+                    <div class="mirror-slots mirror-row{% if positions|length == 1 %} mirror-slots--full{% endif %}"{% if row.last %} data-first="{{ row.first }}" data-last="{{ row.last }}"{% endif %}>
                         {% for position, items in row.cells.items() %}
                             <div class="mirror-slot{% if not screen_layout.get(position) %} empty{% endif %}" title="{{ position.replace('_', ' ')|capitalize }}" data-position="{{ position }}">
                                 {% for item in items %}
@@ -111,10 +112,10 @@
                                                 <span class="mirror-stack-name">{{ item.group }}</span>
                                                 <span>every {{ item.interval }} s</span>
                                             </span>
-                                            {% for m in item.members %}{{ tile(m, position) }}{% endfor %}
+                                            {% for m in item.members %}{{ tile(m, position, rows) }}{% endfor %}
                                         </div>
                                     {% else %}
-                                        {{ tile(item.tile, position) }}
+                                        {{ tile(item.tile, position, rows) }}
                                     {% endif %}
                                 {% endfor %}
                             </div>

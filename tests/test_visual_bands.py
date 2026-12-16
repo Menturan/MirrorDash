@@ -47,6 +47,20 @@ def test_second_it_goes_beyond_the_first_card_of_every_column_and_back_when_narr
     assert page.evaluate("document.querySelector('[data-module=news]').style.marginBottom") == ""
 
 
+def test_two_wide_cards_first_in_the_order_push_the_corners_up_too(page):
+    """News, the candles, then three small ones: the corners are first in their columns, yet go above both."""
+    send = _mirror_page(page)
+    send(_card("news", "bottom_center", 0, 80, width=100))
+    send(_card("candles", "bottom_center", 1, 60, width=100))
+    for order, (name, position) in enumerate([("skollov", "bottom_center"), ("hours", "bottom_left"), ("ha", "bottom_right")], 2):
+        send(_card(name, position, order, 100, width=30))
+    page.wait_for_timeout(800)
+    news, candles = _box(page, "news"), _box(page, "candles")
+    assert candles["bottom"] == pytest.approx(news["top"] - GAP, abs=1)
+    for name in ("skollov", "hours", "ha"):
+        assert _box(page, name)["bottom"] == pytest.approx(candles["top"] - GAP, abs=1)
+
+
 def test_a_card_a_little_over_a_third_that_reaches_no_other_column_moves_nothing(page):
     """The weather at 35 % in the top right lies over no card, so the clock and the
     calendar in the top left stay at the top."""
