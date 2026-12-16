@@ -105,14 +105,15 @@
                             <div class="mirror-slot{% if not screen_layout.get(position) %} empty{% endif %}" title="{{ position.replace('_', ' ')|capitalize }}" data-position="{{ position }}">
                                 {% for item in items %}
                                     {% if item.members %}
-                                        {# A carousel group: its modules take turns in one place on the mirror #}
+                                        {# A carousel group: its modules take turns in one place on the mirror. At the bottom the first
+                                           is lowest, as everywhere there, so the arrows and a drop go the way they point #}
                                         <div class="mirror-stack">
                                             <span class="mirror-stack-head">
                                                 <i class="fas fa-layer-group" aria-hidden="true"></i>
                                                 <span class="mirror-stack-name">{{ item.group }}</span>
                                                 <span>every {{ item.interval }} s</span>
                                             </span>
-                                            {% for m in item.members %}{{ tile(m, position, rows) }}{% endfor %}
+                                            {% for m in (item.members|reverse if position.startswith('bottom_') else item.members) %}{{ tile(m, position, rows) }}{% endfor %}
                                         </div>
                                     {% else %}
                                         {{ tile(item.tile, position, rows) }}

@@ -101,8 +101,12 @@ def step_past(rows: list[dict], instance_id: str, direction: int) -> str | None:
                 return past_row
             continue
         for items in row["cells"].values():
-            column = [m["id"] for item in items for m in item.get("members") or [item["tile"]]]
-            if instance_id in column:
-                target = column.index(instance_id) + direction
-                return column[target] if 0 <= target < len(column) else past_row
+            for place, item in enumerate(items):
+                ids = [m["id"] for m in item.get("members") or [item["tile"]]]
+                if instance_id in ids:
+                    target, beside = ids.index(instance_id) + direction, place + direction
+                    if 0 <= target < len(ids):
+                        return ids[target]  # within its carousel group
+                    # A group is where its first member is, so past that one is past the whole group
+                    return first_tile(items[beside])["id"] if 0 <= beside < len(items) else past_row
     return None

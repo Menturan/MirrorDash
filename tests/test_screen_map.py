@@ -109,3 +109,17 @@ def test_the_map_draws_the_rows_with_their_ends():
     html = _map(_band(("NEWS", "center"), ("Hours", "left"), ("Skollov", "center"), ("CANDLES", "center")))
     assert html.count('data-first="hours" data-last="skollov"') == 1
     assert html.index("mirror-tile-grip") < html.index("fa-clock")  # the grip is leftmost
+
+
+def test_a_carousel_at_the_bottom_stacks_upward_too_and_a_step_goes_past_all_of_it():
+    """Its first module is the lowest, as the arrows and a drop take it; at the top it is the highest."""
+    def layout(position):
+        return {position: [_tile("Lunch", 0, carousel_group="fam"), _tile("Holidays", 1, carousel_group="fam"), _tile("Waste", 2)]}
+
+    def name_at(html, name):
+        return html.index(f'aria-label="{name} on the mirror"')
+    bottom, top = _map(layout("bottom_center")), _map(layout("top_center"))
+    assert name_at(bottom, "Holidays") < name_at(bottom, "Lunch") and name_at(top, "Lunch") < name_at(top, "Holidays")
+    rows = band_rows(layout("bottom_center"), BOTTOM)
+    assert step_past(rows, "lunch", 1) == "holidays" and step_past(rows, "holidays", 1) == "waste"
+    assert step_past(rows, "waste", -1) == "lunch"  # not between the two, where it would stay in place
