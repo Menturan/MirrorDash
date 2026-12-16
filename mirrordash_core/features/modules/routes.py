@@ -411,14 +411,21 @@ async def toggle_module_instance(module_name: str, instance_id: str | None = Non
 
 
 @router.post("/panels/modules/move", dependencies=[Depends(require_api_key)])
-async def move_module_instance(instance_id: str, direction: str):
-    """One place up or down among the instances at the same screen position (the screen map's arrows)."""
-    if direction not in ("up", "down"):
+async def move_module_instance(instance_id: str, direction: str | None = None, position: str | None = Form(None),
+                               before: str | None = Form(None)):
+    """The screen map: one place up or down among the instances at the same screen position (its arrows), or
+    to a position, last there (its "Move to" menu) or before another instance there (a drop on its tile)."""
+    if position is None and direction not in ("up", "down"):
         raise HTTPException(status_code=422, detail="direction is up or down")
     try:
-        moved = modules_service.move_instance(instance_id, -1 if direction == "up" else 1)
+        if position is not None:
+            moved = modules_service.place_instance(instance_id, position, before)
+        else:
+            moved = modules_service.move_instance(instance_id, -1 if direction == "up" else 1)
     except KeyError:
         raise HTTPException(status_code=404, detail="Instance not found") from None
+    except ValueError:
+        raise HTTPException(status_code=422, detail="No such position") from None
     if not moved:
         return Response(status_code=204)  # already first or last there: nothing to save or redraw
     await module_host.reload_modules()

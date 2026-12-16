@@ -28,6 +28,7 @@ from mirrordash_core.features.modules.releases import candidate_release
 from mirrordash_core.features.modules.schema import get_module_schema
 from mirrordash_core.features.modules.site_folders import site_links, site_paths
 from mirrordash_core.fetch import REMOTE_JSON_TTL, answered_at, fetch_json_cached
+from mirrordash_core.forms import POSITIONS
 from mirrordash_core.host import run_in_background, run_restart
 from mirrordash_core.venv import get_venv_paths, uv_pip, venv_distributions
 
@@ -143,26 +144,48 @@ def screen_layout() -> dict[str, list[dict]]:
     return layout
 
 
+def _placed_at(modules: dict, position: str) -> list[str]:
+    """The instances at a screen position, in their stacking order: the order of `modules`."""
+    return [key for key, value in modules.items()
+            if isinstance(value, dict) and value.get("position", "middle_center") == position]
+
+
 def move_instance(instance_id: str, direction: int) -> bool:
-    """Move an instance one place up (-1) or down (+1) among those at its screen position: the order of
-    `modules` is the stacking order. False when it is already first or last there. KeyError if unknown."""
+    """Move an instance one place up (-1) or down (+1) among those at its screen position. False when it is
+    already first or last there. KeyError if unknown."""
     config = load_config()
     modules = config.get("modules", {})
     if not isinstance(modules.get(instance_id), dict):
         raise KeyError(instance_id)
-
-    def position(key):
-        return modules[key].get("position", "middle_center")
-
-    same = [key for key, value in modules.items() if isinstance(value, dict) and position(key) == position(instance_id)]
-    target = same.index(instance_id) + direction
+    same = _placed_at(modules, modules[instance_id].get("position", "middle_center"))
+    here = same.index(instance_id)
+    target = here + direction
     if not 0 <= target < len(same):
         return False
-    here = same.index(instance_id)
     same[here], same[target] = same[target], same[here]
     # The instances of this position take the places the position held, in the new order
     queue = iter(same)
     config["modules"] = {(key := next(queue) if k in same else k): modules[key] for k in modules}
+    save_config(config)
+    return True
+
+
+def place_instance(instance_id: str, position: str, before: str | None = None) -> bool:
+    """Move an instance to a screen position: just before the instance `before` if that one is there, else last.
+    False when nothing changes. KeyError if unknown, ValueError for a position that does not exist."""
+    if position not in POSITIONS:
+        raise ValueError(position)
+    config = load_config()
+    modules = config.get("modules", {})
+    if not isinstance(modules.get(instance_id), dict):
+        raise KeyError(instance_id)
+    order = [key for key in modules if key != instance_id]
+    there = before != instance_id and before in _placed_at(modules, position)
+    order.insert(order.index(before) if there else len(order), instance_id)
+    placed = {key: modules[key] for key in order} | {instance_id: {**modules[instance_id], "position": position}}
+    if _placed_at(placed, position) == _placed_at(modules, position):
+        return False
+    config["modules"] = placed
     save_config(config)
     return True
 
