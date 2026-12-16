@@ -12,6 +12,7 @@ There are two kinds of releases:
 ### App
 
 - The Dashboard no longer says *Not connected* when the mirror is on Wi-Fi: it asked for a new search for networks first, which often took too long.
+- **The MQTT card shows whether the mirror is online, and can test it**: the status updates by itself while the card is open, and *Test Connection* sends a message through the broker and back and says how long it took, or what is wrong.
 
 ## [0.21.5-os3] - 2026-12-13
 

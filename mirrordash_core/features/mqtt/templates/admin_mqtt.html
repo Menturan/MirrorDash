@@ -4,10 +4,14 @@
     <p class="panel-subtitle">Show the mirror in Home Assistant through your MQTT broker (such as the Mosquitto add-on): the screen, the sensors, the buttons and what your modules share, without any YAML. Home Assistant can only look until you let it control something below.</p>
 
     {% if cfg.enabled %}
-    <p style="font-size: 0.85rem; margin: 0 0 14px 0;">
-        {% if status == "connected" %}<i class="fas fa-circle-check" aria-hidden="true"></i> Connected to {{ cfg.host }}.
-        {% else %}<i class="fas fa-triangle-exclamation" aria-hidden="true"></i> {{ status | capitalize }}{% endif %}
-    </p>
+    <div style="display: flex; gap: 8px 14px; align-items: center; flex-wrap: wrap; font-size: 0.85rem; margin: 0 0 14px 0;">
+        <span id="mqtt-status" hx-get="/admin/panels/system/mqtt/status" hx-trigger="every 5s [document.visibilityState === 'visible']" hx-target="this">{% include "admin_mqtt_status.html" %}</span>
+        <button type="button" class="btn secondary" hx-post="/admin/panels/system/mqtt/test" hx-target="#mqtt-test-result" hx-disabled-elt="this"
+                title="Sends a message through the broker and waits for it to come back, with the saved settings">
+            <i class="fas fa-vial" aria-hidden="true"></i> Test Connection
+        </button>
+        <span id="mqtt-test-result" role="status"></span>
+    </div>
     {% if not cfg.username %}
     <p style="font-size: 0.85rem; margin: 0 0 14px 0; color: var(--warning-color);"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> No user: a broker that lets the mirror in without one lets anyone in, and they can do all you allow below. Give the mirror a login of its own.</p>
     {% endif %}
