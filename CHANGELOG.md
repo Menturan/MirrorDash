@@ -16,6 +16,7 @@ There are two kinds of releases:
 - The map on the Modules page shows the bottom row the way the mirror does: there the first module is the lowest, and the arrows move a module the way they point.
 - **A wide module no longer lies over the others**: at the top and the bottom of the mirror, a module so wide that it reaches one in another column goes past it, or the other way round. Its place in the order decides: first, a full-width news card keeps the bottom edge and the corners go above it; moved up one step, it goes above the first module of every corner.
 - Modules that take turns at the bottom or top center stay in the middle when a full-width module is there too; they moved to the left edge.
+- **Saved module settings show on the mirror in a few seconds**: on a Raspberry Pi 3 the mirror took about 13 seconds after *Save* before its cards came back; now it takes 3 to 5. A home-network address that doesn't answer (such as `homeassistant.local`) no longer holds every save up for 5 seconds.
 
 ## [0.21.5-os3] - 2026-12-13
 

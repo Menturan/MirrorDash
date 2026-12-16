@@ -7,6 +7,8 @@ looks the names up (lan_addresses) and hands the addresses, per instance's user,
 mirrordash-module-network through sudo (apply), which opens exactly those for exactly that user.
 The same hosts are the ones the core's video player may open for that instance (video/command.py, #34),
 judged with the same is_home_address() (home_address.py).
+A name is looked up when it is first seen (the module's first call needs it open) and then only by the
+background refresh, so saving settings never waits for a name that doesn't answer.
 """
 
 import asyncio
@@ -65,16 +67,16 @@ def _lan_urls(values, properties):
 
 async def lan_addresses(hosts: set[str]) -> dict[str, list[str]]:
     """The home-network addresses each name has now (an IP as is, a name looked up, mDNS too)."""
+    # ponytail: a name that never answers is still waited for here once per refresh, not per save
     loop = asyncio.get_running_loop()
 
-    async def lookup(host: str) -> list | None:  # all at once: one name that doesn't answer holds the modules' start 5 s, not 5 s each
+    async def lookup(host: str) -> list | None:  # all at once: one name that doesn't answer holds the caller 5 s, not 5 s each
         try:
             return await asyncio.wait_for(loop.getaddrinfo(host, None, type=socket.SOCK_STREAM), 5)
         except (OSError, TimeoutError, UnicodeError):
             return None
 
     names = sorted(hosts)
-    _never_found.intersection_update(hosts)  # a name taken out of the settings no longer keeps the refresh quick
     found = {}
     for host, infos in zip(names, await asyncio.gather(*map(lookup, names)), strict=True):
         if infos is None:  # mDNS on a flaky Wi-Fi fails now and then: the address hasn't changed, so keep its access
@@ -107,12 +109,18 @@ def next_refresh() -> int:
 
 async def apply(modules: dict, uids: dict[str, int], current: list[str] | None) -> list[str] | None:
     """Let each instance's user (uids) reach exactly its lan-url addresses: the helper's arguments in force
-    afterwards. current: those in force now; the helper runs only when they change, and off a mirror never."""
+    afterwards. current: those in force now; the helper runs only when they change, and off a mirror never.
+    Looks up only the names not tried before (see above); lan_addresses refreshes the others."""
     if not os.environ.get("MIRRORDASH_MODULE_SOCKET") or not os.path.exists(LAN_HELPER):
         return current
     host_names_per_instance = {instance_id: names for instance_id, names in lan_hosts(modules).items()
                                if instance_id in uids}
-    addresses_per_host_name = await lan_addresses(set().union(*host_names_per_instance.values()))
+    names = set().union(*host_names_per_instance.values())
+    _never_found.intersection_update(names)  # a name taken out of the settings no longer keeps the refresh quick
+    # Only a name never tried is waited for: the module's first call needs it open. The rest keep their last
+    # answer until the refresh (client._refresh_lan), so a save doesn't wait 5 s for a name that never answers.
+    new = {name for name in names if name not in _last_addresses and name not in _never_found}
+    addresses_per_host_name = {name: _last_addresses.get(name, []) for name in names} | await lan_addresses(new)
     allowed = sorted({(instance_id, address)
                       for instance_id, names in host_names_per_instance.items()
                       for name in names

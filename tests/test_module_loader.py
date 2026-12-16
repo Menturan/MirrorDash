@@ -650,8 +650,6 @@ async def test_lan_lookup_that_fails_keeps_the_last_known_addresses(monkeypatch)
     answers[:] = [OSError("mDNS")]
     assert (await lan.lan_addresses({"nas.local"}))["nas.local"] == []
     assert lan.next_refresh() == lan.LAN_RETRY
-    assert await lan.lan_addresses(set()) == {}  # taken out of the settings
-    assert lan.next_refresh() == lan.LAN_REFRESH
 
 
 async def _until(check, timeout=5.0):
@@ -1343,3 +1341,82 @@ async def test_an_instance_gives_the_cores_answers_to_local_names(monkeypatch):
     host._handle({"t": "hosts", "hosts": {"cam.local": ["192.168.1.30"]}})
     host._handle({"t": "hosts", "hosts": "nonsense"})
     assert seen == [{"ha.local": ["192.168.1.20"]}, {"cam.local": ["192.168.1.30"]}, {}]
+
+
+def test_installed_schemas_are_read_once_and_handed_out_as_copies():
+    from mirrordash_core.features.modules import schema
+    ep = MagicMock()
+    ep.name = "md-ha"
+    with patch("mirrordash_core.features.modules.module_files.module_entry_points", return_value=[ep]), \
+            patch.object(schema, "get_module_schema", return_value={"properties": {"a": {}}}) as read:
+        first = schema._installed_module_schemas()
+        first["md_ha"]["properties"]["b"] = {}  # a caller may change what it gets
+        assert schema._installed_module_schemas() == {"md_ha": {"properties": {"a": {}}}}
+        assert read.call_count == 1
+        schema.forget_installed_schemas()
+        schema._installed_module_schemas()
+        assert read.call_count == 2
+
+
+@pytest.mark.asyncio
+async def test_a_reload_reads_the_schemas_again(monkeypatch):
+    from mirrordash_core.features.modules import client as client_module
+    from mirrordash_core.features.modules import schema
+    monkeypatch.setattr(schema, "_installed_schemas", {"old": {}})
+    monkeypatch.setattr(client_module.manager, "broadcast", AsyncMock())
+    await client_module.ModuleHost().reload_modules()
+    assert schema._installed_schemas is None
+
+
+def _on_a_mirror(monkeypatch, tmp_path):
+    from mirrordash_core.features.modules import lan
+    (tmp_path / "helper").write_text("")
+    monkeypatch.setattr(lan, "LAN_HELPER", str(tmp_path / "helper"))
+    monkeypatch.setenv("MIRRORDASH_MODULE_SOCKET", str(tmp_path / "host.sock"))
+    process = MagicMock(returncode=0, communicate=AsyncMock(return_value=(b"", b"")))
+    return patch("asyncio.create_subprocess_exec", AsyncMock(return_value=process))
+
+
+@pytest.mark.asyncio
+async def test_a_save_looks_up_only_names_never_tried(monkeypatch, tmp_path):
+    from mirrordash_core.features.modules import lan
+    monkeypatch.setattr(lan, "_last_addresses", {"known.local": ["192.168.1.20"]})
+    monkeypatch.setattr(lan, "_never_found", {"silent.local", "gone.local"})
+    looked_up = []
+
+    async def lan_addresses(hosts):
+        looked_up.append(set(hosts))
+        return {host: ["192.168.1.30"] for host in hosts}
+
+    monkeypatch.setattr(lan, "lan_addresses", lan_addresses)
+    modules = {"a": {"module": "md_ha", "url": "known.local"}, "b": {"module": "md_ha", "url": "silent.local"},
+               "c": {"module": "md_ha", "url": "new.local"}}
+    schemas = {"md_ha": {"properties": {"url": {"type": "string", "format": "lan-url"}}}}
+    with _on_a_mirror(monkeypatch, tmp_path) as run, \
+            patch("mirrordash_core.features.modules.schema._installed_module_schemas", return_value=schemas):
+        await lan.apply(modules, {"a": 70100, "b": 70101, "c": 70102}, None)
+    assert looked_up == [{"new.local"}]  # waited for the new name only
+    assert run.await_args.args[3:] == ("70100=192.168.1.20", "70102=192.168.1.30")  # silent.local has nothing
+    assert lan._never_found == {"silent.local"}  # a name taken out of the settings stops keeping the refresh quick
+
+
+@pytest.mark.asyncio
+async def test_the_refresh_looks_every_name_up_before_it_applies(monkeypatch):
+    from mirrordash_core.features.modules import client as client_module
+    modules = {"a": {"module": "md_ha", "url": "a.local"}, "b": {"module": "md_ha", "url": "b.local"}}
+    schemas = {"md_ha": {"properties": {"url": {"type": "string", "format": "lan-url"}}}}
+    monkeypatch.setattr(client_module, "load_config", lambda: {"globals": {}, "modules": modules})
+    monkeypatch.setattr(client_module.lan, "next_refresh", lambda: 0)
+    order = []
+    monkeypatch.setattr(client_module.lan, "lan_addresses", AsyncMock(side_effect=lambda hosts: order.append(set(hosts))))
+    core = client_module.ModuleHost()
+
+    async def apply_lan(_):
+        order.append("apply")
+        raise asyncio.CancelledError  # one round
+
+    core._apply_lan = apply_lan
+    with patch("mirrordash_core.features.modules.schema._installed_module_schemas", return_value=schemas), \
+            pytest.raises(asyncio.CancelledError):
+        await core._refresh_lan()
+    assert order == [{"a.local", "b.local"}, "apply"]
