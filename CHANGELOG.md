@@ -9,6 +9,8 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
+- **Saved module settings show on the mirror in a few seconds**: on a Raspberry Pi 3 the mirror took about 13 seconds after *Save* before its cards came back; now it takes 3 to 5. A home-network address that doesn't answer (such as `homeassistant.local`) no longer holds every save up for 5 seconds.
+
 ## [0.21.5-os3] - 2026-12-13
 
 OS image with MirrorDash 0.21.5.

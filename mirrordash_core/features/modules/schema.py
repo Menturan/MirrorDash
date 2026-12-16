@@ -6,6 +6,7 @@ running the module. validate_config checks a config before it is saved: its shap
 sits, and each module's settings against its schema."""
 
 import base64
+import copy
 import json
 import logging
 import re
@@ -104,15 +105,28 @@ TYPE_CHECKS = {
 }
 
 
+_installed_schemas: dict | None = None  # reading them takes ~0.5 s on a Pi 3 and a sync asks ~15 times
+
+
+def forget_installed_schemas() -> None:
+    """Read the modules' files again at the next ask (a reload, so a changed module shows)."""
+    global _installed_schemas
+    _installed_schemas = None
+
+
 def _installed_module_schemas() -> dict:
-    """config_schema of every installed module, keyed by its name with '-' as '_'."""
-    from mirrordash_core.features.modules.module_files import module_entry_points
-    schemas = {}
-    for ep in module_entry_points():
-        schema = get_module_schema(ep)
-        if schema and isinstance(schema.get("properties"), dict):
-            schemas[ep.name.replace("-", "_")] = schema
-    return schemas
+    """config_schema of every installed module, keyed by its name with '-' as '_'. A copy: callers may change it.
+    Kept until forget_installed_schemas(); an install, upgrade or removal restarts the core anyway."""
+    global _installed_schemas
+    if _installed_schemas is None:
+        from mirrordash_core.features.modules.module_files import module_entry_points
+        schemas = {}  # kept only once complete: a read that raises halfway keeps nothing
+        for ep in module_entry_points():
+            schema = get_module_schema(ep)
+            if schema and isinstance(schema.get("properties"), dict):
+                schemas[ep.name.replace("-", "_")] = schema
+        _installed_schemas = schemas
+    return copy.deepcopy(_installed_schemas)
 
 
 def _check_module_settings(name: str, cfg: dict, properties: dict) -> None:

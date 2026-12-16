@@ -21,6 +21,13 @@ def _clear_remote_json_cache():
 
 
 @pytest.fixture(autouse=True)
+def _forget_installed_schemas():
+    """The installed modules' schemas are kept for the process; no test sees another's."""
+    from mirrordash_core.features.modules.schema import forget_installed_schemas
+    forget_installed_schemas()
+
+
+@pytest.fixture(autouse=True)
 def _forget_known_updates():
     """The last update check's answer is kept in memory (features/updates/known.py); start without it, and
     with a lock of this test's own event loop."""
