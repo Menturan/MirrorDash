@@ -9,6 +9,10 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
+### App
+
+- **For developers: a GitHub token**, if you install and test modules so often that GitHub stops answering. Installing modules and checking for updates use GitHub's 60 requests an hour, shared by every device on your network. Save a token of your own under *Settings → Developer* and it is 5000. It also shows how many are left. The token needs no permissions, is sent only to GitHub's API, and is left out of a backup without a password. If it expires, the mirror goes on without it.
+
 ## [0.21.5-os3] - 2026-12-13
 
 OS image with MirrorDash 0.21.5.

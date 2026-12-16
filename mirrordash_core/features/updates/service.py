@@ -375,8 +375,9 @@ async def find_os_bundle() -> dict | None:
             reset = rate_limit_reset(url)
             if reset is not None:
                 raise HTTPException(status_code=503, detail=(
-                    "GitHub's limit for update checks from your network is used up (60 an hour, shared by every "
-                    f"device on it). Try again after {datetime.fromtimestamp(reset).strftime('%H:%M')}."))
+                    "GitHub's limit for update checks is used up (without a GitHub token 60 an hour, shared by every device on "
+                    f"your network). Try again after {datetime.fromtimestamp(reset).strftime('%H:%M')}, or save a token "
+                    "under Settings → Developer."))
             raise HTTPException(status_code=502, detail="GitHub didn't answer. Check the mirror's internet "
                                                         "connection, or try again in a while.")
         releases += answer
