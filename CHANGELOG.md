@@ -9,6 +9,11 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
+### App
+
+- **A wide module no longer lies over the others**: at the top and the bottom of the mirror, a module so wide that it reaches one in another column goes past it, or the other way round. Its place in the order decides: first, a full-width news card keeps the bottom edge and the corners go above it; moved up one step, it goes above the first module of every corner.
+- Modules that take turns at the bottom or top center stay in the middle when a full-width module is there too; they moved to the left edge.
+
 ## [0.21.5-os3] - 2026-12-13
 
 OS image with MirrorDash 0.21.5.
