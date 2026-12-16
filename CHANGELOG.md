@@ -9,6 +9,10 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
+### App
+
+- The Dashboard no longer says *Not connected* when the mirror is on Wi-Fi: it asked for a new search for networks first, which often took too long.
+
 ## [0.21.5-os3] - 2026-12-13
 
 OS image with MirrorDash 0.21.5.
