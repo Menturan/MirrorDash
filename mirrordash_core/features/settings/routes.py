@@ -204,6 +204,6 @@ async def factory_reset(confirm: str = Form("")):
             raise HTTPException(status_code=500, detail=f"Reset failed: {error_output.strip()}")
 
     logger.warning("Factory reset requested from the admin page")
-    return job_response(start_job(work), "Resetting the Mirror",
+    return job_response(start_job(work), "Resetting the mirror",
                         "Deleting everything and restarting. Then set the mirror up again from its own screen.",
                         "The mirror has started over. Set it up again from its own screen.")

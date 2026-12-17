@@ -41,7 +41,7 @@
                             {% if icon_class.startswith('data:') %}<span class="module-svg-icon" style="--icon: url('{{ icon_class }}')"></span>{% else %}<i class="fas {{ icon_class }}"></i>{% endif %}
                         </span>
                         <div class="module-row-main">
-                            <h3 class="module-row-title">{{ title }} <span class="module-row-version">{{ meta.version }}</span></h3>
+                            <h3 class="module-row-title">{{ title }} <span class="module-row-version">{% if meta.version %}v{{ meta.version }}{% endif %}</span></h3>
                             <div class="module-row-status">
                                 <span>
                                     {%- if not meta.instances %}Not on the mirror
@@ -60,7 +60,7 @@
                                     hx-get="/admin/panels/modules/config/{{ name }}{% if first_id %}?instance_id={{ first_id }}{% endif %}"
                                     hx-target="#config-fields-global"
                                     onclick='openConfigureModule({{ name | tojson }})'>
-                                {% if meta.instances %}Settings{% else %}Add to Mirror{% endif %}
+                                {% if meta.instances %}Settings{% else %}Add to mirror{% endif %}
                             </button>
                         </div>
                         <div hidden hx-get="/admin/panels/modules/check-update/{{ name }}" hx-trigger="load"></div>
@@ -75,7 +75,7 @@
     <section class="card" id="add-modules-card">
         <h2><i class="fas fa-plus" aria-hidden="true"></i> Add modules</h2>
         <div hx-get="/admin/panels/modules/discover" hx-trigger="load" hx-swap="outerHTML">
-            <p class="module-list-empty"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Loading discoverable community modules...</p>
+            <p class="module-list-empty"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Loading modules…</p>
         </div>
         <details class="install-url">
             <summary>Install from a Git URL or folder {{ help_button({"title": "Install from a Git URL or folder", "help": "Paste the module's Git URL. The repository needs a GitHub Release. A local folder path works too, for development."}) }}</summary>
@@ -85,7 +85,7 @@
                        placeholder="git+https://github.com/you/mirrordash-my-widget.git"
                        aria-label="Git URL or local path of the module" autocomplete="off" required>
                 <button type="submit" id="custom-install-btn" class="btn secondary" hx-disabled-elt="this">
-                    <span class="htmx-indicator"><i class="fas fa-spinner fa-spin"></i> Installing...</span>
+                    <span class="htmx-indicator"><i class="fas fa-spinner fa-spin"></i> Installing…</span>
                     <span class="htmx-normal">Install</span>
                 </button>
             </form>

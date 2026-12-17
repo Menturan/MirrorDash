@@ -147,7 +147,7 @@ def test_an_old_or_changed_backup_is_refused_with_a_message_before_a_restore(moc
     changed = bytearray(locked.read_bytes())
     changed[-40] ^= 1
     r = client.post("/admin/panels/backup/upload", files={"file": ("c.mirror", bytes(changed))}, headers=headers)
-    assert "Encrypted Backup" in r.text  # the password prompt first
+    assert "Encrypted backup" in r.text  # the password prompt first
     r = client.post("/admin/panels/backup/validate-password", headers=headers,
                     data={"filename": "c.mirror", "password": "a password", "is_local": "false"})
     assert "damaged or has been changed" in r.text

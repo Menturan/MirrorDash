@@ -366,4 +366,4 @@ async def restore_backup(password: str | None = None) -> dict:
 
     logger.info(f"Restoration completed successfully! {'Rebooting to load the GPIO overlays' if reboot_needed else 'Restarting mirror server'}...")
     run_in_background(reboot_system() if reboot_needed else run_restart())
-    return {"status": "success", "message": "Restoration completed successfully. System restarting..."}
+    return {"status": "success", "message": "Restoration completed successfully. System restarting…"}

@@ -7,7 +7,7 @@
                 hx-swap="none"
                 hx-disabled-elt="this"
                 hx-on::after-request="if (event.detail.successful) htmx.ajax('GET', '/admin/panels/modules/discover', {target: '#discover-modules-section', swap: 'outerHTML'}); else showGlobal('Could not refresh the module list.', 'error');">
-            <span class="htmx-indicator"><i class="fas fa-spinner fa-spin"></i> Checking...</span>
+            <span class="htmx-indicator"><i class="fas fa-spinner fa-spin"></i> Checking…</span>
             <span class="htmx-normal"><i class="fas fa-sync-alt" aria-hidden="true"></i> Check again</span>
         </button>
     </div>
@@ -30,7 +30,7 @@
                                 hx-target="#global-status"
                                 hx-confirm="{% if m.official %}Install {{ m.title }}? The mirror restarts afterwards.{% else %}Install {{ m.title }} by {{ m.author or 'an unknown author' }}? It isn't made by MirrorDash. It runs apart from the mirror's settings and your home network, but can send what it reads to the internet. The mirror restarts afterwards.{% endif %}"
                                 hx-disabled-elt="this">
-                            <span class="htmx-indicator"><i class="fas fa-spinner fa-spin"></i> Installing...</span>
+                            <span class="htmx-indicator"><i class="fas fa-spinner fa-spin"></i> Installing…</span>
                             <span class="htmx-normal">Install</span>
                         </button>
                     </span>

@@ -2,7 +2,7 @@
 <!-- Power Tab Panel -->
 <div class="page-panel active" id="page-panel-power" role="tabpanel" aria-labelledby="page-tab-power">
     <section class="card">
-        <h2><i class="fas fa-clock" aria-hidden="true"></i> Screen Schedule {{ help_button({"title": "Screen Schedule", "help": "Turning the screen off when nobody looks saves energy and screen life. Changes are saved right away."}) }}</h2>
+        <h2><i class="fas fa-clock" aria-hidden="true"></i> Screen schedule {{ help_button({"title": "Screen schedule", "help": "Turning the screen off when nobody looks saves energy and screen life. Changes are saved right away."}) }}</h2>
         <p class="panel-subtitle">Turn the screen off when nobody looks. Saved as you change.</p>
         
         <!-- Saves on every change; no Apply button -->
@@ -35,9 +35,9 @@
                 <div id="display-mode-interval-group" class="sub-form-group schema-group" style="{% if mode == 'interval' %}display: block;{% else %}display: none;{% endif %} margin-bottom: 12px;">
                     <div style="display: flex; flex-wrap: wrap; gap: 10px 15px; margin-bottom: 10px;">
                         <div style="flex: 1 0 auto;">
-                            <span style="font-size: 0.8rem; color: white; display: block; margin-bottom: 4px;">Active Start Time</span>
+                            <label for="sys-start-h" style="font-size: 0.8rem; color: white; display: block; margin-bottom: 4px;">On from</label>
                             <div style="display: flex; gap: 6px; align-items: center;">
-                                <select name="display_control[interval][start_h]" class="form-control" style="width: 84px;">
+                                <select id="sys-start-h" name="display_control[interval][start_h]" class="form-control" style="width: 84px;">
                                     {% for h in hours_list %}
                                         <option value="{{ h }}" {% if start_h == h %}selected{% endif %}>{{ "%02d"|format(h) if time_format == "24h" else h }}</option>
                                     {% endfor %}
@@ -57,9 +57,9 @@
                             </div>
                         </div>
                         <div style="flex: 1 0 auto;">
-                            <span style="font-size: 0.8rem; color: white; display: block; margin-bottom: 4px;">Active End Time</span>
+                            <label for="sys-end-h" style="font-size: 0.8rem; color: white; display: block; margin-bottom: 4px;">Off at</label>
                             <div style="display: flex; gap: 6px; align-items: center;">
-                                <select name="display_control[interval][end_h]" class="form-control" style="width: 84px;">
+                                <select id="sys-end-h" name="display_control[interval][end_h]" class="form-control" style="width: 84px;">
                                     {% for h in hours_list %}
                                         <option value="{{ h }}" {% if end_h == h %}selected{% endif %}>{{ "%02d"|format(h) if time_format == "24h" else h }}</option>
                                     {% endfor %}
@@ -87,7 +87,7 @@
                 <div id="display-mode-wake-group" class="sub-form-group schema-group" {% if mode == "manual" %}hidden{% endif %}
                      style="padding-top: 14px; margin-bottom: 12px; display: grid; gap: 14px;">
                     <div>
-                        <div class="field-title-row" style="font-weight: 500; font-size: 0.9rem; color: white;">Waking the screen {{ help_button({"title": "Waking the screen", "help": 'When the screen is off, something can wake it for a while. Afterwards it turns off again by itself. The push button also wakes it (if one of its presses is set to "Wake the screen"), and so does the Turn Screen ON button below, and other systems such as Home Assistant.'}) }}</div>
+                        <div class="field-title-row" style="font-weight: 500; font-size: 0.9rem; color: white;">Waking the screen {{ help_button({"title": "Waking the screen", "help": 'When the screen is off, something can wake it for a while. Afterwards it turns off again by itself. The push button also wakes it (if one of its presses is set to "Wake the screen"), and so does the Turn on button below, and other systems such as Home Assistant.'}) }}</div>
                         <p class="field-description" style="font-size: 0.8rem; color: var(--text-secondary); margin: 4px 0 0 0;">
                             Wakes the screen for a while, then it turns off again.
                         </p>
@@ -193,7 +193,7 @@
 
     <!-- Screen Power Control -->
     <section class="card" style="margin-top: 24px;">
-        <h2><i class="fas fa-tv" aria-hidden="true"></i> Screen Right Now {{ help_button({"title": "Screen Right Now", "help": "Turn the screen on or off right now. When the setting above has the screen off, ON wakes it for the screen timeout. Reload Screen loads the mirror's page again, for example if it looks wrong."}) }}</h2>
+        <h2><i class="fas fa-tv" aria-hidden="true"></i> Right now {{ help_button({"title": "Right now", "help": "Turn the screen on or off right now. When the setting above has the screen off, Turn on wakes it for the time set above. Reload loads the mirror's page again, for example if it looks wrong."}) }}</h2>
         <div class="form-group" style="margin-bottom: 15px; margin-top: 15px;">
             <div class="form-label-desc" style="margin-bottom: 8px;">
                 <p class="field-description" style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Turn the screen on or off, or reload its page.</p>
@@ -207,7 +207,7 @@
                         hx-target="#global-status"
                         hx-swap="innerHTML"
                         hx-disabled-elt="this">
-                    <i class="fas fa-desktop" aria-hidden="true"></i> Turn Screen ON
+                    <i class="fas fa-desktop" aria-hidden="true"></i> Turn on
                 </button>
                 <button type="button" id="screen-off-btn" class="btn secondary" style="flex: 1; justify-content: center;"
                         hx-post="/admin/panels/system/screen"
@@ -215,14 +215,14 @@
                         hx-target="#global-status"
                         hx-swap="innerHTML"
                         hx-disabled-elt="this">
-                    <i class="fas fa-power-off" aria-hidden="true"></i> Turn Screen OFF
+                    <i class="fas fa-power-off" aria-hidden="true"></i> Turn off
                 </button>
                 <button type="button" id="screen-reload-btn" class="btn secondary" style="flex: 1; justify-content: center;"
                         hx-post="/admin/panels/system/reload-screen"
                         hx-target="#global-status"
                         hx-swap="innerHTML"
                         hx-disabled-elt="this">
-                    <i class="fas fa-rotate-right" aria-hidden="true"></i> Reload Screen
+                    <i class="fas fa-rotate-right" aria-hidden="true"></i> Reload
                 </button>
             </div>
         </div>
@@ -232,7 +232,7 @@
 
     <!-- Restart / shut down the whole mirror -->
     <section class="card" style="margin-top: 24px;">
-        <h2><i class="fas fa-power-off" aria-hidden="true"></i> Restart &amp; Shut Down {{ help_button({"title": "Restart & Shut Down", "help": "Restart MirrorDash takes a few seconds and is usually enough when something looks wrong. Restart Mirror restarts the whole Raspberry Pi (about a minute), needed after connecting sensors. Shut down before unplugging, so the SD card is never damaged. A button connected under Hardware can do the same."}) }}</h2>
+        <h2><i class="fas fa-power-off" aria-hidden="true"></i> Restart &amp; shut down {{ help_button({"title": "Restart & shut down", "help": "Restart MirrorDash takes a few seconds and is usually enough when something looks wrong. Restart mirror restarts the whole Raspberry Pi (about a minute), needed after connecting sensors. Shut down before unplugging, so the SD card is never damaged. A button connected under Hardware can do the same."}) }}</h2>
         <p class="field-description" style="font-size: 0.85rem; color: var(--text-muted); margin: 15px 0;">
             Restart MirrorDash first if something looks wrong.</p>
         <div style="display: flex; gap: 12px; width: 100%; flex-wrap: wrap;">
@@ -242,12 +242,12 @@
             <button type="button" id="reboot-mirror-btn" class="btn secondary" style="flex: 1; justify-content: center;"
                     hx-post="/admin/panels/power/reboot" hx-target="#global-status" hx-disabled-elt="this"
                     hx-confirm="Restart the mirror? The screen will be off for about a minute.">
-                <i class="fas fa-redo" aria-hidden="true"></i> Restart Mirror
+                <i class="fas fa-redo" aria-hidden="true"></i> Restart mirror
             </button>
             <button type="button" id="shutdown-mirror-btn" class="btn danger" style="flex: 1; justify-content: center;"
                     hx-post="/admin/panels/power/shutdown" hx-target="#global-status" hx-disabled-elt="this"
                     hx-confirm="Shut down the mirror? To start it again, unplug the power and plug it back in.">
-                <i class="fas fa-power-off" aria-hidden="true"></i> Shut Down
+                <i class="fas fa-power-off" aria-hidden="true"></i> Shut down
             </button>
         </div>
     </section>

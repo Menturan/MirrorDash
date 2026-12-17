@@ -27,13 +27,13 @@
         <button type="button" class="btn primary" hx-post="/admin/panels/system/api-token/create"
                 hx-target="#api-access-card" hx-swap="outerHTML" hx-disabled-elt="this"
                 {% if created %}hx-confirm="Create a new token? The old one stops working, so put the new one wherever the old one was."{% endif %}>
-            <i class="fas fa-plus" aria-hidden="true"></i> {% if created %}Create New Token{% else %}Create Token{% endif %}
+            <i class="fas fa-plus" aria-hidden="true"></i> {% if created %}Replace{% else %}Create{% endif %}
         </button>
         {% if created %}
         <button type="button" class="btn danger" hx-post="/admin/panels/system/api-token/remove"
                 hx-target="#api-access-card" hx-swap="outerHTML" hx-disabled-elt="this"
                 hx-confirm="Remove the token? Other systems can't reach the mirror until you create a new one.">
-            <i class="fas fa-trash-alt" aria-hidden="true"></i> Remove Token
+            <i class="fas fa-trash-alt" aria-hidden="true"></i> Remove
         </button>
         {% endif %}
     </div>

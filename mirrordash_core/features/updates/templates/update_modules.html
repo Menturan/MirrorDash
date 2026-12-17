@@ -4,7 +4,7 @@
 {% if error %}
 <div class="alert alert--error update-result">Failed to check for module updates: {{ error }}</div>
 {% elif not updates %}
-<p class="muted update-result">Every module is up-to-date.</p>
+<p class="muted update-result">Every module is up to date.</p>
 {% else %}
 <div class="alert alert--success update-result">
     <p><strong>{{ updates | length }} module update{{ "s" if updates | length > 1 }} available</strong></p>
@@ -17,7 +17,7 @@
             hx-post="/admin/panels/modules/upgrade-all"
             hx-target="#global-status" hx-swap="innerHTML" hx-disabled-elt="this"
             hx-confirm="Update {{ installable | map(attribute='title') | join(', ') }}? MirrorDash restarts afterwards.">
-        <i class="fas fa-arrow-alt-circle-up" aria-hidden="true"></i> Update All Modules
+        <i class="fas fa-arrow-alt-circle-up" aria-hidden="true"></i> Update all modules
     </button>
     {% endif %}
 </div>

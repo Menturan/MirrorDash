@@ -8,7 +8,7 @@
 
     <div class="form-group toggle-group">
         <div class="form-label-desc">
-            <label for="matter-enabled" class="field-title">Matter</label>
+            <label for="matter-enabled" class="field-title">Show in home apps</label>
             <p class="field-description">Uses about 100 MB of memory while on.</p>
         </div>
         <label class="switch">
@@ -52,7 +52,7 @@
         <button type="button" class="btn danger" hx-post="/admin/panels/system/matter/reset"
                 hx-target="#matter-card" hx-swap="outerHTML" hx-disabled-elt="this"
                 hx-confirm="Reset pairing? Every home app loses the mirror until you add it again.">
-            <i class="fas fa-rotate-left" aria-hidden="true"></i> Reset Pairing
+            <i class="fas fa-rotate-left" aria-hidden="true"></i> Reset pairing
         </button>
     </div>
     {% endif %}

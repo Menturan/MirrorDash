@@ -9,7 +9,7 @@
         <span id="mqtt-status" hx-get="/admin/panels/system/mqtt/status" hx-trigger="every 5s [document.visibilityState === 'visible']" hx-target="this">{% include "admin_mqtt_status.html" %}</span>
         <button type="button" class="btn secondary" hx-post="/admin/panels/system/mqtt/test" hx-target="#mqtt-test-result" hx-disabled-elt="this"
                 title="Sends a message through the broker and waits for it to come back, with the saved settings">
-            <i class="fas fa-vial" aria-hidden="true"></i> Test Connection
+            <i class="fas fa-vial" aria-hidden="true"></i> Test connection
         </button>
         <span id="mqtt-test-result" role="status"></span>
     </div>
@@ -84,11 +84,11 @@
         {% endif %}
 
         <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px;">
-            <button type="submit" class="btn primary"><i class="fas fa-floppy-disk" aria-hidden="true"></i> {% if cfg.enabled %}Save{% else %}Save and Connect{% endif %}</button>
+            <button type="submit" class="btn primary"><i class="fas fa-floppy-disk" aria-hidden="true"></i> {% if cfg.enabled %}Save{% else %}Save and connect{% endif %}</button>
             {% if cfg.enabled %}
             <button type="button" class="btn danger" hx-post="/admin/panels/system/mqtt/off" hx-target="#mqtt-card" hx-swap="outerHTML"
                     hx-confirm="Turn MQTT off? The mirror disappears from Home Assistant.">
-                <i class="fas fa-power-off" aria-hidden="true"></i> Turn Off
+                <i class="fas fa-power-off" aria-hidden="true"></i> Turn off
             </button>
             {% endif %}
         </div>

@@ -6,11 +6,11 @@
         <div style="grid-column: span 12; background: linear-gradient(135deg, rgba(248, 113, 113, 0.15) 0%, rgba(248, 113, 113, 0.02) 100%); border: 1px solid rgba(248, 113, 113, 0.35); box-shadow: 0 10px 30px rgba(248, 113, 113, 0.08); border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 16px;">
             <i class="fas fa-triangle-exclamation" style="font-size: 1.6rem; color: #f87171;"></i>
             <div>
-                <h4 style="font-size: 0.95rem; font-weight: 700; color: #fca5a5; margin: 0;">Storage Warning: High Disk Space Usage</h4>
+                <h4 style="font-size: 0.95rem; font-weight: 700; color: #fca5a5; margin: 0;">Storage is almost full</h4>
                 <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 2px 0 0 0;">
                     Remaining persistent storage on <code>/storage</code> is 
                     <strong>{{ (disk_usage.free_bytes / 1024 / 1024)|round(1) }} MB</strong> 
-                    (under the 500MB safety margin). Module installations or upgrades may fail.
+                    (under the 500MB safety margin). Module installations or updates may fail.
                 </p>
             </div>
         </div>
@@ -21,7 +21,7 @@
         <div style="grid-column: span 12; background: linear-gradient(135deg, rgba(248, 113, 113, 0.15) 0%, rgba(248, 113, 113, 0.02) 100%); border: 1px solid rgba(248, 113, 113, 0.35); box-shadow: 0 10px 30px rgba(248, 113, 113, 0.08); border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 16px;">
             <i class="fas fa-bolt" style="font-size: 1.6rem; color: #f87171;"></i>
             <div>
-                <h4 style="font-size: 0.95rem; font-weight: 700; color: #fca5a5; margin: 0;">Power Warning: Under-voltage Detected</h4>
+                <h4 style="font-size: 0.95rem; font-weight: 700; color: #fca5a5; margin: 0;">The power supply is too weak</h4>
                 <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 2px 0 0 0;">
                     Your Raspberry Pi power supply voltage drops below 4.63V. The CPU may be throttled to prevent instability. Please use a high-quality 5V/3A power supply.
                 </p>
@@ -58,7 +58,7 @@
                 </p>
             </div>
             <button type="button" class="btn primary btn-sm" hx-post="/admin/panels/dashboard/resume-modules"
-                    hx-target="#modules-paused" hx-swap="delete"><i class="fas fa-play"></i> Start Modules Again</button>
+                    hx-target="#modules-paused" hx-swap="delete"><i class="fas fa-play"></i> Start modules again</button>
         </div>
         {% endif %}
 
@@ -91,7 +91,7 @@
                 {% endif %}
             </div>
             <button type="button" class="btn primary btn-sm" hx-post="/admin/panels/dashboard/show-again"
-                    hx-target="#screen-guard" hx-swap="delete"><i class="fas fa-play"></i> Show Again</button>
+                    hx-target="#screen-guard" hx-swap="delete"><i class="fas fa-play"></i> Show them again</button>
         </div>
         {% endif %}
 
@@ -105,7 +105,7 @@
                 <i class="fas fa-thermometer-half" style="color: var(--primary);"></i> Sensors
             </h2>
             <div hx-get="/admin/panels/dashboard/sensor" hx-trigger="load, every 30s [document.visibilityState === 'visible']">
-                <p style="color: var(--text-muted); margin: 0;">Reading sensor...</p>
+                <p style="color: var(--text-muted); margin: 0;">Reading sensor…</p>
             </div>
         </section>
         {% endif %}
@@ -113,7 +113,7 @@
         <!-- Screen Layout Matrix -->
         <section class="card" style="grid-column: span 12; display: flex; flex-direction: column;">
             <h2 style="font-size: 1.05rem; font-weight: 600; display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                <i class="fas fa-th-large" style="color: var(--primary);"></i> On the Screen
+                <i class="fas fa-th-large" style="color: var(--primary);"></i> On the screen
             </h2>
             <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.4;">
                 Where each module sits on the mirror. Dimmed ones are turned off.
@@ -122,35 +122,35 @@
             <a class="screen-map-link" href="#modules" aria-label="Open Modules">{% include "screen_map.html" %}</a>
         </section>
 
-        <!-- System Analytics: re-fetched every 10 s while the dashboard tab is open (switching tab
+        <!-- System: re-fetched every 10 s while the dashboard tab is open (switching tab
              removes the element, which stops the polling) and the browser tab is visible -->
         <section class="card" id="system-analytics" style="grid-column: span 12; display: flex; flex-direction: column;"
                  hx-get="/admin/panels/dashboard" hx-select="#system-analytics" hx-target="this" hx-swap="outerHTML"
                  hx-trigger="every 10s [document.visibilityState === 'visible']">
             <h2 style="font-size: 1.05rem; font-weight: 600; display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
-                <i class="fas fa-chart-line" style="color: var(--primary);"></i> System Analytics
+                <i class="fas fa-chart-line" style="color: var(--primary);"></i> System
             </h2>
             
             <div class="analytics-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; flex-grow: 1;">
                 <div style="background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.03); padding: 16px; border-radius: 10px; display: flex; flex-direction: column; gap: 8px;">
-                    <span style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">CPU</span>
+                    <span style="font-size: 0.75rem; color: var(--text-secondary);">CPU</span>
                     {% if cpu_load is not none %}
                     <span style="font-size: 1.4rem; font-weight: 600; color: {% if cpu_load > 85 %}var(--warning){% else %}var(--text-primary){% endif %};">
-                        {{ cpu_load }}% Load
+                        {{ cpu_load }}%
                     </span>
                     <div style="width: 100%; height: 6px; background: rgba(255, 255, 255, 0.06); border-radius: 3px; overflow: hidden; margin-top: 4px;">
                         <div style="height: 100%; border-radius: 3px; background-color: {% if cpu_load > 85 %}var(--warning){% else %}var(--primary){% endif %}; width: {{ cpu_load }}%;"></div>
                     </div>
                     {% endif %}
                     <span style="font-size: 0.7rem; margin-top: 2px; color: {% if cpu_temp and cpu_temp > 60 %}var(--warning){% else %}var(--text-secondary){% endif %};">
-                        {% if cpu_temp %}{{ cpu_temp }}°C{% else %}Temperature N/A (Dev Mode){% endif %}
+                        {% if cpu_temp %}{{ cpu_temp }}°C{% else %}Not available{% endif %}
                     </span>
                 </div>
                 
                 <div style="background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.03); padding: 16px; border-radius: 10px; display: flex; flex-direction: column; gap: 8px;">
-                    <span style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">Persistent Storage</span>
+                    <span style="font-size: 0.75rem; color: var(--text-secondary);">Storage</span>
                     <span style="font-size: 1.4rem; font-weight: 600; color: {% if disk_usage.percent_used > 90 %}var(--danger){% else %}var(--text-primary){% endif %};">
-                        {{ disk_usage.percent_used }}% Used
+                        {{ disk_usage.percent_used }}%
                     </span>
                     <div style="width: 100%; height: 6px; background: rgba(255, 255, 255, 0.06); border-radius: 3px; overflow: hidden; margin-top: 4px;">
                         <div style="height: 100%; border-radius: 3px; background-color: {% if disk_usage.percent_used > 90 %}var(--danger){% else %}var(--primary){% endif %}; width: {{ disk_usage.percent_used }}%;"></div>
@@ -158,9 +158,9 @@
                 </div>
 
                 <div style="background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.03); padding: 16px; border-radius: 10px; display: flex; flex-direction: column; gap: 8px;">
-                    <span style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">Memory (RAM)</span>
+                    <span style="font-size: 0.75rem; color: var(--text-secondary);">Memory</span>
                     <span style="font-size: 1.4rem; font-weight: 600; color: {% if ram_usage.percent_used > 85 %}var(--warning){% else %}var(--text-primary){% endif %};">
-                        {{ ram_usage.percent_used }}% Used
+                        {{ ram_usage.percent_used }}%
                     </span>
                     <div style="width: 100%; height: 6px; background: rgba(255, 255, 255, 0.06); border-radius: 3px; overflow: hidden; margin-top: 4px;">
                         <div style="height: 100%; border-radius: 3px; background-color: {% if ram_usage.percent_used > 85 %}var(--warning){% else %}var(--primary){% endif %}; width: {{ ram_usage.percent_used }}%;"></div>
@@ -169,28 +169,28 @@
                 </div>
 
                 <div style="background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.03); padding: 16px; border-radius: 10px; display: flex; flex-direction: column; gap: 8px;">
-                    <span style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">Active Modules</span>
+                    <span style="font-size: 0.75rem; color: var(--text-secondary);">Active modules</span>
                     <span style="font-size: 1.4rem; font-weight: 600;">
-                        {{ active_count }} Running
+                        {{ active_count }}
                     </span>
                 </div>
 
                 <div style="background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.03); padding: 16px; border-radius: 10px; display: flex; flex-direction: column; gap: 8px;">
-                    <span style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">Local IP Address</span>
+                    <span style="font-size: 0.75rem; color: var(--text-secondary);">Local IP address</span>
                     <span style="font-size: 1.15rem; font-weight: 600; padding-top: 4px;">
                         {{ local_ip }}
                     </span>
                 </div>
 
                 <div style="background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.03); padding: 16px; border-radius: 10px; display: flex; flex-direction: column; gap: 8px;">
-                    <span style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">Network Connection</span>
+                    <span style="font-size: 0.75rem; color: var(--text-secondary);">Network</span>
                     <span style="font-size: 1.15rem; font-weight: 600; padding-top: 4px; display: flex; align-items: center; gap: 6px;">
                         {% if network_info.type == 'wifi' %}
                             <i class="fas fa-wifi" style="color: var(--success); font-size: 0.9rem;"></i> {{ network_info.ssid }} ({{ network_info.signal }}%)
                         {% elif network_info.type == 'ethernet' %}
                             <i class="fas fa-ethernet" style="color: var(--success); font-size: 0.9rem;"></i> {{ network_info.ssid }}
                         {% elif network_info.type == 'hotspot' %}
-                            <i class="fas fa-broadcast-tower" style="color: var(--warning); font-size: 0.9rem;"></i> Setup Hotspot
+                            <i class="fas fa-broadcast-tower" style="color: var(--warning); font-size: 0.9rem;"></i> Setup hotspot
                         {% else %}
                             <i class="fas fa-times-circle" style="color: var(--danger); font-size: 0.9rem;"></i> Not connected
                         {% endif %}
@@ -198,14 +198,14 @@
                 </div>
 
                 <div style="background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.03); padding: 16px; border-radius: 10px; display: flex; flex-direction: column; gap: 8px;">
-                    <span style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">System Uptime</span>
+                    <span style="font-size: 0.75rem; color: var(--text-secondary);">Uptime</span>
                     <span style="font-size: 1.4rem; font-weight: 600;">
                         {{ uptime_str }}
                     </span>
                 </div>
 
                 <div style="background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.03); padding: 16px; border-radius: 10px; display: flex; flex-direction: column; gap: 8px;">
-                    <span style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">Time Sync (NTP)</span>
+                    <span style="font-size: 0.75rem; color: var(--text-secondary);">Time sync</span>
                     <span style="font-size: 1.15rem; font-weight: 600; padding-top: 4px; display: flex; align-items: center; gap: 6px;">
                         {% if ntp_synchronized %}
                             <i class="fas fa-check-circle" style="color: var(--success); font-size: 0.9rem;"></i> In sync

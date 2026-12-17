@@ -130,7 +130,7 @@ async def restore_panel_backup(
     is_local: bool = Form(default=False)
 ):
     job_id = start_job(lambda: restore_backup(password=password))
-    return job_response(job_id, "Restoring Backup", "Restoring settings and modules. This can take a few minutes...",
+    return job_response(job_id, "Restoring backup", "Restoring settings and modules. This can take a few minutes…",
                         "Backup restored successfully.")
 
 

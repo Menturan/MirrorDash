@@ -15,7 +15,7 @@
                    placeholder="{% if has_token %}A new token{% else %}github_pat_...{% endif %}">
             <button type="button" class="pw-reveal" data-reveal="github-token" aria-controls="github-token" aria-pressed="false">Show</button>
         </span>
-        <button type="submit" class="btn primary" hx-disabled-elt="this">Save Token</button>
+        <button type="submit" class="btn primary" hx-disabled-elt="this">Save token</button>
         {% if has_token %}
         <button type="button" class="btn danger" hx-post="/admin/panels/system/github/remove"
                 hx-target="#github-token-setting" hx-swap="outerHTML" hx-disabled-elt="this"

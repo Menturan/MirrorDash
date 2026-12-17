@@ -13,7 +13,7 @@ async def get_globals_schema() -> dict:
     enum_titles = [name for code, name in lang_list]
 
     return {
-        "title": "Global Settings",
+        "title": "Global settings",
         "description": "System-wide preferences inherited by all modules.",
         "properties": {
             "language": {
@@ -21,7 +21,7 @@ async def get_globals_schema() -> dict:
                 "default": "en",
                 "enum": enum_codes,
                 "enum_titles": enum_titles,
-                "title": "System Language",
+                "title": "System language",
                 "description": "The language on the mirror.",
                 "help": "English is used where a translation is missing."
             },
@@ -36,7 +36,7 @@ async def get_globals_schema() -> dict:
                 "default": "24h",
                 "enum": ["24h", "12h"],
                 "enum_titles": ["24-hour", "12-hour (AM/PM)"],
-                "title": "Clock Time Format",
+                "title": "Clock time format",
                 "description": "Global standard for clocks and times."
             },
             "temperature_unit": {
@@ -44,7 +44,7 @@ async def get_globals_schema() -> dict:
                 "default": "C",
                 "enum": ["C", "F"],
                 "enum_titles": ["Celsius (°C)", "Fahrenheit (°F)"],
-                "title": "Temperature Unit",
+                "title": "Temperature unit",
                 "description": "Unit for thermometer and weather readouts."
             },
             "distance_unit": {
@@ -52,19 +52,19 @@ async def get_globals_schema() -> dict:
                 "default": "km",
                 "enum": ["km", "miles"],
                 "enum_titles": ["Kilometres", "Miles"],
-                "title": "Distance Unit",
+                "title": "Distance unit",
                 "description": "Unit for travel, range, and maps."
             },
             "latitude": {
                 "type": "number",
                 "default": 59.3293,
-                "title": "Decimal Latitude",
+                "title": "Decimal latitude",
                 "description": "Latitude coordinates for weather/astronomy."
             },
             "longitude": {
                 "type": "number",
                 "default": 18.0686,
-                "title": "Decimal Longitude",
+                "title": "Decimal longitude",
                 "description": "Longitude coordinates for weather/astronomy."
             },
             "screen_scale": {
@@ -72,7 +72,7 @@ async def get_globals_schema() -> dict:
                 "default": 100,
                 "enum": list(SCREEN_SCALES),
                 "enum_titles": [f"{scale} %" for scale in SCREEN_SCALES],
-                "title": "Screen Scale",
+                "title": "Screen scale",
                 "description": "Everything on the mirror larger or smaller.",
                 "help": "Like display scaling on a computer: the modules and the notices at the screen edges. The screen padding stays as set."
             },
@@ -81,7 +81,7 @@ async def get_globals_schema() -> dict:
                 "default": "see_through",
                 "enum": list(CARDS_OVER_PHOTO),
                 "enum_titles": ["See-through, the text shadowed", "A soft dark glow", "Half dark", "Dark, as without a photo"],
-                "title": "Modules Over a Background Photo",
+                "title": "Modules over a background photo",
                 "description": "How modules look over a photo in Background.",
                 "help": "How the modules look while a module (a photo) is in the Background position. Without one, a module's card is always dark, so cards that overlap cover each other."
             },
@@ -90,37 +90,37 @@ async def get_globals_schema() -> dict:
                 "default": "monogram",
                 "enum": ["monogram", "nothing"],
                 "enum_titles": ["The MirrorDash monogram", "Nothing: just the mirror"],
-                "title": "Privacy Mode Without Modules",
+                "title": "Privacy mode without modules",
                 "description": "What privacy mode shows when no module is marked for it.",
-                "help": "What the screen shows in privacy mode when no module is marked Shown in Privacy Mode. Turn privacy mode on below, with the button or from Home Assistant."
+                "help": "What the screen shows in privacy mode when no module is marked Show in privacy mode. Turn privacy mode on below, with the button or from Home Assistant."
             },
             "safe_margin": {
                 "type": "object",
-                "title": "Screen Padding (Safe Margins)",
+                "title": "Screen padding (safe margins)",
                 "description": "Safe margin padding (in px) from physical screen edges.",
                 "properties": {
                     "top": {
                         "type": "integer",
                         "default": 60,
-                        "title": "Top Margin (px)",
+                        "title": "Top margin (px)",
                         "description": "Top padding in pixels."
                     },
                     "bottom": {
                         "type": "integer",
                         "default": 60,
-                        "title": "Bottom Margin (px)",
+                        "title": "Bottom margin (px)",
                         "description": "Bottom padding in pixels."
                     },
                     "left": {
                         "type": "integer",
                         "default": 60,
-                        "title": "Left Margin (px)",
+                        "title": "Left margin (px)",
                         "description": "Left padding in pixels."
                     },
                     "right": {
                         "type": "integer",
                         "default": 60,
-                        "title": "Right Margin (px)",
+                        "title": "Right margin (px)",
                         "description": "Right padding in pixels."
                     }
                 }

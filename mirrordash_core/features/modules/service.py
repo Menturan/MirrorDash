@@ -341,7 +341,7 @@ async def install_module(package_name: str) -> dict:
     # anywhere else loses the yes (ARCHITECTURE #41). Saved before the restart _change_packages scheduled.
     owner_repo = github_owner_repo(package_name) if package_name.startswith("git+https://github.com/") else None
     allow_scripts(package_key(_local_target(package_name)), bool(owner_repo) and owner_repo[0].lower() == OFFICIAL_OWNER)
-    return {"status": "success", "message": f"Installed {package_name}. Restarting..."}
+    return {"status": "success", "message": f"Installed {package_name}. Restarting…"}
 
 
 def _name_spellings(package_name: str) -> list[str]:
@@ -401,12 +401,12 @@ async def update_modules(*package_names: str) -> dict:
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Upgrade failed: {e}")
+        raise HTTPException(status_code=500, detail=f"Update failed: {e}")
     # On trial from here: one that fails soon after the restart gets its version before back (trial.py)
     trial.start([name for package_name in updated if (name := package_key(_local_target(package_name)))])
     run_in_background(run_restart())
     kept =f" {', '.join(failed)} didn't work and stayed as it was." if failed else ""
-    return {"status": "success", "message": f"Upgraded {', '.join(updated)}.{kept} Restarting...", "updated": updated}
+    return {"status": "success", "message": f"Updated {', '.join(updated)}.{kept} Restarting…", "updated": updated}
 
 
 async def check_module_update(module_name: str, max_age: float = REMOTE_JSON_TTL) -> dict | None:
@@ -512,7 +512,7 @@ async def uninstall_module(package_name: str) -> dict:
         save_config(config)
     allow_scripts(package_key(package_name), False)
     allow_test_versions(package_key(package_name), False)
-    return {"status": "success", "message": f"Uninstalled {package_name}. Restarting..."}
+    return {"status": "success", "message": f"Uninstalled {package_name}. Restarting…"}
 
 
 async def list_modules() -> dict:

@@ -41,7 +41,7 @@ async def restart_system() -> dict:
     """Restart the app; the answer's boot_id lets the page tell when the new one is up."""
     logger.info("System restart requested by admin client.")
     run_in_background(run_restart())
-    return {"status": "success", "message": "Restarting...", "boot_id": BOOT_ID}
+    return {"status": "success", "message": "Restarting…", "boot_id": BOOT_ID}
 
 
 @router.get("/panels/system/update-check", dependencies=[Depends(require_api_key)])
@@ -67,7 +67,7 @@ async def get_system_update_check(force: bool = False):
 
 
 def _clock(timestamp: float) -> str:
-    """A time of day as the mirror shows it (Language & Location → time format)."""
+    """A time of day as the mirror shows it (Language & location → time format)."""
     from mirrordash_core.config import load_config
     twelve_hour = load_config().get("globals", {}).get("time_format") == "12h"
     return datetime.fromtimestamp(timestamp).strftime("%-I:%M %p" if twelve_hour else "%H:%M")
@@ -99,7 +99,7 @@ async def trigger_system_update(skip: str = ""):
     """skip: modules (entry point names, comma-separated) to turn off, see "Install Anyway"."""
     modules = tuple(name for name in skip.split(",") if name)
     job_id = start_job(lambda: update_core(modules), failure="MirrorDash couldn't be updated")
-    return job_response(job_id, "Updating MirrorDash", "Installing the new version. This can take a few minutes...",
+    return job_response(job_id, "Updating MirrorDash", "Installing the new version. This can take a few minutes…",
                         "MirrorDash was updated successfully.")
 
 
@@ -114,8 +114,8 @@ async def trigger_os_update():
         return notify("There is no newer system to install.", "error")
     bundle = data["bundle"]
     job_id = start_job(lambda: update_os(bundle))
-    return job_response(job_id, "Updating the System",
-                        "Downloading and installing the new system, then restarting. This takes 10-30 minutes; "
+    return job_response(job_id, "Updating the system",
+                        "Downloading and installing the new system, then restarting. This takes 10–30 minutes; "
                         "keep the mirror plugged in.",
                         "The mirror started the new system. If it doesn't work with it, it goes back to the old one "
                         "by itself within a few minutes.",
@@ -125,7 +125,7 @@ async def trigger_os_update():
 @router.post("/panels/system/rebuild-venv", dependencies=[Depends(require_api_key)])
 async def trigger_rebuild_venv():
     job_id = start_job(rebuild_venv)
-    return job_response(job_id, "Reinstalling MirrorDash", "Installing MirrorDash and its modules again. This can take several minutes...",
+    return job_response(job_id, "Reinstalling MirrorDash", "Installing MirrorDash and its modules again. This can take several minutes…",
                         "MirrorDash and its modules were installed again.")
 
 

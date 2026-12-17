@@ -87,14 +87,14 @@ The screen has nine areas: top, middle and bottom, each left, center and right. 
 
 The Power tab chooses *Always on*, *On a schedule* or *Off until woken*. Outside the schedule, and in *Off until woken*, the screen can still be woken for a while:
 
-*   What wakes it: someone in front of the mirror (with a motion or presence sensor, if *Wake when someone is in front of the mirror* is on), a button press set to *Wake the screen*, **Turn Screen ON**, a home app over Matter, or Home Assistant (see [6](#6-smart-home-matter-the-api-and-home-assistant)).
+*   What wakes it: someone in front of the mirror (with a motion or presence sensor, if *Wake when someone is in front of the mirror* is on), a button press set to *Wake the screen*, **Turn on**, a home app over Matter, or Home Assistant (see [6](#6-smart-home-matter-the-api-and-home-assistant)).
 *   *From the last activity* keeps it on while someone is still there; *A fixed time* turns it off after exactly that time, for example for a doorbell.
 *   Turning the screen off by hand keeps it off until something wakes it again or the schedule starts.
 *   When the screen turns on the cards fade in one by one, the clock first; before it turns off they fade out. *Waking and resting* on the Power tab sets the style and the times. A monitor needs a moment to show a picture after standby and nobody knows yours: if the first cards are missed, raise the *Start delay*.
 *   While the screen is off, the modules don't fetch new data (saving API calls). When it comes back on, those whose update was due fetch it right away.
 *   *(Experimental)* A TV turns off and on with the screen over HDMI-CEC (*Turn a TV off and on with the screen*, on by default), as its remote would. If someone is watching another input on it, the mirror leaves it alone. A computer monitor goes to standby by itself when the screen turns off. Not yet tried on many TVs.
 
-Always use **Shut Down** (Power tab) before unplugging the mirror. To start it again, unplug the power and plug it back in, or use a button on GPIO 3 (see the *Hardware* tab).
+Always use **Shut down** (Power tab) before unplugging the mirror. To start it again, unplug the power and plug it back in, or use a button on GPIO 3 (see the *Hardware* tab).
 
 ---
 
@@ -274,7 +274,7 @@ template:
 
 ## 7. Updates and backups
 
-*   **After an update** the mirror's screen reloads by itself; **Reload Screen** (Power tab) does the same by hand.
+*   **After an update** the mirror's screen reloads by itself; **Reload** (Power tab) does the same by hand.
 *   **Automatic updates** run between 03:30 and 04:30, one a night: the system first, MirrorDash the next night, and the modules once both are up to date.
 *   **A mirror that is off at night** (on a smart plug or a switch) can turn on *Catch up after a night off*: it then runs the night's update about ten minutes after it starts, when the last one is more than 20 hours ago.
 *   **System updates** (the Linux system underneath MirrorDash) have their own *System* part in the same card, checked by the same **Check for Updates**. **Install System Update** downloads it, installs it next to the running system and restarts the mirror into it. It takes 10–30 minutes; keep the mirror plugged in. If the network or MirrorDash doesn't come up with the new system, the mirror goes back to the old one by itself within a few minutes, and the admin page says so. Nothing is lost either way. When MirrorDash and the system both have an update, install the system first; the MirrorDash button waits until then.
@@ -325,7 +325,7 @@ Tap **Forgot password?** on the login page, enter the recovery code and choose a
 
 Then you need the mirror's SD card. Your settings stay; only the admin password is removed, and the admin page asks for a new one. Choose it right away: until then, anyone on your Wi-Fi could choose it.
 
-Shut the mirror down (*Power → Shut Down*) and put its SD card in a Linux computer. Windows and macOS can't read the settings partition (ext4) without an extra tool. On the partition named `mirrordash-data`, remove the `"admin_auth"` entry from `mirrordash/data/data/config.json`, for example:
+Shut the mirror down (*Power → Shut down*) and put its SD card in a Linux computer. Windows and macOS can't read the settings partition (ext4) without an extra tool. On the partition named `mirrordash-data`, remove the `"admin_auth"` entry from `mirrordash/data/data/config.json`, for example:
 
 ```bash
 sudo python3 -c "import json, sys; p = sys.argv[1]; c = json.load(open(p)); c.pop('admin_auth', None); json.dump(c, open(p, 'w'), indent=2)" /media/$USER/mirrordash-data/mirrordash/data/data/config.json
@@ -351,6 +351,6 @@ To give the mirror away or start over, use **Reset Mirror** at the bottom of the
 <details>
 <summary>How it works</summary>
 
-The system part of the SD card is read-only: everything written there during use is gone at the next start, so the system can't wear out or slowly break. There are two copies of it: a system update is written to the one that isn't running, and the mirror keeps the old one until the new one has started properly. Your settings, modules and Wi-Fi are kept on a separate storage partition. That is the part a sudden power cut can damage, which is why you should use **Shut Down** before unplugging. Every file there is written so a power cut leaves the old or the new version, and the partition is checked and repaired at each start. What no mirror survives is a card that dies or that loses blocks in its system part: then the card has to be flashed again, so keep a downloaded backup. The system log stays in memory, so nothing is written to the card all day; only a failed update leaves a log behind, unless *Developer logging* is on.
+The system part of the SD card is read-only: everything written there during use is gone at the next start, so the system can't wear out or slowly break. There are two copies of it: a system update is written to the one that isn't running, and the mirror keeps the old one until the new one has started properly. Your settings, modules and Wi-Fi are kept on a separate storage partition. That is the part a sudden power cut can damage, which is why you should use **Shut down** before unplugging. Every file there is written so a power cut leaves the old or the new version, and the partition is checked and repaired at each start. What no mirror survives is a card that dies or that loses blocks in its system part: then the card has to be flashed again, so keep a downloaded backup. The system log stays in memory, so nothing is written to the card all day; only a failed update leaves a log behind, unless *Developer logging* is on.
 
 </details>

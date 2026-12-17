@@ -95,7 +95,7 @@ document.addEventListener('click', (e) => {
 // and its button
 const AUTH_MODES = {
     login: {
-        title: 'Enter Password',
+        title: 'Enter password',
         desc: 'Enter your MirrorDash admin password to unlock the dashboard.',
         parts: ['password', 'forgot'],
         button: 'Unlock',
@@ -104,19 +104,19 @@ const AUTH_MODES = {
         title: 'Welcome to MirrorDash',
         desc: 'Create an admin password to secure your mirror (at least 8 characters).',
         parts: ['password'],
-        button: 'Create Password',
+        button: 'Create password',
     },
     recover: {
-        title: 'Reset Password',
+        title: 'Reset password',
         desc: 'Enter the recovery code you saved when you set up the mirror, and choose a new password.',
         parts: ['code', 'new-password', 'lost'],
-        button: 'Set New Password',
+        button: 'Set new password',
     },
     saved: {
-        title: 'Save Your Recovery Code',
+        title: 'Save your recovery code',
         desc: 'If you forget the password, this code sets a new one. It is shown only now: save it in your password manager or write it down.',
         parts: ['saved-code'],
-        button: "I've Saved It",
+        button: "I've saved it",
     },
 };
 const AUTH_PARTS = ['password', 'code', 'new-password', 'saved-code', 'forgot', 'lost'];
@@ -337,7 +337,7 @@ async function triggerRestart() {
         bootId,
         successMsg: 'MirrorDash restarted.',
         title: 'Restarting MirrorDash',
-        message: 'Waiting for the backend server to come back online...',
+        message: 'Waiting for the backend server to come back online…',
         onFinish: () => {
             btn.disabled = false;
             btn.innerHTML = '<i class="fas fa-sync-alt" aria-hidden="true"></i> Restart MirrorDash';
@@ -593,7 +593,7 @@ window.showRestartOverlay = function(title, message) {
     const overlay = document.getElementById('restart-overlay');
     if (overlay) {
         document.getElementById('restart-overlay-title').textContent = title || 'Restarting System';
-        document.getElementById('restart-overlay-message').textContent = message || 'Please wait...';
+        document.getElementById('restart-overlay-message').textContent = message || 'Please wait…';
         overlay.style.display = 'flex';
         overlay.classList.add('open');  // .modal-overlay is transparent until it's open
     }
@@ -611,7 +611,7 @@ window.hideRestartOverlay = function() {
 // reports a new boot_id once it has restarted, so there is no guessing from timings.
 window.pollRestartAndReload = function(options = {}) {
     const startedAt = Date.now();
-    const baseMessage = options.message || 'Restarting MirrorDash...';
+    const baseMessage = options.message || 'Restarting MirrorDash…';
     const messageEl = document.getElementById('restart-overlay-message');
     window.showRestartOverlay(options.title || 'Restarting MirrorDash', baseMessage);
 
@@ -649,7 +649,7 @@ window.pollRestartAndReload = function(options = {}) {
             return finish(false, status.error || 'The operation failed.');
         }
         const installing = status && status.state === 'running';
-        messageEl.textContent = `${installing ? baseMessage : 'Restarting MirrorDash...'} (${secs} s)`;
+        messageEl.textContent = `${installing ? baseMessage : 'Restarting MirrorDash…'} (${secs} s)`;
         setTimeout(tick, 1500);
     };
     setTimeout(tick, 1000);

@@ -63,8 +63,8 @@
         <div style="display: flex; align-items: center; gap: 16px;">
             <i class="fas fa-arrow-alt-circle-up"></i>
             <div>
-                <h4>Update Available: MirrorDash Core</h4>
-                <p>Version <strong>v{{ updates.core.latest_version }}</strong> is now available (currently running v{{ updates.core.current_version }}).</p>
+                <h4>MirrorDash v{{ updates.core.latest_version }} is ready</h4>
+                <p>You are running v{{ updates.core.current_version }}.</p>
             </div>
         </div>
         <div class="action-text">
@@ -78,8 +78,8 @@
         <div style="display: flex; align-items: center; gap: 16px;">
             <i class="fas fa-arrow-alt-circle-up"></i>
             <div>
-                <h4>Update Available: System</h4>
-                <p>System <strong>{{ updates.os.version }}</strong> is now available.</p>
+                <h4>A new system is ready</h4>
+                <p>Version {{ updates.os.version }}.</p>
             </div>
         </div>
         <div class="action-text">
@@ -93,7 +93,7 @@
         <div style="display: flex; align-items: center; gap: 16px;">
             <i class="fas fa-arrow-alt-circle-up"></i>
             <div>
-                <h4>{{ updates.modules | length }} Module Update{{ "s" if updates.modules | length > 1 }} Available</h4>
+                <h4>{{ updates.modules | length }} module update{{ "s are" if updates.modules | length > 1 else " is" }} ready</h4>
                 <p>{{ updates.modules | join(", ") }}</p>
             </div>
         </div>

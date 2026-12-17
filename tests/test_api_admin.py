@@ -559,7 +559,7 @@ def test_get_globals_schema():
     assert response.status_code == 200
     schema = response.json()
     assert isinstance(schema, dict)
-    assert schema["title"] == "Global Settings"
+    assert schema["title"] == "Global settings"
     assert "properties" in schema
     language = schema["properties"]["language"]
     assert dict(zip(language["enum"], language["enum_titles"], strict=True))["sv"] == "Swedish"
@@ -687,7 +687,7 @@ def test_core_update_failure(mock_version, mock_create_task, mock_exec,
 
     response = call(update_core)
     assert response.status_code == 500
-    assert "Upgrade failed" in response.json()["detail"]
+    assert "Update failed" in response.json()["detail"]
     mock_create_task.assert_not_called()
 
 
@@ -1051,7 +1051,7 @@ def test_check_module_update_github(mock_entry_points, mock_urlopen, client):
     
     r1 = client.get("/admin/panels/modules/check-update/mirrordash-widget-ok", headers=headers)
     assert r1.status_code == 200
-    assert "Update Available" in r1.text
+    assert "Update v1.1.0" in r1.text
     assert "git+https://github.com/user1/mirrordash-widget-ok@v1.1.0" in r1.text
     
     # Case 2: No newer release (v1.0.0)
@@ -1063,7 +1063,7 @@ def test_check_module_update_github(mock_entry_points, mock_urlopen, client):
     # Within the cache TTL the earlier GitHub answer is reused (no new request per page view)
     calls = mock_urlopen.call_count
     r_cached = client.get("/admin/panels/modules/check-update/mirrordash-widget-ok", headers=headers)
-    assert "Update Available" in r_cached.text
+    assert "Update v1.1.0" in r_cached.text
     assert mock_urlopen.call_count == calls
 
     from mirrordash_core import fetch
@@ -1093,7 +1093,7 @@ def test_get_panel_and_discover_modules(mock_urlopen, client):
     # 1. Test get_panel_modules (loads instantly, doesn't query github/pypi community modules)
     r1 = client.get("/admin/panels/modules", headers=headers)
     assert r1.status_code == 200
-    assert "Loading discoverable community modules..." in r1.text
+    assert "Loading modules…" in r1.text
     
     # 2. Test get_discover_modules (async HTMX endpoint)
     def urlopen_mock(req, *args, **kwargs):
@@ -1359,8 +1359,8 @@ def test_get_panel_dashboard(
          patch("mirrordash_core.features.dashboard.telemetry.get_cpu_load", return_value=42.5):
         response = client.get("/admin/panels/dashboard", headers=headers)
     assert response.status_code == 200
-    assert "On the Screen" in response.text
-    assert "System Analytics" in response.text
+    assert "On the screen" in response.text
+    assert "System" in response.text
     # Each instance is named in its screen position (the -2 instance of the clock too); the turned-off
     # one is dimmed, and one in config whose module is not installed is dimmed and says so
     assert response.text.count('class="mirror-tile"') == 1
@@ -1369,13 +1369,13 @@ def test_get_panel_dashboard(
     assert "/toggle" not in response.text and "/remove" not in response.text  # changes are on the Modules tab
     assert "Clock 2" in response.text
     assert response.text.count("Not installed") == 1
-    assert "42.5% Load" in response.text
-    assert "Memory (RAM)" in response.text
-    assert "50.0% Used" in response.text
+    assert "42.5%" in response.text
+    assert ">Memory<" in response.text
+    assert "50.0%" in response.text
     assert "Home-WiFi" in response.text
     assert "5d 12h 30m" in response.text
     assert "In sync" in response.text
-    assert "Power Warning: Under-voltage Detected" in response.text
+    assert "The power supply is too weak" in response.text
 
 
 def test_cpu_load_is_a_percentage_of_all_cores():
@@ -1397,10 +1397,10 @@ def test_get_dashboard_updates_available(mock_check, client):
     }
     response = client.get("/admin/panels/dashboard/updates", headers=headers)
     assert response.status_code == 200
-    assert "Update Available: MirrorDash Core" in response.text
+    assert "MirrorDash v0.3.5 is ready" in response.text
     assert "v0.3.5" in response.text
     assert "page-tab-config" in response.text and "Go to Settings" in response.text  # core updates live in Settings
-    assert "2 Module Updates Available" in response.text and "mirrordash-news, mirrordash-weather" in response.text
+    assert "2 module updates are ready" in response.text and "mirrordash-news, mirrordash-weather" in response.text
 
 
 @patch("mirrordash_core.features.dashboard.telemetry.check_all_updates")
@@ -1523,7 +1523,7 @@ def test_saved_logs_can_be_seen_downloaded_and_deleted(client, tmp_path, monkeyp
     with patch("mirrordash_core.features.logs.routes.get_logs", new_callable=AsyncMock, return_value={"logs": ""}):
         page = client.get("/admin/panels/logs", headers=key).text
     assert "OS update: the new version didn&#39;t start properly" in page or "OS update: the new version didn't start properly" in page
-    assert "Delete All" in page
+    assert "Delete all" in page
     assert client.get("/admin/logs/saved/os-trial-20261018-1200.log", headers=key).text == "trial boot log"
     assert client.get("/admin/logs/saved/..%2Fsecret.log", headers=key).status_code == 404
     assert client.post("/admin/panels/logs/saved/delete/os-trial-20261018-1200.log", headers=key).status_code == 200
@@ -1646,7 +1646,7 @@ def test_update_check_lists_module_updates_and_when_it_checked(client, monkeypat
 
     page = client.get("/admin/panels/system/update-check?force=true", headers=key).text
     assert module_updates.call_args.kwargs == {"max_age": 60}
-    assert "News: v1.2.0 → v1.2.1" in page and "Update All Modules" in page
+    assert "News: v1.2.0 → v1.2.1" in page and "Update all modules" in page
     assert '<span id="update-checked-at" hx-swap-oob="innerHTML">Last checked 00:05</span>' in page
 
     monkeypatch.setattr(module_routes, "module_updates", AsyncMock(return_value=([news], checked)))
@@ -1670,13 +1670,13 @@ def test_update_check_shows_mirrordash_and_the_system_apart(client, monkeypatch)
         page = client.get("/admin/panels/system/update-check?force=true", headers=key).text
     core, oob = page.split('<div id="os-update-result" hx-swap-oob="innerHTML">')
     assert "Install the system update first" in core and "update-trigger" not in core
-    assert "Install System Update" in oob and "2026-10-18 22:37 UTC" in oob
+    assert "Install system update" in oob and "2026-10-18 22:37 UTC" in oob
 
     with patch("mirrordash_core.features.updates.known.check_core_update", AsyncMock(return_value=app)), \
          patch("mirrordash_core.features.updates.known.check_os_update",
                AsyncMock(return_value={**system, "update_available": False, "bundle": None})):
         page = client.get("/admin/panels/system/update-check?force=true", headers=key).text
-    assert "Install MirrorDash v0.6.3" in page and "The system is up-to-date (build 2026-10-01 08:00 UTC)" in page
+    assert "Install MirrorDash v0.6.3" in page and "The system is up to date (build 2026-10-01 08:00 UTC)" in page
 
     with patch("mirrordash_core.features.updates.known.check_core_update", AsyncMock(return_value=app)), \
          patch("mirrordash_core.features.updates.known.check_os_update", AsyncMock(return_value={"supported": False})):
@@ -1830,7 +1830,7 @@ def test_the_update_card_offers_install_anyway_after_modules_stopped_it():
         card = routes._app_update_html(data, False)
         # The reason is a module's own error text: escaped, never markup
         assert "mirrordash_news" in card and "No module named &#39;cgi&#39;&lt;script&gt;" in card and "<script>" not in card
-        assert 'hx-post="/admin/panels/system/update-trigger?skip=mirrordash_news"' in card and "Install Anyway" in card
+        assert 'hx-post="/admin/panels/system/update-trigger?skip=mirrordash_news"' in card and "Install anyway" in card
         with patch.object(routes, "start_job", return_value=None) as start, \
              patch.object(routes, "update_core", AsyncMock()) as update:
             asyncio.run(routes.trigger_system_update(skip="mirrordash_news"))

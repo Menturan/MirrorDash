@@ -44,7 +44,7 @@ def test_dashboard_then_settings_check_once(client, checks):
     with patch("mirrordash_core.admin.load_config", return_value=_auth()):
         banner = client.get("/admin/panels/dashboard/updates", headers=KEY).text
         page = client.get("/admin/panels/system/update-check", headers=KEY).text
-    assert "1 Module Update Available" in banner
+    assert "1 module update is ready" in banner
     for check in checks:
         check.assert_awaited_once()
     assert "News: v1.2.0 → v1.2.1" in page
@@ -120,4 +120,4 @@ def test_dashboard_shows_the_system_banner(client, checks):
     os_update.return_value = SYSTEM_UPDATE
     with patch("mirrordash_core.admin.load_config", return_value=_auth()):
         banner = client.get("/admin/panels/dashboard/updates", headers=KEY).text
-    assert "Update Available: System" in banner and "<strong>v0.6.3-os1</strong>" in banner
+    assert "A new system is ready" in banner and "Version v0.6.3-os1" in banner

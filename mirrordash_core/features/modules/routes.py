@@ -489,14 +489,14 @@ def _shown_name(package_name: str) -> str:
 async def install_panel_module(package_name: str = Form(...)):
     job_id = start_job(lambda: noted(install_module(package_name=package_name), package_name))
     shown = _shown_name(package_name)
-    return job_response(job_id, "Installing Module", f"Installing {shown}. This can take a few minutes...",
+    return job_response(job_id, "Installing module", f"Installing {shown}. This can take a few minutes…",
                         f"Installed {shown}.", "modules")
 
 
 @router.post("/panels/modules/uninstall", dependencies=[Depends(require_api_key)])
 async def uninstall_panel_module(package_name: str = Form(...)):
     job_id = start_job(lambda: uninstall_module(package_name=package_name))
-    return job_response(job_id, "Uninstalling Module", f"Removing {package_name}...",
+    return job_response(job_id, "Uninstalling module", f"Removing {package_name}…",
                         f"Successfully uninstalled {package_name}!", "modules")
 
 
@@ -504,8 +504,8 @@ async def uninstall_panel_module(package_name: str = Form(...)):
 async def upgrade_panel_module(package_name: str = Form(...)):
     job_id = start_job(lambda: noted(update_modules(package_name), package_name))
     shown = _shown_name(package_name)
-    return job_response(job_id, "Upgrading Module", f"Upgrading {shown}. This can take a few minutes...",
-                        f"Upgraded {shown}.", "modules")
+    return job_response(job_id, "Updating module", f"Updating {shown}. This can take a few minutes…",
+                        f"Updated {shown}.", "modules")
 
 
 @router.post("/panels/modules/upgrade-all", dependencies=[Depends(require_api_key)])
@@ -517,5 +517,5 @@ async def upgrade_all_modules():
     names = ", ".join(update["package_name"] for update in updates)
     targets = [update["target"] for update in updates]
     job_id = start_job(lambda: noted(update_modules(*targets), *targets))
-    return job_response(job_id, "Updating Modules", f"Updating {names}. This can take a few minutes...",
+    return job_response(job_id, "Updating modules", f"Updating {names}. This can take a few minutes…",
                         f"Updated {names}. One that didn't work stays as it was and still shows its update.", "config")

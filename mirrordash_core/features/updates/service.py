@@ -140,7 +140,7 @@ async def _update_to_new_python(python: str, version: str, skip: tuple[str, ...]
                 module_host.packages(new_venv_python, fresh=True) as site:
             code, _, err = await uv_pip(new_venv_python, "install", *prerelease_arguments, f"mirrordash=={version}")
             if code != 0:
-                raise HTTPException(status_code=500, detail=f"Upgrade failed: {err.strip()}")
+                raise HTTPException(status_code=500, detail=f"Update failed: {err.strip()}")
             await carry_clock(old_venv, new_venv_python)
             failed = {}
             for module in modules:
@@ -162,13 +162,13 @@ async def _update_to_new_python(python: str, version: str, skip: tuple[str, ...]
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Core upgrade failed: {e}")
+        raise HTTPException(status_code=500, detail=f"Core update failed: {e}")
     if skip:
         turn_off_modules(skip, f"doesn't work with Python {python}")
     incompatible.clear()
     logger.info(f"mirrordash upgraded to {version} on Python {python}. Restarting server...")
     run_in_background(run_restart())
-    return {"status": "success", "message": "Core upgraded successfully. Restarting..."}
+    return {"status": "success", "message": "Core updated successfully. Restarting…"}
 
 
 def turn_off_modules(names: tuple[str, ...], reason: str) -> None:
@@ -223,7 +223,7 @@ async def update_core(skip: tuple[str, ...] = ()) -> dict:
             code, _, err = await uv_pip(python, "install", *install_arguments, requirement)
             if code != 0:
                 logger.error(f"mirrordash upgrade failed: {err}")
-                raise HTTPException(status_code=500, detail=f"Upgrade failed: {err}")
+                raise HTTPException(status_code=500, detail=f"Update failed: {err}")
             # uv succeeds when there is nothing newer to install, too: only restart for a new version
             _, installed, _ = await run(python, "-c", "import importlib.metadata as m; print(m.version('mirrordash'))")
             installed = installed.strip()
@@ -233,10 +233,10 @@ async def update_core(skip: tuple[str, ...] = ()) -> dict:
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Core upgrade failed: {e}")
+        raise HTTPException(status_code=500, detail=f"Core update failed: {e}")
     logger.info(f"mirrordash upgraded to {installed}. Restarting server...")
     run_in_background(run_restart())
-    return {"status": "success", "message": "Core upgraded successfully. Restarting..."}
+    return {"status": "success", "message": "Core updated successfully. Restarting…"}
 
 
 async def rebuild_venv() -> dict:
@@ -269,7 +269,7 @@ async def rebuild_venv() -> dict:
         raise HTTPException(status_code=500, detail=f"Rebuild failed: {e}")
     logger.info("Fresh venv rebuild completed successfully. Restarting...")
     run_in_background(run_restart())
-    return {"status": "success", "message": "Environment rebuilt successfully. Restarting..."}
+    return {"status": "success", "message": "Environment rebuilt successfully. Restarting…"}
 
 
 # --- OS updates (A/B) ---

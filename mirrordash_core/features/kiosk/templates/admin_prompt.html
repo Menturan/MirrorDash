@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% if auth_corrupt %}Restore Admin Password{% else %}Welcome to MirrorDash{% endif %}</title>
+    <title>{% if auth_corrupt %}Restore admin password{% else %}Welcome to MirrorDash{% endif %}</title>
     <link rel="stylesheet" href="/static/fonts/inter.css">
     <link rel="stylesheet" href="/static/style.css">
     <style>
@@ -79,7 +79,7 @@
     <div class="card">
         {% if auth_corrupt %}
             <div class="icon" style="color: #ffb4ab;"><i data-lucide="shield-alert"></i></div>
-            <h1>Admin Password Damaged</h1>
+            <h1>Admin password damaged</h1>
             <p class="main-text">The admin password settings are damaged. Open the admin page and set a new password with your recovery code.</p>
             <div class="url-box">
                 mirrordash.local/admin

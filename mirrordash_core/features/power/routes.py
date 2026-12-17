@@ -129,7 +129,7 @@ async def reboot_mirror():
         return notify("Restarting the mirror isn't allowed on this OS image.", "error")
     await reboot_system(delay_sec=2.0)
     return ui_events(**{"md-follow": {"bootId": BOOT_ID, "title": "Restarting the Mirror",
-                                      "message": "Restarting... This takes about a minute.",
+                                      "message": "Restarting… This takes about a minute.",
                                       "successMsg": "The mirror has restarted."}})
 
 

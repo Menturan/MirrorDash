@@ -8,7 +8,7 @@
 <div class="alert alert--warning update-result">
     <p><strong>The system update (build {{ format_build(data.failed_build) }}) didn't start properly.</strong>
         The mirror went back to the system it had (build {{ installed }}). Nothing was lost.
-        The log is under Logs → Saved Logs.</p>
+        The log is under Logs → Saved logs.</p>
 </div>
 {% endif %}
 {% if data.update_available %}
@@ -24,10 +24,10 @@
             hx-post="/admin/panels/system/os-update-trigger"
             hx-target="#os-update-result" hx-swap="innerHTML" hx-disabled-elt="this"
             hx-confirm="Install the system update {{ bundle.tag }}? It takes 10-30 minutes and the mirror restarts. If the new system doesn't work, the mirror goes back to the current one by itself.">
-        Install System Update
+        Install system update
     </button>
 </div>
 {% else %}
-<p class="muted update-result">The system is up-to-date (build {{ installed }}).</p>
+<p class="muted update-result">The system is up to date (build {{ installed }}).</p>
 {% endif %}
 {% endif %}

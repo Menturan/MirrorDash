@@ -10,9 +10,9 @@
             <!-- Screen Brightness -->
             <div class="form-group" style="margin-bottom: 20px;">
                 <div class="form-label-desc" style="margin-bottom: 8px;">
-                    <label for="sys-brightness" style="font-weight: 500; font-size: 0.9rem; color: white;">Screen Brightness</label>
+                    <label for="sys-brightness" style="font-weight: 500; font-size: 0.9rem; color: white;">Brightness</label>
                     {% if settings.brightness_supported %}
-                    <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">How bright the screen is (10% - 100%).</p>
+                    <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">How bright the screen is.</p>
                     {% else %}
                     <p class="field-description" style="font-size: 0.75rem; color: var(--warning-color); margin: 0;">Your screen doesn't accept brightness over HDMI (many monitors do, TVs mostly don't). Use the screen's own buttons.</p>
                     {% endif %}
@@ -23,11 +23,11 @@
                 </div>
             </div>
 
-            <!-- System Volume -->
+            <!-- Volume -->
             <div class="form-group" style="margin-bottom: 20px;">
                 <div class="form-label-desc" style="margin-bottom: 8px;">
-                    <label for="sys-volume" style="font-weight: 500; font-size: 0.9rem; color: white;">System Volume</label>
-                    <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">Control system audio output level (0% - 100%).</p>
+                    <label for="sys-volume" style="font-weight: 500; font-size: 0.9rem; color: white;">Volume</label>
+                    <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">How loud the sound is.</p>
                 </div>
                 <div style="display: flex; align-items: center; gap: 15px; width: 100%;">
                     <input type="range" id="sys-volume" name="volume" min="0" max="100" value="{{ settings.volume }}" class="form-control-range" style="flex: 1; cursor: pointer; accent-color: var(--primary);" oninput="document.getElementById('sys-volume-val').textContent = this.value + '%'">
@@ -38,27 +38,27 @@
             <!-- Screen Rotation -->
             <div class="form-group" style="margin-bottom: 20px;">
                 <div class="form-label-desc" style="margin-bottom: 8px;">
-                    <label for="sys-rotation" style="font-weight: 500; font-size: 0.9rem; color: white;">Screen Rotation</label>
+                    <label for="sys-rotation" style="font-weight: 500; font-size: 0.9rem; color: white;">Rotation</label>
                     <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">Rotate display layout for vertical or landscape mounts.</p>
                 </div>
                 <select id="sys-rotation" name="rotation" class="form-control">
                     <option value="normal" {% if settings.rotation == "normal" %}selected{% endif %}>Landscape (0°)</option>
-                    <option value="left" {% if settings.rotation == "left" %}selected{% endif %}>Portrait Left (90° CCW)</option>
-                    <option value="right" {% if settings.rotation == "right" %}selected{% endif %}>Portrait Right (90° CW)</option>
-                    <option value="inverted" {% if settings.rotation == "inverted" %}selected{% endif %}>Inverted Landscape (180°)</option>
+                    <option value="left" {% if settings.rotation == "left" %}selected{% endif %}>Portrait, turned left</option>
+                    <option value="right" {% if settings.rotation == "right" %}selected{% endif %}>Portrait, turned right</option>
+                    <option value="inverted" {% if settings.rotation == "inverted" %}selected{% endif %}>Landscape, upside down</option>
                 </select>
             </div>
 
             <!-- Screen Resolution -->
             <div class="form-group" style="margin-bottom: 20px;">
                 <div class="form-label-desc" style="margin-bottom: 8px;">
-                    <label for="sys-resolution" style="font-weight: 500; font-size: 0.9rem; color: white;">Screen Resolution</label>
-                    <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">Change display modes or mode canvas resolution.</p>
+                    <label for="sys-resolution" style="font-weight: 500; font-size: 0.9rem; color: white;">Resolution</label>
+                    <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">How many pixels the screen shows.</p>
                 </div>
                 <select id="sys-resolution" name="resolution" class="form-control">
                     {% for res in resolutions %}
                         <option value="{{ res }}" {% if settings.resolution == res %}selected{% endif %}>
-                            {% if res == "auto" %}Auto (Default){% else %}{{ res }}{% endif %}
+                            {% if res == "auto" %}Auto{% else %}{{ res }}{% endif %}
                         </option>
                     {% endfor %}
                 </select>

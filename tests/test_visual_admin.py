@@ -241,7 +241,7 @@ def test_admin_dashboard_navigation_and_drawer(page, server_url):
     clock_card = page.locator("#module-card-mirrordash_clock")
     assert clock_card.is_visible()
 
-    # 3. Test expanding the configuration drawer ("Add to Mirror" / "Configure" button)
+    # 3. Test expanding the configuration drawer ("Add to mirror" / "Configure" button)
     config_btn = page.locator("#config-btn-mirrordash_clock")
     assert config_btn.is_visible()
     
@@ -517,12 +517,12 @@ def test_module_upgrade_shows_progress(page, server_url):
                 '<div id="update-badge-clock"></div><div id="update-actions-clock"></div>');
             htmx.ajax('GET', '/admin/panels/modules/check-update/clock', {target: '#update-badge-clock', swap: 'none'});
         }""")
-        upgrade = page.locator("#update-actions-clock button", has_text="Upgrade")
+        upgrade = page.locator("#update-actions-clock button", has_text="Update")
         upgrade.wait_for(state="visible")
         upgrade.click()
         page.click("#confirm-ok-btn")
         page.wait_for_selector("#restart-overlay", state="visible", timeout=5000)
-        assert "Upgrading" in page.locator("#restart-overlay-title").text_content()
+        assert "Updating" in page.locator("#restart-overlay-title").text_content()
         assert "mirrordash-clock (v1.0.1)" in page.locator("#restart-overlay-message").text_content()
         # "visible" ignores opacity: the overlay was there but fully transparent, so check what the eye sees
         page.wait_for_function("getComputedStyle(document.getElementById('restart-overlay')).opacity === '1'", timeout=2000)
@@ -541,8 +541,8 @@ def test_update_check_fills_the_modules_and_when(page, server_url):
         navigate_authenticated(page, server_url)
         page.click("#page-tab-config")
         page.click("#core-check-btn")
-        page.locator("#modules-update-result", has_text="mirrordash-news: v1.2.0 → v1.2.1").wait_for()
-        assert page.locator("#modules-update-result button", has_text="Update All Modules").is_visible()
+        page.locator("#modules-update-result", has_text="News: v1.2.0 → v1.2.1").wait_for()
+        assert page.locator("#modules-update-result button", has_text="Update all modules").is_visible()
         assert page.locator("#update-checked-at").text_content().startswith("Last checked ")
         if os.environ.get("UPDATES_SHOT"):
             page.locator("#core-check-btn").locator("xpath=ancestor::section").screenshot(path=os.environ["UPDATES_SHOT"])
@@ -556,16 +556,16 @@ def test_add_to_mirror(page, server_url):
     page.click("#page-tab-modules")
     page.wait_for_selector("#installed-modules-container")
 
-    # Locate Add to Mirror button for mirrordash_calendar
+    # Locate Add to mirror button for mirrordash_calendar
     config_btn = page.locator("#config-btn-mirrordash_calendar")
     assert config_btn.is_visible()
-    assert "Add to Mirror" in config_btn.text_content()
+    assert "Add to mirror" in config_btn.text_content()
 
     # Register console error and network response/request handlers to check for frontend issues
     console_errors = []
     page.on("console", lambda msg: console_errors.append(f"[{msg.type}] {msg.text}"))
 
-    # Click Add to Mirror
+    # Click Add to mirror
     config_btn.click()
 
     # Verify drawer opens

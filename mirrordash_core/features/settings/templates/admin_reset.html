@@ -2,7 +2,7 @@
    flashed. Typing RESET is the server's check; hx-confirm only says what it means. #}
 {% from "schema_form.html" import help_button %}
 <section class="card" id="reset-mirror">
-    <h2><i class="fas fa-eraser" aria-hidden="true"></i> Reset Mirror {{ help_button({"title": "Reset Mirror", "help": "Makes the mirror as it was when its card was flashed, for giving it away or starting over. It restarts and asks for Wi-Fi and a password again, on its own screen."}) }}</h2>
+    <h2><i class="fas fa-eraser" aria-hidden="true"></i> Reset mirror {{ help_button({"title": "Reset mirror", "help": "Makes the mirror as it was when its card was flashed, for giving it away or starting over. It restarts and asks for Wi-Fi and a password again, on its own screen."}) }}</h2>
     <p class="muted">Deletes your settings, the admin password, modules and their data, backups, the Wi-Fi networks and the API token, and starts the mirror over as new.</p>
     <form class="stacked-form" hx-post="/admin/panels/system/factory-reset" hx-target="#global-status"
           hx-swap="innerHTML" hx-disabled-elt="find button"
@@ -12,6 +12,6 @@
             <input type="text" id="reset-confirm" name="confirm" class="form-control" autocomplete="off"
                    autocapitalize="characters" spellcheck="false" required>
         </div>
-        <button type="submit" class="btn danger">Reset Mirror</button>
+        <button type="submit" class="btn danger">Reset mirror</button>
     </form>
 </section>

@@ -12,9 +12,9 @@
     </div>
 
     <div class="backup-grid">
-        <!-- Create Backup Card -->
+        <!-- Create backup card -->
         <section class="card backup-card">
-            <h2><i class="fas fa-file-archive"></i> Create Backup</h2>
+            <h2><i class="fas fa-file-archive"></i> New backup</h2>
             <p class="description-text">Save your settings and modules to a <strong>.mirror</strong> file.</p>
             
             <form hx-post="/admin/panels/backup/create" hx-target="#global-status" hx-swap="innerHTML"
@@ -35,20 +35,20 @@
                 
                 <button type="submit" id="create-backup-btn" class="btn primary">
                     <i class="fas fa-spinner fa-spin htmx-indicator" id="create-backup-spinner" style="margin-right: 5px;"></i>
-                    <i class="fas fa-plus-circle" id="create-backup-icon"></i> Create Backup
+                    <i class="fas fa-plus-circle" id="create-backup-icon"></i> Create backup
                 </button>
             </form>
         </section>
 
-        <!-- Import Backup Card -->
+        <!-- Restore from a file Card -->
         <section class="card backup-card">
-            <h2><i class="fas fa-file-import"></i> Import Backup</h2>
+            <h2><i class="fas fa-file-import"></i> Restore from a file</h2>
             <p class="description-text">Restore settings, layout and modules from a <strong>.mirror</strong> file.</p>
             
             <form hx-encoding="multipart/form-data" hx-post="/admin/panels/backup/upload" hx-target="#backup-upload-target" hx-swap="innerHTML">
                 <div id="backup-drop-zone" class="backup-drop-zone" onclick="document.getElementById('backup-file-input').click()">
                     <i class="fas fa-cloud-upload-alt"></i>
-                    <p>Click to browse / upload a <strong>.mirror</strong> file</p>
+                    <p>Choose a <strong>.mirror</strong> file</p>
                     <input type="file" id="backup-file-input" name="file" accept=".mirror" style="display: none;" onchange="this.form.requestSubmit()">
                 </div>
             </form>
@@ -60,7 +60,7 @@
 
     <!-- Backups List Section -->
     <section class="card" style="margin-top: 2rem;">
-        <h2><i class="fas fa-list-ul"></i> Saved Backups {{ help_button({"title": "Saved Backups", "help": "Every week, when something has changed, the mirror also makes an automatic backup with the passwords in it. It stays on the mirror (it can't be downloaded) and the newest two are kept."}) }}</h2>
+        <h2><i class="fas fa-list-ul"></i> Saved on the mirror {{ help_button({"title": "Saved on the mirror", "help": "Every week, when something has changed, the mirror also makes an automatic backup with the passwords in it. It stays on the mirror (it can't be downloaded) and the newest two are kept."}) }}</h2>
         <ul class="backup-list" id="backups-list" hx-get="/admin/panels/backup/list" hx-trigger="refreshBackups from:body">
             {% include "admin_backup_rows.html" %}
         </ul>

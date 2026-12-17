@@ -2,10 +2,11 @@
 <!-- Logs Tab Panel -->
 <div class="page-panel active" id="page-panel-logs" role="tabpanel" aria-labelledby="page-tab-logs">
     <section class="card">
+        <h2><i class="fas fa-file-lines" aria-hidden="true"></i> Log</h2>
         <form id="logs-form" hx-get="/admin/panels/logs/viewer" hx-target="#logs-viewer" hx-trigger="change from:select, refreshLogs">
             <div class="logs-header">
                 <div class="logs-actions">
-                    <label for="log-type-select">Source:</label>
+                    <label for="log-type-select">Source</label>
                     <select id="log-type-select" name="type" class="form-control log-select" onchange="toggleModuleSelectContainer(this.value)">
                         <option value="system" selected>MirrorDash</option>
                         <option value="modules">Modules</option>
@@ -13,16 +14,16 @@
                     </select>
                     
                     <span id="log-module-select-container" style="display: none; align-items: center; gap: 5px; margin-right: 5px;">
-                        <label for="log-module-select">Module:</label>
+                        <label for="log-module-select">Module</label>
                         <select id="log-module-select" name="module" class="form-control log-select">
-                            <option value="" selected>All Modules</option>
+                            <option value="" selected>All modules</option>
                             {% for name, title in modules_list.items() %}
                                 <option value="{{ name }}">{{ title }}</option>
                             {% endfor %}
                         </select>
                     </span>
                     
-                    <label for="log-lines-select">Lines:</label>
+                    <label for="log-lines-select">Lines</label>
                     <select id="log-lines-select" name="lines" class="form-control log-select">
                         <option value="50">50</option>
                         <option value="100" selected>100</option>
@@ -50,13 +51,13 @@
     <section class="card" style="margin-top: 24px;">
         <h2><i class="fas fa-stethoscope" aria-hidden="true"></i> Diagnostics</h2>
         <div hx-get="/admin/panels/logs/diagnostics" hx-trigger="load" hx-swap="outerHTML">
-            <p class="muted">Checking...</p>
+            <p class="muted">Checking…</p>
         </div>
     </section>
 
     <!-- Logs saved when an update failed: the system log above is gone after a restart -->
     <section class="card" style="margin-top: 24px;">
-        <h2><i class="fas fa-file-medical-alt" aria-hidden="true"></i> Saved Logs {{ help_button({"title": "Saved Logs", "help": "When an update goes wrong, the mirror keeps the log that explains why (the newest 5). The rest of the time nothing is saved, so the SD card doesn't wear out."}) }}</h2>
+        <h2><i class="fas fa-file-medical-alt" aria-hidden="true"></i> Saved logs {{ help_button({"title": "Saved logs", "help": "When an update goes wrong, the mirror keeps the log that explains why (the newest 5). The rest of the time nothing is saved, so the SD card doesn't wear out."}) }}</h2>
         <p class="panel-subtitle">Keeps the logs of failed updates.</p>
         <ul class="backup-list" id="saved-logs-list">
             {% include "admin_logs_saved_rows.html" %}
@@ -67,7 +68,7 @@
                 hx-confirm="Delete all saved logs? This can't be undone."
                 hx-target="#saved-logs-list"
                 hx-swap="innerHTML">
-            <i class="fas fa-trash"></i> Delete All
+            <i class="fas fa-trash"></i> Delete all
         </button>
         {% endif %}
     </section>

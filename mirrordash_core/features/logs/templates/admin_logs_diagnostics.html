@@ -1,5 +1,5 @@
 {% from "schema_form.html" import help_button %}
-{# Diagnostics (diagnostics.py host_state): replaced as a whole by Check Again #}
+{# Diagnostics (diagnostics.py host_state): replaced as a whole by Check again #}
 <div id="diagnostics">
     <h3 style="margin-top: 0;">Module sandbox</h3>
     {% if state.error %}
@@ -39,9 +39,9 @@
     </p>
 
     <div class="card-actions" style="margin-top: 16px;">
-        <a class="btn primary btn-sm" href="/admin/logs/diagnostics.txt" download><i class="fas fa-download"></i> Download Diagnostics</a>
+        <a class="btn primary btn-sm" href="/admin/logs/diagnostics.txt" download><i class="fas fa-download"></i> Download diagnostics</a>
         <button type="button" class="btn secondary btn-sm" hx-get="/admin/panels/logs/diagnostics"
-                hx-target="#diagnostics" hx-swap="outerHTML"><i class="fas fa-sync"></i> Check Again</button>
+                hx-target="#diagnostics" hx-swap="outerHTML"><i class="fas fa-sync"></i> Check again</button>
     </div>
     <p class="field-description">Holds versions, checks and logs. Look through it before sharing. {{ help_button({"title": "Diagnostics download", "help": "The download holds the versions, these checks and the logs, not your settings or passwords. Look through it before you share it."}) }}</p>
 </div>

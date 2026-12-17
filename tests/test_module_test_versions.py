@@ -96,7 +96,7 @@ def test_the_badge_marks_a_test_version_only():
                 "notes": False, "needs": None, "prerelease": False}
         with patch.object(routes, "check_module_update", AsyncMock(return_value={**base, **update})):
             return asyncio.run(routes.check_module_update_route("w")).body.decode()
-    assert ">Test<" in badge(prerelease=True) and "Update Available (v2)" in badge(prerelease=True)
+    assert ">Test<" in badge(prerelease=True) and "Update v2" in badge(prerelease=True)
     assert ">Test<" not in badge()
 
 

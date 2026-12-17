@@ -3,7 +3,7 @@
 {% if error %}
 <div class="alert alert--error update-result">Failed to check for MirrorDash updates: {{ error }}</div>
 {% elif not data.update_available %}
-<p class="muted update-result">MirrorDash is up-to-date (v{{ data.current_version }}).</p>
+<p class="muted update-result">MirrorDash is up to date (v{{ data.current_version }}).</p>
 {% else %}
 {% set latest = data.latest_version %}
 <div class="alert alert--success update-result">
@@ -22,7 +22,7 @@
             hx-post="/admin/panels/system/update-trigger?skip={{ blocked.modules | join(',') | urlencode }}"
             hx-target="#core-update-result" hx-swap="innerHTML" hx-disabled-elt="this"
             hx-confirm="Install MirrorDash v{{ latest }} and turn off {{ blocked.modules | join(', ') }}?">
-        Install Anyway
+        Install anyway
     </button>
     {% else %}
     {% if data.needs_python %}
