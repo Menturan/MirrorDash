@@ -332,3 +332,55 @@ async def test_a_rename_changes_the_names_in_the_next_discovery_but_no_ids():
             return {k: stripped(v) for k, v in value.items() if k != "name"}
         return value
     assert stripped(before) == stripped(after)
+
+
+class _Broker:
+    """A client whose broker sends every message back to the bridge, or drops it."""
+
+    def __init__(self, bridge, answers=True):
+        self.bridge, self.answers = bridge, answers
+
+    async def publish(self, topic, payload, **_):
+        assert topic == "mirrordash/m1/test/set"
+        if self.answers:
+            await self.bridge._on_message(topic, b"someone else's", False)  # refused, and not taken for the answer
+            assert not self.bridge._tests[payload].done()
+            await self.bridge._on_message(topic, payload, False)
+
+
+@pytest.mark.asyncio
+async def test_the_connection_test_needs_its_own_message_back(monkeypatch):
+    monkeypatch.setattr(mqtt, "TEST_TIMEOUT", 0.01)
+    b, cfg = _bridge({})
+    with cfg:
+        b.status = "not connected: refused"
+        with pytest.raises(ConnectionError, match="not connected: refused"):
+            await b.round_trip()
+        b._client = _Broker(b)
+        assert 0 <= await b.round_trip() < 1
+        b._client = _Broker(b, answers=False)
+        with pytest.raises(ConnectionError, match="No answer"):
+            await b.round_trip()
+        assert not b._tests
+
+
+def test_the_card_shows_the_status_and_the_tests_answer():
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from mirrordash_core.admin import require_api_key
+    from mirrordash_core.features.mqtt import routes
+    app = FastAPI()
+    app.include_router(routes.router)
+    app.dependency_overrides[require_api_key] = lambda: None
+    client = TestClient(app)
+    with patch.object(routes, "load_config", return_value={"mqtt": {"enabled": True, "host": "broker.lan"}}), \
+         patch.object(routes, "mqtt_bridge") as bridge:
+        for status, shown in (("connected", "Online"), ("connecting", "Connecting"), ("not connected: <b>", "Offline</strong>: not connected: &lt;b&gt;")):
+            bridge.status = status
+            assert shown in client.get("/admin/panels/system/mqtt/status").text
+            assert shown in client.get("/admin/panels/system/mqtt").text
+        bridge.round_trip = AsyncMock(return_value=0.012)
+        assert "answered in 12 ms" in client.post("/admin/panels/system/mqtt/test").text
+        bridge.round_trip = AsyncMock(side_effect=ConnectionError("<i>no"))
+        assert "&lt;i&gt;no" in client.post("/admin/panels/system/mqtt/test").text

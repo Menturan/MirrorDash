@@ -654,3 +654,16 @@ def test_root_reads_nothing_through_pi_s_files(tmp_path):
         assert not (tmp_path / case / "chip-restart").is_symlink()
         assert (tmp_path / case / "chip-restart").read_text().strip().isdigit()
     assert secret.read_text() == "root:$6$hash"
+
+
+@pytest.mark.asyncio
+async def test_the_connection_is_read_without_a_new_scan():
+    """A scan takes longer than the timeout: the Dashboard then said Not connected on a working Wi-Fi."""
+    from mirrordash_core.features.wifi import network
+
+    async def nmcli(*command, **_):
+        if "wifi" in command and command[-2:] != ("--rescan", "no"):
+            return 124, "", "nmcli took more than 3 s"
+        return 0, "no:Other:80\nyes:Home:57\n", ""
+    with patch.object(network, "run_command", nmcli):
+        assert await network.get_wifi_info() == {"ssid": "Home", "signal": 57, "type": "wifi"}
