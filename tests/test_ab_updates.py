@@ -564,5 +564,6 @@ def test_a_used_up_rate_limit_says_when_to_try_again(monkeypatch):
         monkeypatch.undo()
         time.tzset()
     assert error.value.status_code == 503
-    assert error.value.detail == ("GitHub's limit for update checks from your network is used up (60 an hour, "
-                                  "shared by every device on it). Try again after 11:00.")
+    assert error.value.detail == ("GitHub's limit for update checks is used up (without a GitHub token 60 an hour, "
+                                  "shared by every device on your network). Try again after 11:00, or save a token "
+                                  "under Settings → Developer.")

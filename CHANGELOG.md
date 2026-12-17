@@ -9,11 +9,13 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
+- The Dashboard no longer says *Not connected* when the mirror is on Wi-Fi: it asked for a new search for networks first, which often took too long.
+- **The MQTT card shows whether the mirror is online, and can test it**: the status updates by itself while the card is open, and *Test Connection* sends a message through the broker and back and says how long it took, or what is wrong.
+- **For developers: a GitHub token**, if you install and test modules so often that GitHub stops answering. Installing modules and checking for updates use GitHub's 60 requests an hour, shared by every device on your network. Save a token of your own under *Settings → Developer* and it is 5000. It also shows how many are left. The token needs no permissions, is sent only to GitHub's API, and is left out of a backup without a password. If it expires, the mirror goes on without it.
+
 ## [0.21.6] - 2026-12-17
 
 - **Saved module settings show on the mirror in a few seconds**: on a Raspberry Pi 3 the mirror took about 13 seconds after *Save* before its cards came back; now it takes 3 to 5. A home-network address that doesn't answer (such as `homeassistant.local`) no longer holds every save up for 5 seconds.
-- The Dashboard no longer says *Not connected* when the mirror is on Wi-Fi: it asked for a new search for networks first, which often took too long.
-- **The MQTT card shows whether the mirror is online, and can test it**: the status updates by itself while the card is open, and *Test Connection* sends a message through the broker and back and says how long it took, or what is wrong.
 
 ## [0.21.5-os3] - 2026-12-13
 

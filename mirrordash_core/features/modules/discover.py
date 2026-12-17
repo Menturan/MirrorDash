@@ -14,6 +14,7 @@ from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends
 
+from mirrordash_core import github_token
 from mirrordash_core.admin import require_api_key
 from mirrordash_core.features.modules.service import (
     OFFICIAL_OWNER,
@@ -114,7 +115,7 @@ def _search_github_repositories() -> dict:
         "https://api.github.com/search/repositories?q=topic:mirrordash-module+mirrordash-+in:name&per_page=100",
         headers={"User-Agent": "MirrorDash/1.0", "Accept": "application/vnd.github.v3+json"},
     )
-    with urllib.request.urlopen(request, timeout=10) as response:
+    with github_token.urlopen(request, timeout=10) as response:
         return json.loads(response.read().decode("utf-8"))
 
 
