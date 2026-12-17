@@ -54,7 +54,8 @@ body:
       options:
         - label: Started and the phone setup worked
         - label: The picture fills the screen
-        - label: Brightness changes when it rests and wakes
+        - label: The screen turns off when the mirror rests, and comes back when it wakes
+        - label: The Brightness slider (Hardware tab) changes the screen's brightness
         - label: Sound works
         - label: Wi-Fi stayed connected for a day
   - type: textarea
