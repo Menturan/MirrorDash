@@ -83,3 +83,27 @@ def test_a_carousel_stays_in_the_middle_beside_a_full_width_card(page):
     left, right = page.evaluate("(() => { const r = document.querySelector('[data-module=skollov]').getBoundingClientRect(); return [r.left, r.right]; })()")
     assert (left + right) / 2 == pytest.approx(1280 / 2, abs=1)
     assert _box(page, "hours")["bottom"] == pytest.approx(_box(page, "skollov")["bottom"], abs=1)
+
+
+def test_a_carousel_sits_at_its_first_slides_place_whatever_order_the_messages_come(page):
+    send = _mirror_page(page)
+    slide = {"carousel_group": "school", "carousel_interval": 15}
+    send(_card("last", "top_left", 3, 40))
+    send({**_card("second", "top_left", 2, 40), **slide})  # the later slide comes first
+    send({**_card("first", "top_left", 1, 40), **slide})
+    send(_card("before", "top_left", 0, 40))
+    page.wait_for_timeout(300)
+    children = page.evaluate("[...document.getElementById('top_left').children].map(el => el.dataset.module || el.className)")
+    assert children == ["before", "carousel-group-container", "last"]
+
+
+def test_a_card_that_becomes_empty_takes_the_margins_it_caused_with_it(page):
+    send = _mirror_page(page)
+    send(_card("hours", "bottom_left", 0, 250))
+    send(_card("news", "bottom_center", 1, 80, width=100))
+    page.wait_for_timeout(800)
+    assert _box(page, "news")["bottom"] == pytest.approx(_box(page, "hours")["top"] - GAP, abs=1)  # beyond the corner
+    send({**_card("hours", "bottom_left", 0, 250), "html": ""})  # nothing to show: the card is hidden
+    page.wait_for_timeout(800)
+    assert _box(page, "news")["bottom"] == pytest.approx(660, abs=1)
+    assert page.evaluate("document.querySelector('[data-module=news]').style.marginBottom") == ""
