@@ -36,7 +36,7 @@ from mirrordash_core.features.modules.module_files import (
     site_name,
 )
 from mirrordash_core.features.modules.schema import get_module_schema
-from mirrordash_core.features.modules.screen_map import band_rows, step_past
+from mirrordash_core.features.modules.screen_map import WIDE, band_rows, step_past
 from mirrordash_core.features.modules.service import (
     allow_auto_update,
     allow_scripts,
@@ -83,6 +83,7 @@ router = APIRouter(prefix="/admin")
 MODULES_CSS = Path(__file__).parents[2] / "static" / "modules.css"  # the cards' own styles, in the preview too
 templates.env.globals["screen_rows"] = band_rows  # the screen map: carousels as stacks, wide cards across
 templates.env.globals["step_past"] = step_past  # its arrows
+templates.env.globals["WIDE"] = WIDE  # the width where a card is wide, for its drag
 
 
 @router.get("/panels/modules", dependencies=[Depends(require_api_key)])

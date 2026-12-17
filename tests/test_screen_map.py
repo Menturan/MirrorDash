@@ -97,6 +97,15 @@ def test_the_order_decides_the_rows_whatever_the_position():
     assert _rows({}) == [[[], [], []]]
 
 
+def test_a_module_that_is_off_is_never_wide_in_the_map():
+    """The mirror draws nothing for it, so it stays in the map (to be turned on there) in its own column."""
+    layout = _band(("NEWS", "center"), ("Hours", "left"))
+    layout["bottom_center"][0]["enabled"] = False
+    assert _rows(layout) == [[["Hours"], ["NEWS"], []]]
+    html = _map(layout)
+    assert 'data-instance="news" data-position="bottom_center" data-width="0"' in html and 'data-wide="50"' in html
+
+
 def test_a_step_goes_past_a_whole_row_or_the_next_in_its_column():
     rows = band_rows(_band(("NEWS", "center"), ("Hours", "left"), ("Skollov", "center"), ("Waste", "left"), ("CANDLES", "center")), BOTTOM)
     assert step_past(rows, "candles", -1) == "hours" and step_past(rows, "news", 1) == "waste"  # the row's first and last

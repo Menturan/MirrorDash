@@ -26,7 +26,7 @@
         {# The name is the button; its ::after covers the tile, the switch sits above it.
            Dragged onto another tile or a position (screen_map_drag.js), with a finger by its grip: the quick way
            to the "Move to" menu, which is also the keyboard's #}
-        <div class="mirror-tile{% if not m.enabled %} off{% endif %}" draggable="true" data-instance="{{ m.id }}" data-position="{{ position }}" data-width="{{ m.width_percent }}">
+        <div class="mirror-tile{% if not m.enabled %} off{% endif %}" draggable="true" data-instance="{{ m.id }}" data-position="{{ position }}" data-width="{{ m.width_percent if m.enabled else 0 }}">
             <span class="mirror-tile-top">
                 <span class="mirror-tile-grip" aria-hidden="true"><i class="fas fa-grip-vertical"></i></span>
                 {{ icon(m) }}
@@ -49,15 +49,16 @@
             {{ marks(m) }}
             {% set first, last = not step_past(rows, m.id, -1), not step_past(rows, m.id, 1) %}
             <span class="mirror-tile-move">
-                {# To another position, last there; it lists every position, this one chosen #}
-                <select name="position" class="mirror-tile-place" aria-label="Move {{ m.name }} to"
-                        hx-post="/admin/panels/modules/move?instance_id={{ m.id }}"
-                        hx-trigger="change" hx-swap="none"
-                        hx-on::response-error='this.value = {{ position | tojson }}'>
+                {# To another position, last there; it lists every position, this one chosen. The button moves it: an
+                   arrow key on a closed menu changes its value at once, which must not move the module under the keyboard #}
+                <select name="position" class="mirror-tile-place" aria-label="Move {{ m.name }} to">
                     {% for p in POSITIONS %}
                         <option value="{{ p }}" {% if p == position %}selected{% endif %}>{{ p.replace('_', ' ')|capitalize }}</option>
                     {% endfor %}
                 </select>
+                <button type="button" class="mirror-tile-arrow" aria-label="Move {{ m.name }} to the chosen position"
+                        hx-post="/admin/panels/modules/move?instance_id={{ m.id }}" hx-include="previous select" hx-swap="none"
+                        hx-on::response-error='this.previousElementSibling.value = {{ position | tojson }}'><i class="fas fa-check" aria-hidden="true"></i></button>
                 {% if not (first and last) %}
                     {# Order within this band, as the arrows look: the bottom positions stack upward on the mirror
                        (style.css), so there the first is lowest and up moves a module later in the order #}
@@ -81,7 +82,7 @@
         </div>
     {% endif %}
 {% endmacro %}
-<div class="mirror-pane">
+<div class="mirror-pane" data-wide="{{ WIDE }}">
     {% for label, positions in [('In front', ['foreground']),
                                 ('Top', ['top_left', 'top_center', 'top_right']),
                                 ('Middle', ['middle_left', 'middle_center', 'middle_right']),

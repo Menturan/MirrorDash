@@ -4,7 +4,7 @@
 // drags the whole tile (HTML5 drag and drop); a finger drags it by its grip (pointer events), as a touch on the
 // rest of the tile scrolls the page. Delegated on the document: htmx redraws the map after every move.
 let dragged = null;  // the tile
-const WIDE = 50;  // as screen_map.py
+const wide = element => Number(element.closest('.mirror-pane').dataset.wide);  // screen_map.py WIDE
 
 // The element whose box is nearest to the point, so a gap between two belongs to one of them
 function nearest(elements, x, y) {
@@ -23,7 +23,7 @@ function dropPlace(element, x, y) {
     const row = nearest(band.querySelectorAll('.mirror-row'), x, y);
     const slot = row.matches('.mirror-slot') ? row : nearest(row.children, x, y);
     const [edge, column] = slot.dataset.position.split('_');
-    const isWide = column && Number(dragged.dataset.width) >= WIDE;
+    const isWide = column && Number(dragged.dataset.width) >= wide(band);
     const tile = isWide ? null : element.closest('.mirror-tile[data-instance]');
     const mark = isWide ? row : tile || slot;
     if (tile === dragged || (row === slot && row.contains(dragged))) return null;
@@ -70,6 +70,7 @@ function endDrag() {
 document.addEventListener('dragstart', event => {
     const tile = event.target.closest?.('.mirror-tile[data-instance]');
     if (!tile) return;
+    if (!matchMedia('(pointer: fine)').matches) return event.preventDefault();  // iOS starts a drag of the whole tile on a long press; a finger drags by the grip
     startDrag(tile);
     event.dataTransfer.effectAllowed = 'move';
     event.dataTransfer.setData('text/plain', tile.dataset.instance);  // Firefox starts no drag without data
@@ -136,4 +137,15 @@ document.addEventListener('pointercancel', event => {
     if (event.pointerId !== finger?.id) return;
     finger = null;
     endDrag();
+});
+
+// A move from the tile's own controls redraws the map: the keyboard goes on from the module's name
+let moved = null;
+document.addEventListener('htmx:beforeRequest', event => {
+    moved = event.target.closest?.('.mirror-tile-move') && event.target.closest('.mirror-tile').dataset.instance;
+});
+document.addEventListener('htmx:afterSettle', event => {
+    if (!moved || event.target.id !== 'modules-live') return;  // the redraw, not the move's own answer
+    document.querySelector(`.mirror-tile[data-instance="${CSS.escape(moved)}"] .mirror-tile-name`)?.focus();
+    moved = null;
 });

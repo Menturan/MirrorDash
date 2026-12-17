@@ -72,12 +72,13 @@ def band_rows(screen_layout: dict, positions: list[str]) -> list[dict]:
     """A band of the map as rows, from its edge inward: {"cells": {position: its items (stacks())}}, and {"wide": m,
     "position"} for a wide card, across the band. The order of the instances (`order`) decides, whatever their position:
     a wide card goes beyond those before it, and those after it go beyond it, as on the mirror (static/js/kiosk/bands.js).
-    "first" and "last" are the instances a module moved past the whole row goes before and after."""
+    A module that is off stays in the map but is never wide: the mirror draws nothing for it, so it sits in its own
+    column. "first" and "last" are the instances a module moved past the whole row goes before and after."""
     items = sorted(((p, item) for p in positions for item in stacks(screen_layout.get(p, []))),
                    key=lambda placed: first_tile(placed[1])["order"])
     rows = [{"cells": {p: [] for p in positions}}]
     for position, item in items:
-        if len(positions) > 1 and "tile" in item and item["tile"]["width_percent"] >= WIDE:
+        if len(positions) > 1 and "tile" in item and item["tile"]["enabled"] and item["tile"]["width_percent"] >= WIDE:
             row = {"wide": item["tile"], "position": position}
             rows += [row, {"cells": {p: [] for p in positions}}]
         else:

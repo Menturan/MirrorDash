@@ -2061,6 +2061,16 @@ def test_move_instance_does_nothing_at_the_edges_and_rejects_unknown():
     save.assert_not_called()
 
 
+def test_the_arrows_do_not_read_any_schema():
+    """They only need the order, and a schema read costs half a second on a Raspberry Pi 3."""
+    from mirrordash_core.features.modules.service import move_instance
+    with patch("mirrordash_core.features.modules.service.load_config", side_effect=lambda: _order_cfg()), \
+         patch("mirrordash_core.features.modules.service.save_config"), \
+         patch("mirrordash_core.features.modules.service.get_module_schema", side_effect=AssertionError("schema read")), \
+         patch("mirrordash_core.features.modules.service.module_icon", side_effect=AssertionError("icon read")):
+        assert move_instance("b", -1) is True
+
+
 def test_a_wide_module_moves_past_the_whole_row_and_back():
     """News, then three small ones in a row, then the candles: one step toward the edge puts the candles between
     the news and all three, also those in the corners."""
@@ -2128,8 +2138,8 @@ def test_place_instance_before_another_reorders_and_moves():
         assert top_left(save.call_args[0][0]["modules"]) == ["d", "a", "b"]
         assert place_instance("x", "top_left", after="c") is True  # c is elsewhere, but has its place in the order
         assert top_left(save.call_args[0][0]["modules"]) == ["a", "b", "x", "d"]
-        assert place_instance("x", "top_left", before="gone") is True  # removed meanwhile: last
-        assert top_left(save.call_args[0][0]["modules"]) == ["a", "b", "d", "x"]
+        with pytest.raises(KeyError):
+            place_instance("x", "top_left", before="gone")  # removed meanwhile: not "last"
         assert place_instance("a", "top_left") is True  # dropped on the empty part of its own position: last
         assert top_left(save.call_args[0][0]["modules"]) == ["b", "d", "a"]
         save.reset_mock()
@@ -2153,6 +2163,8 @@ def test_move_route_to_another_position(client):
         r = client.post(f"{url}?instance_id=d", data={"position": "top_left", "before": "a"}, headers=headers)
         assert r.status_code == 200 and next(iter(save.call_args[0][0]["modules"])) == "d"
         assert client.post(f"{url}?instance_id=a", data={"position": "nowhere"}, headers=headers).status_code == 422
+        # Dropped beside a module that was removed meanwhile: an error, not a silent "last"
+        assert client.post(f"{url}?instance_id=a", data={"position": "top_left", "after": "gone"}, headers=headers).status_code == 404
         assert client.post(f"{url}?instance_id=nope", data={"position": "top_left"}, headers=headers).status_code == 404
 
 
@@ -2186,7 +2198,10 @@ def test_screen_map_arrows_only_when_interactive_and_not_at_the_ends(client):
     menu = menu[:menu.index("</select>")]
     assert '<option value="bottom_right" selected>Bottom right</option>' in menu and menu.count("selected") == 1
     assert '<option value="background" >Background</option>' in menu
-    assert """hx-on::response-error='this.value = "bottom_right"'""" in menu  # a failed move shows where it still is
+    # The button moves it (a key on a closed menu changes its value at once) and a failed move shows where it still is
+    button = modules_html[modules_html.index("</select>", modules_html.index('aria-label="Move Clock 4 to"')):]
+    button = button[:button.index("</button>")]
+    assert 'hx-include="previous select"' in button and 'this.previousElementSibling.value = "bottom_right"' in button and "hx-trigger" not in menu
     assert "mirror-tile-place" not in dashboard_html
     # Tiles drag only on the Modules page; every position is a place to drop
     assert 'draggable="true" data-instance="mirrordash-clock-4"' in modules_html and "draggable" not in dashboard_html

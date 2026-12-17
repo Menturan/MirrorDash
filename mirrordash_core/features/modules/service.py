@@ -127,6 +127,26 @@ def instance_chips(module_name: str, selected_id: str, modules_config: dict, sch
             for instance_id, instance_config in instances.items()]
 
 
+def _placed(order: int, instance_id: str, instance_config: dict) -> dict:
+    """What the screen map's rows (screen_map.py band_rows) need of an instance, from its config alone."""
+    width = instance_config.get("width_percent")
+    return {"id": instance_id, "order": order, "enabled": instance_config.get("enabled", True),
+            "carousel_group": instance_config.get("carousel_group") or "",
+            "carousel_interval": instance_config.get("carousel_interval"),
+            "width_percent": width if isinstance(width, int) else 0}
+
+
+def config_layout() -> dict[str, list[dict]]:
+    """screen_layout() without the names and icons, which cost a read of every module's schema: enough for the
+    arrows, which only need the order."""
+    layout = {}
+    for order, (instance_id, instance_config) in enumerate(load_config().get("modules", {}).items()):
+        if isinstance(instance_config, dict):
+            layout.setdefault(instance_config.get("position", "middle_center"), []).append(
+                _placed(order, instance_id, instance_config))
+    return layout
+
+
 def screen_layout() -> dict[str, list[dict]]:
     """Which instances sit at each screen position. Read from the config, so turned-off instances show
     too, and so does an instance whose module is no longer installed (module is None)."""
@@ -139,17 +159,12 @@ def screen_layout() -> dict[str, list[dict]]:
         schema = get_module_schema(ep) if ep else None
         name = instance_title(instance_id, instance_config, schema)
         layout.setdefault(instance_config.get("position", "middle_center"), []).append({
-            "id": instance_id,
-            "order": order,
+            **_placed(order, instance_id, instance_config),
             "name": name,
             "icon": module_icon(ep.name if ep else instance_id, schema),
-            "enabled": instance_config.get("enabled", True),
             "module": ep.name if ep else None,
             "package": ep.dist.name if ep and ep.dist else None,
             "disabled_reason": instance_config.get("disabled_reason"),  # e.g. turned off by an update to a newer Python
-            "carousel_group": instance_config.get("carousel_group") or "",
-            "carousel_interval": instance_config.get("carousel_interval"),
-            "width_percent": instance_config.get("width_percent") if isinstance(instance_config.get("width_percent"), int) else 0,
             "badges": badges(instance_config),
         })
     return layout
@@ -163,13 +178,14 @@ def move_instance(instance_id: str, direction: int) -> bool:
     if not isinstance(instance, dict):
         raise KeyError(instance_id)
     position = instance.get("position", "middle_center")
-    past = step_past(band_rows(screen_layout(), band_of(position)), instance_id, direction)
+    past = step_past(band_rows(config_layout(), band_of(position)), instance_id, direction)
     return past is not None and place_instance(instance_id, position, **{"before" if direction < 0 else "after": past})
 
 
 def place_instance(instance_id: str, position: str, before: str | None = None, after: str | None = None) -> bool:
     """Move an instance to a screen position: in the order just before or after another instance, wherever that one is,
-    else last. False when nothing changes. KeyError if unknown, ValueError for a position that does not exist."""
+    else last. False when nothing changes. KeyError if the instance or the one beside it is unknown (removed
+    meanwhile), ValueError for a position that does not exist."""
     if position not in POSITIONS:
         raise ValueError(position)
     config = load_config()
@@ -181,9 +197,16 @@ def place_instance(instance_id: str, position: str, before: str | None = None, a
         return [(key, at) for key, value in of.items() if isinstance(value, dict)
                 and (at := value.get("position", "middle_center")) in band_of(position)]
     beside = before or after
-    order = [key for key in modules if key != instance_id or key == beside]
-    if beside != instance_id:
-        order.insert(order.index(beside) + (not before) if beside in order else len(order), instance_id)
+    if beside and beside not in modules:
+        raise KeyError(beside)
+    order = [key for key in modules if key != instance_id]
+    if not beside:
+        order.append(instance_id)
+    elif beside == instance_id:
+        order = list(modules)  # its own place in the order: only the position changes (a drop beside the row's last)
+    else:
+        at = order.index(beside)
+        order.insert(at if before else at + 1, instance_id)
     placed = {key: modules[key] for key in order} | {instance_id: {**modules[instance_id], "position": position}}
     if band(placed) == band(modules):
         return False
