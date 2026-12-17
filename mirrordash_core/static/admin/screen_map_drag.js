@@ -141,8 +141,9 @@ document.addEventListener('pointercancel', event => {
 
 // A move from the tile's own controls redraws the map: the keyboard goes on from the module's name
 let moved = null;
-document.addEventListener('htmx:beforeRequest', event => {
-    moved = event.target.closest?.('.mirror-tile-move') && event.target.closest('.mirror-tile').dataset.instance;
+document.addEventListener('htmx:beforeRequest', event => {  // not the redraw's own request, which comes after it
+    const controls = event.target.closest?.('.mirror-tile-move');
+    if (controls) moved = controls.closest('.mirror-tile').dataset.instance;
 });
 document.addEventListener('htmx:afterSettle', event => {
     if (!moved || event.target.id !== 'modules-live') return;  // the redraw, not the move's own answer
