@@ -3,7 +3,7 @@ labels: ["hardware"]
 body:
   - type: markdown
     attributes:
-      value: How MirrorDash runs on your Raspberry Pi and screen, good or bad. Something broken you want fixed? Open an issue as well.
+      value: Tell us how MirrorDash runs on your Raspberry Pi and screen, good or bad. If something is broken and you want it fixed, open an issue too.
   - type: dropdown
     id: pi
     attributes:
@@ -43,7 +43,7 @@ body:
     id: version
     attributes:
       label: MirrorDash version
-      description: Shown on mirrordash.local under Settings, Updates, "MirrorDash" (Installed). The system image version is under "System" in the same place.
+      description: On mirrordash.local, Settings → Updates shows it under "MirrorDash" (Installed). Add the system version if you can; it is under "System" on the same page.
       placeholder: "0.21.0"
     validations:
       required: true
@@ -52,11 +52,11 @@ body:
     attributes:
       label: What worked
       options:
-        - label: Started and the phone setup worked
-        - label: The picture fills the screen
-        - label: The screen turns off when the mirror rests, and comes back when it wakes
-        - label: The Brightness slider (Hardware tab) changes the screen's brightness
-        - label: Sound works
+        - label: It started, and the phone setup worked
+        - label: The picture filled the screen
+        - label: The screen turned off when the mirror rested, and came back when it woke
+        - label: The Brightness slider (Hardware tab) changed the screen's brightness
+        - label: Sound worked
         - label: Wi-Fi stayed connected for a day
   - type: textarea
     id: problems
