@@ -19,9 +19,10 @@ router = APIRouter(prefix="/admin")
 def _rate_limit(token: str) -> dict:
     """GitHub's limit for the token, or for the network without one: {"limit", "remaining", "reset"}. Asking costs nothing."""
     headers = {"User-Agent": "MirrorDash/1.0", "Accept": "application/vnd.github+json"}
+    request = urllib.request.Request(API_HOST + "rate_limit", headers=headers)
     if token:
-        headers["Authorization"] = f"Bearer {token}"
-    with urllib.request.urlopen(urllib.request.Request(API_HOST + "rate_limit", headers=headers), timeout=8) as response:
+        request.add_unredirected_header("Authorization", f"Bearer {token}")  # never follows a redirect elsewhere
+    with urllib.request.urlopen(request, timeout=8) as response:
         return json.loads(response.read().decode("utf-8"))["resources"]["core"]
 
 

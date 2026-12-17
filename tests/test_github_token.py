@@ -18,14 +18,14 @@ API = "https://api.github.com/repos/a/b/releases/latest"
 LIMIT = {"limit": 5000, "remaining": 4999, "reset": 1765740000}
 
 
-def sent(url, saved="github_pat_x", codes=()):
+def sent(url, saved="github_pat_x", codes=(), headers=None):
     """The Authorization of every request urlopen makes for url, GitHub answering with the error codes first."""
     seen, codes = [], list(codes)
 
     def answer(request, timeout):
         seen.append(request.get_header("Authorization"))
         if codes:
-            raise urllib.error.HTTPError(url, codes.pop(0), "no", {}, io.BytesIO())
+            raise urllib.error.HTTPError(url, codes.pop(0), "no", headers or {}, io.BytesIO())
 
     with patch.object(github_token, "load_config", return_value={"github": {"token": saved}} if saved else {}), \
          patch("urllib.request.urlopen", side_effect=answer):
@@ -44,9 +44,11 @@ def test_the_token_goes_only_to_githubs_api():
         assert sent(url) == [None]
 
 
-def test_an_expired_token_is_left_out_and_other_errors_are_not_asked_again():
+def test_a_refused_token_is_left_out_and_other_errors_are_not_asked_again():
     assert sent(API, codes=[401]) == ["Bearer github_pat_x", None]
-    assert sent(API, codes=[403]) == ["Bearer github_pat_x", 403]
+    assert sent(API, codes=[403], headers={"x-ratelimit-remaining": "0"}) == ["Bearer github_pat_x", 403]
+    assert sent(API, codes=[403, 403]) == ["Bearer github_pat_x", None, 403]  # a blocked token: once more without
+    assert sent(API, codes=[500]) == ["Bearer github_pat_x", 500]
     assert sent(API, saved="", codes=[401]) == [None, 401]
 
 
@@ -56,6 +58,14 @@ def test_a_redirect_does_not_carry_the_token():
         github_token.urlopen(request, timeout=1)
     moved = urllib.request.HTTPRedirectHandler().redirect_request(request, None, 302, "Found", {}, "https://example.com/x")
     assert request.has_header("Authorization") and not moved.has_header("Authorization")
+
+
+def test_the_limit_check_sends_the_token_only_as_an_unredirected_header():
+    with patch("urllib.request.urlopen") as opened:
+        opened.return_value.__enter__.return_value.read.return_value = b'{"resources": {"core": {}}}'
+        routes._rate_limit("github_pat_x")
+    request = opened.call_args.args[0]
+    assert request.unredirected_hdrs["Authorization"] == "Bearer github_pat_x" and "Authorization" not in request.headers
 
 
 def test_a_plain_backup_leaves_it_out():
