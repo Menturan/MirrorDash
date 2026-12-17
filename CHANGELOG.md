@@ -11,6 +11,7 @@ There are two kinds of releases:
 
 ### App
 
+- **The clock keeps ticking after *Update All***: updating the clock that came with the image left it at "--:-- Loading...", because its new version lost the right to run its script on the screen. It keeps that right now.
 - **Long explanations in the settings are short now**: the full text is behind the info button (ⓘ) next to the title, and the switches sit on the right.
 - **The admin page uses names, not codes**: paused modules, the Logs module list, GPIO use and module updates show a module's name instead of its internal id, the temperature, distance and clock settings read in full ("Celsius (°C)"), and indented groups on the Power and Devices pages show their line again.
 - **A module's test version installs from its GitHub address**: an address that ends in a tag, such as `...git@v1.0.0rc1`, installs that version even when the module has no regular release yet.

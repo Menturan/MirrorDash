@@ -374,6 +374,10 @@ async def update_modules(*package_names: str) -> dict:
     for package_name in package_names:
         check_package_name(package_name)
     logger.info(f"Upgrading packages: {', '.join(package_names)}")
+    # A module in the core's venv (the image's clock) runs its scripts without a yes; its upgrade lands in the
+    # module site, so it takes that yes along (scripts_allowed), or the card stops at its placeholder.
+    in_venv = {package_name for package_name in package_names
+               if any((ep := find_entry_point(name)) and site_name(ep) is None for name in _name_spellings(package_name))}
     updated, failed = [], {}
     try:
         async with module_host.packages() as site:
@@ -402,6 +406,8 @@ async def update_modules(*package_names: str) -> dict:
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Upgrade failed: {e}")
+    for package_name in in_venv.intersection(updated):
+        allow_scripts(package_key(_local_target(package_name)), True)
     # On trial from here: one that fails soon after the restart gets its version before back (trial.py)
     trial.start([name for package_name in updated if (name := package_key(_local_target(package_name)))])
     run_in_background(run_restart())
