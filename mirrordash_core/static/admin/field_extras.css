@@ -1,10 +1,11 @@
-/* Extras of the schema form's fields: the unit after a number, the slider's readout, "Reset to <default>" */
+/* Extras of the schema form's fields: the unit after a number, the slider's number box, "Reset to <default>" */
 
 .input-suffix { display: flex; align-items: center; gap: 8px; }
 .input-suffix .form-control { flex: 1; min-width: 0; }
 .input-suffix .unit { color: var(--text-secondary, #a1a1aa); font-size: 0.85rem; }
 
-.range-row output { min-width: 4.5em; white-space: nowrap; }
+.range-row .input-suffix { flex: none; }
+.range-row .range-number { flex: none; width: 5em; text-align: right; }
 
 .field-title-row:has(.reset-link) { flex-wrap: wrap; }
 .reset-link {

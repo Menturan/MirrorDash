@@ -89,11 +89,13 @@
     <div class="form-accordion-body">{% if f.description %}<p class="field-description">{{ f.description }}</p>{% endif %}{{ inner }}</div></details>
 {%- endmacro %}
 
-{# The readout is the number and its unit ("100 %"), or the min_label at the minimum ("Auto") #}
+{# The range, and a box beside it for the exact value (slider_box.js keeps them in step; only the range has a name).
+   At the minimum a min_label ("Auto") shows as the box's placeholder, the box itself empty. #}
 {% macro slider(f) -%}
+{%- set at_min = f.min_label and f.stored_value == f.schema['minimum'] %}
 <div class="form-group schema-field"{{ reset_data(f) }}>{{ label(f) }}
-    <div class="range-row"><input type="range" min="{{ f.schema['minimum'] }}" max="{{ f.schema['maximum'] }}" step="{{ f.schema.get('step', '1' if f.schema['type'] == 'integer' else 'any') }}" id="{{ f.id }}" name="{{ f.name }}" value="{{ f.value }}" class="form-control-range" oninput="const o = this.nextElementSibling; o.value = o.dataset.minLabel && Number(this.value) === Number(this.min) ? o.dataset.minLabel : (this.value + ' ' + (o.dataset.unit || '')).trim()">
-    <output data-min-label="{{ f.min_label }}" data-unit="{{ f.unit }}">{{ f.slider_text(f.stored_value) }}</output></div></div>
+    <div class="range-row"><input type="range" min="{{ f.schema['minimum'] }}" max="{{ f.schema['maximum'] }}" step="{{ f.schema.get('step', '1' if f.schema['type'] == 'integer' else 'any') }}" id="{{ f.id }}" name="{{ f.name }}" value="{{ f.value }}" class="form-control-range">
+    <div class="input-suffix"><input type="number" min="{{ f.schema['minimum'] }}" max="{{ f.schema['maximum'] }}" step="{{ f.schema.get('step', '1' if f.schema['type'] == 'integer' else 'any') }}" value="{{ '' if at_min else f.value }}" placeholder="{{ f.min_label }}" aria-label="{{ f.title }}, exact value" class="form-control range-number" data-min-label="{{ f.min_label }}">{% if f.unit %}<span class="unit">{{ f.unit }}</span>{% endif %}</div></div></div>
 {%- endmacro %}
 
 {% macro number(f) -%}

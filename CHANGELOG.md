@@ -11,6 +11,7 @@ There are two kinds of releases:
 
 ### App
 
+- **Width and height in exact percent**: a module's width and height go in steps of 1 %, and every slider in the settings has a box to type the exact value.
 - **Move a module to another place on the mirror right in the map**: drag a module in the map on the Modules page to another place, or above or below another module; a line shows where it lands. On a phone or tablet, drag it by the dots at its left; the page scrolls along at the edges. A module dropped in an empty place in a row stays in that row, so three small ones fit side by side, and a wide one goes above or below the whole row. Each module also has a *Move to* menu, and the arrows move it one step.
 - **The map on the Modules page shows what the mirror does with each module**: modules that take turns in one place are one stack, with the group's name and how often they switch, and a module shows small marks for a schedule, for being shown in privacy mode and for a size of its own.
 - The map on the Modules page shows the bottom row the way the mirror does: there the first module is the lowest, and the arrows move a module the way they point. A schedule's weekdays read *Mon–Fri*.

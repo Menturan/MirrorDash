@@ -1459,8 +1459,7 @@ input:checked + .slider:before {
 .form-accordion-body { padding: 12px; border-top: 1px solid var(--border-color); }
 .form-accordion-body > .field-description { font-size: 0.75rem; margin: 0 0 12px 0; line-height: 1.4; }
 .range-row { display: flex; align-items: center; gap: 12px; }
-.range-row input { flex: 1; accent-color: white; }
-.range-row output { font-family: monospace; font-size: 13px; min-width: 28px; text-align: right; color: white; }
+.range-row input[type=range] { flex: 1; accent-color: white; }
 textarea.schema-textarea { min-height: 0; resize: vertical; background: #09090b; border: 1px solid #27272a; color: white; padding: 8px; border-radius: 4px; font-family: var(--font-family); }
 
 /* List settings: one line per item that opens to its fields, with colour and icon pickers */

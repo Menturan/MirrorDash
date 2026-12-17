@@ -725,6 +725,19 @@ def test_the_rows_say_in_one_line_what_is_set_and_follow_the_edits(page, server_
     assert summary("heading") == "Hidden"
 
 
+def test_typing_in_a_sliders_box_moves_it_and_emptying_the_box_is_auto(page, server_url):
+    open_sheet(page, server_url)
+    page.locator(".sheet-row[data-summary=placement] summary").click()
+    range_, box = page.locator("input[type=range][name$='[width_percent]']"), page.locator(".range-row:has(input[name$='[width_percent]']) .range-number")
+    assert box.input_value() == "" and box.get_attribute("placeholder") == "Auto"
+    box.fill("37")
+    assert range_.input_value() == "37"
+    range_.evaluate("r => { r.value = 50; r.dispatchEvent(new Event('input', {bubbles: true})) }")
+    assert box.input_value() == "50"
+    box.fill("")
+    assert range_.input_value() == "0"
+
+
 def test_the_footer_removes_the_instance_or_uninstalls_the_module_and_the_phone_shows_the_preview_last(page, server_url):
     open_sheet(page, server_url, "mirrordash_homeassistant")
     footer = page.locator(".sheet-footer")

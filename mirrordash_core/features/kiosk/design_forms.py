@@ -98,7 +98,7 @@ EXAMPLES = [
         "max_events": {"type": "integer", "title": "Max Events", "description": "Events shown at most.", "default": 10}},
      {}, [], ""),
     ("Range Slider", "type: integer / number  +  format: slider  +  minimum  +  maximum",
-     "minimum and maximum alone are rules on a number box; format: slider makes it a slider between them.", {
+     "minimum and maximum alone are rules on a number box; format: slider makes it a slider between them, with a box beside it for the exact value (type 37 and the slider moves). Add step for the size of a move (default 1).", {
         "volume": {"type": "integer", "format": "slider", "title": "Volume", "description": "How loud, 0–100.",
                    "minimum": 0, "maximum": 100, "default": 35}},
      {}, [], ""),
@@ -125,7 +125,7 @@ EXAMPLES = [
                          "show_if": {"show_cover": [True]}}},
      {}, [], ""),
     ("Unit After a Number", "unit: \"s\" | \"min\" | \"h\" | \"%\"  on a number or slider",
-     "Draws the unit after the box (seconds, minutes, hours, %), after a slider's readout. The value stays a plain "
+     "Draws the unit after the box (seconds, minutes, hours, %), after a slider's number box. The value stays a plain "
      "number, so write the title without the unit (\"Update interval\", not \"Update interval (s)\"). Older MirrorDash "
      "versions ignore it.", {
          "interval": {"type": "integer", "title": "Update interval", "default": 300, "unit": "s"},
@@ -133,9 +133,9 @@ EXAMPLES = [
                   "default": 100, "unit": "%"}},
      {}, [], ""),
     ("Words at the Slider's Minimum", "min_label  on a slider",
-     "At its minimum the slider's readout shows this text instead of the number, as it moves: a minimum that means "
-     "\"automatic\" or \"off\". Older MirrorDash versions ignore it.", {
-         "width": {"type": "integer", "format": "slider", "title": "Width", "minimum": 0, "maximum": 100, "step": 5,
+     "At its minimum the slider's number box is empty and shows this text instead of the number: a minimum that "
+     "means \"automatic\" or \"off\". Emptying the box sets the minimum. Older MirrorDash versions ignore it.", {
+         "width": {"type": "integer", "format": "slider", "title": "Width", "minimum": 0, "maximum": 100, "step": 1,
                    "default": 0, "unit": "%", "min_label": "Auto"}},
      {}, [], ""),
     ("Shown Unless a Value", "show_if: {\"<other key>\": {\"not\": [values]}}",
