@@ -1,7 +1,8 @@
+{% from "schema_form.html" import help_button %}
 <!-- Sensors & Inputs card (Hardware tab). Re-rendered as a whole after every add/remove. -->
 <section class="card" id="devices-card" style="margin-top: 24px;">
-    <h2><i class="fas fa-microchip" aria-hidden="true"></i> Sensors &amp; Inputs</h2>
-    <p class="panel-subtitle">Things connected to the GPIO header. Adding or removing one takes effect after the mirror restarts.</p>
+    <h2><i class="fas fa-microchip" aria-hidden="true"></i> Sensors &amp; Inputs {{ help_button({"title": "Sensors & Inputs", "help": "Things connected to the GPIO header. Adding or removing one takes effect after the mirror restarts."}) }}</h2>
+    <p class="panel-subtitle">Things connected to the GPIO pins. Changes need a restart.</p>
 
     {% for d in devices %}
     {% set spec = device_types[d.type] %}
@@ -24,9 +25,8 @@
         {% if d.type in button_types %}
         {% if d.type == "button" %}
         <p class="field-description" style="font-size: 0.75rem; color: var(--text-secondary); margin: 10px 0 0 0;">
-            <i class="fas fa-lightbulb" aria-hidden="true"></i> Tip: on GPIO 3 (pin 5) the same button also starts the mirror again after it has been shut down.
-            Choose "Shut down the mirror" for a long press and the button works as an on/off switch.
-            (GPIO 3 can't be used together with the I²C light sensor.)
+            <i class="fas fa-lightbulb" aria-hidden="true"></i> Tip: on GPIO 3 the button also starts the mirror again after shutdown.
+            {{ help_button({"title": "GPIO 3 as an on/off switch", "help": 'On GPIO 3 (pin 5) the same button also starts the mirror again after it has been shut down. Choose "Shut down the mirror" for a long press and the button works as an on/off switch. GPIO 3 cannot be used together with the I²C light sensor.'}) }}
         </p>
         {% endif %}
         <!-- Actions apply on the next press: saved on change, no restart -->

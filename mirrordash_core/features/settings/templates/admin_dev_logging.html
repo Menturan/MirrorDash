@@ -1,16 +1,14 @@
 <!-- Developer logging (dev_logging.py): replaced as a whole after every change -->
+{% from "schema_form.html" import help_button %}
 <div id="dev-logging" style="margin-top: 16px;">
     {% if dev_logging_available %}
     <form hx-post="/admin/panels/system/dev-logging" hx-target="#dev-logging" hx-swap="outerHTML" hx-trigger="change"
           hx-on::response-error="this.reset()">
-        <div class="form-group">
-            <div class="form-label-desc" style="margin-bottom: 8px;">
-                <label for="sys-dev-logging" style="font-weight: 500; font-size: 0.9rem; color: white;">Developer logging</label>
-                <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">
-                    Keeps the whole system log on the SD card across restarts, to find out why something went wrong
-                    (up to 64 MB; read it under Logs → Raspberry Pi). Writing it wears the card, so it turns itself
-                    off after 7 days.{% if dev_logging_until %} <strong>On until {{ dev_logging_until.strftime("%Y-%m-%d %H:%M") }}</strong>
-                    (switch it off and on again for 7 more days).{% endif %}</p>
+        <div class="form-group toggle-group">
+            <div class="form-label-desc">
+                <div class="field-title-row"><label for="sys-dev-logging" class="field-title">Developer logging</label>
+                    {{ help_button({"title": "Developer logging", "help": "Keeps the whole system log on the SD card across restarts, to find out why something went wrong (up to 64 MB; read it under Logs → Raspberry Pi). Writing it wears the card, so it turns itself off after 7 days. Switch it off and on again for 7 more days."}) }}</div>
+                <p class="field-description">Keeps the system log across restarts, for 7 days.{% if dev_logging_until %} <strong>On until {{ dev_logging_until.strftime("%Y-%m-%d %H:%M") }}</strong>{% endif %}</p>
             </div>
             <label class="switch">
                 <input type="hidden" name="on" value="false">

@@ -1,4 +1,5 @@
 <!-- Settings Tab Panel -->
+{% from "schema_form.html" import help_button %}
 <div class="page-panel active" id="page-panel-config" role="tabpanel" aria-labelledby="page-tab-config">
     <section class="card">
         <h2><i class="fas fa-globe" aria-hidden="true"></i> Language &amp; Location</h2>
@@ -17,14 +18,8 @@
         <h2><i class="fas fa-user-secret" aria-hidden="true"></i> Privacy Mode</h2>
         <form hx-post="/admin/panels/config/privacy" hx-target="#global-status" hx-swap="innerHTML" hx-trigger="change"
               hx-on::response-error="this.reset()">
-            <div class="form-group" style="margin-top: 15px;">
-                <div class="form-label-desc" style="margin-bottom: 8px;">
-                    <label for="sys-privacy" style="font-weight: 500; font-size: 0.9rem; color: white;">Privacy mode</label>
-                    <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">
-                        For guests: only the modules marked <em>Shown in Privacy Mode</em> in their settings stay on the screen,
-                        like the clock or the weather. With none marked the screen shows the MirrorDash monogram, or nothing
-                        (<em>Privacy Mode Without Modules</em> above). The mirror's button and Home Assistant can turn it on and off too.</p>
-                </div>
+            <div class="form-group toggle-group">
+                <div class="form-label-desc"><div class="field-title-row"><label for="sys-privacy" class="field-title">Privacy mode</label>{{ help_button({"title": "Privacy mode", "help": "For guests: only the modules marked Shown in Privacy Mode in their settings stay on the screen, like the clock or the weather. With none marked the screen shows the MirrorDash monogram, or nothing (Privacy Mode Without Modules above). The mirror's button and Home Assistant can turn it on and off too."}) }}</div><p class="field-description">Shows only the modules you marked for guests.</p></div>
                 <label class="switch">
                     <input type="hidden" name="on" value="false">
                     <input type="checkbox" id="sys-privacy" name="on" value="true" {% if privacy %}checked{% endif %}>
@@ -53,9 +48,8 @@
         </div>
 
         <div class="update-section">
-            <h3 style="margin: 0; font-size: 1rem; color: white;">MirrorDash</h3>
-            <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 2px 0 6px 0;">
-                The mirror's screen, the modules and this admin page. Takes a minute or two; MirrorDash restarts.</p>
+            <div class="field-title-row"><h3 style="margin: 0; font-size: 1rem; color: white;">MirrorDash</h3>{{ help_button({"title": "MirrorDash", "help": "The mirror's screen, the modules and this admin page. Updating takes a minute or two; MirrorDash restarts."}) }}</div>
+            <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 2px 0 6px 0;">Screen, modules and this admin page. Restarts MirrorDash.</p>
             <span style="font-size: 0.8rem; color: var(--text-muted);">Installed: </span>
             <span id="core-current-version" style="font-weight: 600; color: white;">{{ current_version }}</span>
             <!-- Shows the last check at once (features/updates/known.py); Check for Updates makes a new one -->
@@ -71,10 +65,8 @@
 
         {% if os_build %}
         <div class="update-section" style="margin-top: 20px;">
-            <h3 style="margin: 0; font-size: 1rem; color: white;">System</h3>
-            <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 2px 0 6px 0;">
-                Linux, drivers and settings underneath MirrorDash. Takes 10–30 minutes; the mirror restarts, and goes
-                back to the current system by itself if the new one doesn't work.</p>
+            <div class="field-title-row"><h3 style="margin: 0; font-size: 1rem; color: white;">System</h3>{{ help_button({"title": "System", "help": "Linux, drivers and settings underneath MirrorDash. Takes 10–30 minutes; the mirror restarts, and goes back to the current system by itself if the new one doesn't work."}) }}</div>
+            <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 2px 0 6px 0;">Linux and drivers under MirrorDash. Takes 10–30 minutes.</p>
             <span style="font-size: 0.8rem; color: var(--text-muted);">Installed: </span>
             <span id="os-current-build" style="font-weight: 600; color: white;">{% if os_version %}{{ os_version }} (build {{ os_build }}){% else %}build {{ os_build }}{% endif %}</span>
             <div id="os-update-result"><!-- filled by the check --></div>
@@ -82,22 +74,17 @@
         {% endif %}
 
         <div class="update-section" style="margin-top: 20px;">
-            <h3 style="margin: 0; font-size: 1rem; color: white;">Your hardware</h3>
-            <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 2px 0 8px 0;">
-                Tell the MirrorDash project how it runs on your Pi and screen. The form opens on GitHub filled in with
-                what the mirror knows; nothing is sent until you send it.</p>
+            <div class="field-title-row"><h3 style="margin: 0; font-size: 1rem; color: white;">Your hardware</h3>{{ help_button({"title": "Your hardware", "help": "Tell the MirrorDash project how it runs on your Pi and screen. The hardware report opens on GitHub filled in with what the mirror knows; nothing is sent until you send it."}) }}</div>
+            <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 2px 0 8px 0;">Tell the project how MirrorDash runs on your Pi.</p>
             <a class="btn secondary" href="/admin/hardware-report" target="_blank" rel="noopener">
                 <i class="fab fa-github" aria-hidden="true"></i> Report Your Hardware</a>
         </div>
 
         <!-- Opt in to pre-releases; saves on change -->
-        <form class="form-group" style="margin: 20px 0 0 0;" hx-post="/admin/panels/system/save"
+        <form class="form-group toggle-group" hx-post="/admin/panels/system/save"
               hx-target="#global-status" hx-swap="innerHTML" hx-trigger="change"
               hx-on::response-error="this.reset()">
-            <div class="form-label-desc" style="margin-bottom: 8px;">
-                <label for="core-prerelease" style="font-weight: 500; font-size: 0.9rem; color: white;">Test versions</label>
-                <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">Get new versions of MirrorDash{% if os_build %} and of the system{% endif %} before everyone else, to try them out. They can have bugs; turn this off to wait for the regular release.</p>
-            </div>
+            <div class="form-label-desc"><div class="field-title-row"><label for="core-prerelease" class="field-title">Test versions</label>{{ help_button({"title": "Test versions", "help": "Get new versions of MirrorDash" ~ (" and of the system" if os_build else "") ~ " before everyone else, to try them out. They can have bugs. Turn this off to wait for the regular release."}) }}</div><p class="field-description">Try new versions before everyone else.</p></div>
             <label class="switch">
                 <input type="hidden" name="prerelease" value="false">
                 <input type="checkbox" id="core-prerelease" name="prerelease" value="true" {% if prerelease %}checked{% endif %}>
@@ -106,13 +93,10 @@
         </form>
 
         <!-- Nightly updates (mirrordash-auto-update.timer); saves on change -->
-        <form class="form-group" style="margin: 20px 0 0 0;" hx-post="/admin/panels/system/save"
+        <form class="form-group toggle-group" hx-post="/admin/panels/system/save"
               hx-target="#global-status" hx-swap="innerHTML" hx-trigger="change"
               hx-on::response-error="this.reset()">
-            <div class="form-label-desc" style="margin-bottom: 8px;">
-                <label for="core-auto-update" style="font-weight: 500; font-size: 0.9rem; color: white;">Install updates automatically</label>
-                <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">At night, the mirror installs new versions of MirrorDash{% if os_build %} and of the system{% endif %} by itself, the same way the buttons above do. A version that doesn't work is undone by itself and tried again on the next nights, three times in all.</p>
-            </div>
+            <div class="form-label-desc"><div class="field-title-row"><label for="core-auto-update" class="field-title">Install updates automatically</label>{{ help_button({"title": "Install updates automatically", "help": "At night, the mirror installs new versions of MirrorDash" ~ (" and of the system" if os_build else "") ~ " by itself, the same way the update buttons above do. A version that doesn't work is undone by itself and tried again on the next nights, three times in all."}) }}</div><p class="field-description">Installs new versions at night.</p></div>
             <label class="switch">
                 <input type="hidden" name="auto_update" value="false">
                 <input type="checkbox" id="core-auto-update" name="auto_update" value="true" {% if auto_update %}checked{% endif %}>
@@ -121,13 +105,10 @@
         </form>
 
         <!-- Modules too, last in the nightly chain (updates/service.py auto_update); saves on change -->
-        <form class="form-group" style="margin: 20px 0 0 0;" hx-post="/admin/panels/system/save"
+        <form class="form-group toggle-group" hx-post="/admin/panels/system/save"
               hx-target="#global-status" hx-swap="innerHTML" hx-trigger="change"
               hx-on::response-error="this.reset()">
-            <div class="form-label-desc" style="margin-bottom: 8px;">
-                <label for="core-auto-update-modules" style="font-weight: 500; font-size: 0.9rem; color: white;">Update modules automatically</label>
-                <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">At night, once MirrorDash{% if os_build %} and the system are{% else %} is{% endif %} up to date, every module with a newer version is updated, except the ones you turned off in their own settings. Only while the mirror installs updates automatically.</p>
-            </div>
+            <div class="form-label-desc"><div class="field-title-row"><label for="core-auto-update-modules" class="field-title">Update modules automatically</label>{{ help_button({"title": "Update modules automatically", "help": "At night, once MirrorDash" ~ (" and the system are" if os_build else " is") ~ " up to date, every module with a newer version is updated, except the ones you turned off in their own settings. Only works while Install updates automatically is on."}) }}</div><p class="field-description">Updates modules at night, after MirrorDash.</p></div>
             <label class="switch">
                 <input type="hidden" name="auto_update_modules" value="false">
                 <input type="checkbox" id="core-auto-update-modules" name="auto_update_modules" value="true" {% if auto_update_modules %}checked{% endif %}>
@@ -136,13 +117,10 @@
         </form>
 
         <!-- For a mirror that is off at night (updates/catch_up.py); saves on change -->
-        <form class="form-group" style="margin: 20px 0 0 0;" hx-post="/admin/panels/system/save"
+        <form class="form-group toggle-group" hx-post="/admin/panels/system/save"
               hx-target="#global-status" hx-swap="innerHTML" hx-trigger="change"
               hx-on::response-error="this.reset()">
-            <div class="form-label-desc" style="margin-bottom: 8px;">
-                <label for="core-auto-update-catch-up" style="font-weight: 500; font-size: 0.9rem; color: white;">Catch up after a night off</label>
-                <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">A mirror that is switched off at night misses the nightly update. With this on, it updates about ten minutes after it starts instead, so it may restart while you look at it. Only while the mirror installs updates automatically.</p>
-            </div>
+            <div class="form-label-desc"><div class="field-title-row"><label for="core-auto-update-catch-up" class="field-title">Catch up after a night off</label>{{ help_button({"title": "Catch up after a night off", "help": "A mirror that is switched off at night misses the nightly update. With this on, it updates about ten minutes after it starts instead, so it may restart while you look at it. Only works while Install updates automatically is on."}) }}</div><p class="field-description">Updates after startup if the mirror was off at night.</p></div>
             <label class="switch">
                 <input type="hidden" name="auto_update_catch_up" value="false">
                 <input type="checkbox" id="core-auto-update-catch-up" name="auto_update_catch_up" value="true" {% if auto_update_catch_up %}checked{% endif %}>
@@ -165,8 +143,8 @@
 
     <!-- Admin password: plain fetch (admin.js changeAdminPassword), which reports in its own words -->
     <section class="card" style="margin-top: 24px;">
-        <h2><i class="fas fa-key" aria-hidden="true"></i> Admin Password</h2>
-        <p class="panel-subtitle">The password for this page. Your recovery code stays the same. A new password logs out every other device.</p>
+        <h2><i class="fas fa-key" aria-hidden="true"></i> Admin Password {{ help_button({"title": "Admin Password", "help": "The password for this page. Your recovery code stays the same. A new password logs out every other device."}) }}</h2>
+        <p class="panel-subtitle">The password for this page. A new password logs out every other device.</p>
         <form id="admin-password-form" class="stacked-form" onsubmit="changeAdminPassword(event)">
             <div class="form-group">
                 <label for="admin-current-password">Current password</label>
@@ -192,15 +170,12 @@
     <!-- Developer: SSH, developer logging and the GitHub token. The SSH switch saves right away, except turning SSH on: that waits for the
          new password and the button (or Enter), so the answer comes from one clear action. -->
     <section class="card" style="margin-top: 24px;">
-        <h2><i class="fas fa-terminal" aria-hidden="true"></i> Developer</h2>
-        <p class="panel-subtitle">For working on the mirror or its modules from a computer. Leave it as it is otherwise.</p>
+        <h2><i class="fas fa-terminal" aria-hidden="true"></i> Developer {{ help_button({"title": "Developer", "help": "For working on the mirror or its modules from a computer. Leave it as it is otherwise."}) }}</h2>
+        <p class="panel-subtitle">For working on the mirror from a computer.</p>
         <form id="ssh-form" hx-post="/admin/panels/system/save" hx-target="#global-status" hx-swap="innerHTML"
               hx-trigger="change[!waitsForSshPassword(event)], submit" hx-disabled-elt="find button[type=submit]">
-            <div class="form-group">
-                <div class="form-label-desc" style="margin-bottom: 8px;">
-                    <label for="sys-ssh" style="font-weight: 500; font-size: 0.9rem; color: white;">SSH</label>
-                    <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">Log in as <strong>pi</strong>: <code>ssh pi@mirrordash.local</code></p>
-                </div>
+            <div class="form-group toggle-group">
+                <div class="form-label-desc"><label for="sys-ssh" class="field-title">SSH</label><p class="field-description">Log in as <strong>pi</strong>: <code>ssh pi@mirrordash.local</code></p></div>
                 <label class="switch">
                     <input type="hidden" name="ssh" value="false">
                     <input type="checkbox" id="sys-ssh" name="ssh" value="true" {% if ssh %}checked{% endif %} onchange="toggleSSHPasswordGroup(this.checked)">

@@ -12,6 +12,7 @@ There are two kinds of releases:
 ### App
 
 - **Tell the project how MirrorDash runs on your hardware in a few clicks**: *Report Your Hardware* under *Settings → Updates* opens the hardware report on GitHub with your Pi, its RAM, the screen and the versions filled in, and a list of what the mirror measures (power, temperature, the screen's mode, the network, never its name) to add to. You pick the rest and send it; the mirror sends nothing itself.
+- **Long explanations in the settings are short now**: the full text is behind the info button (ⓘ) next to the title, and the switches sit on the right.
 - **The admin page uses names, not codes**: paused modules, the Logs module list, GPIO use and module updates show a module's name instead of its internal id, the temperature, distance and clock settings read in full ("Celsius (°C)"), and indented groups on the Power and Devices pages show their line again.
 - **A module's test version installs from its GitHub address**: an address that ends in a tag, such as `...git@v1.0.0rc1`, installs that version even when the module has no regular release yet.
 - **A module's update notes are shown**: *Notes* on an update shows what changed in each new version, from the module's GitHub releases.

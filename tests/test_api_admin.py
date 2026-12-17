@@ -2236,3 +2236,9 @@ def test_hardware_report_opens_the_form_filled_in(_, client):
     assert location.startswith("https://github.com/Menturan/MirrorDash/discussions/new?category=hardware-reports")
     assert "screen=Acme+M1" in location and "S3CR3T" not in location
     assert "From+the+mirror" in location and "on+HDMI-A-1" in location
+
+
+@pytest.mark.parametrize("panel", ["dashboard", "config", "modules", "logs", "backup", "system", "power"])
+def test_every_tab_renders(client, panel):
+    """Each tab's panel renders: a template error (an undefined macro, say) is a 500 on the owner's phone."""
+    assert client.get(f"/admin/panels/{panel}", headers={"X-API-Key": "secret"}).status_code == 200

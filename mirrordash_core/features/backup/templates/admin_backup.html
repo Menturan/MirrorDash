@@ -1,3 +1,4 @@
+{% from "schema_form.html" import help_button %}
 <!-- Backup & Restore Tab Panel -->
 <div class="page-panel active" id="page-panel-backup" role="tabpanel" aria-labelledby="page-tab-backup">
     <!-- Info Alert Banner -->
@@ -6,13 +7,7 @@
             <i class="fas fa-info-circle"></i>
         </div>
         <div class="info-alert-content">
-            A backup holds your settings, layout and installed custom modules with their saved data.
-            Protected with a password, it is encrypted and also holds the passwords: the admin and SSH passwords,
-            the saved Wi-Fi networks, the MQTT broker's password, the Matter pairing code and the modules' API keys,
-            so a new mirror can be set up from it in one step. Without a password it holds none of them: restoring
-            keeps the ones this mirror has, and you may need to connect to Wi-Fi again.
-            Every week, when something has changed, the mirror also makes an automatic backup with the passwords
-            in it. It stays on the mirror (it can't be downloaded) and the newest two are kept.
+            A backup holds your settings, layout and custom modules. The mirror also makes a weekly backup by itself.
         </div>
     </div>
 
@@ -30,6 +25,7 @@
                         <input type="checkbox" id="backup-encrypt-toggle" name="encrypt" value="true" onchange="toggleBackupPassword(this.checked)">
                         <span>Protect with a password (includes logins and Wi-Fi)</span>
                     </label>
+                    {{ help_button({"title": "Protect with a password", "help": "With a password, the backup is encrypted and also holds the passwords: the admin and SSH passwords, the saved Wi-Fi networks, the MQTT broker's password, the Matter pairing code and the modules' API keys, so a new mirror can be set up from it in one step. Without a password it holds none of them: restoring keeps the ones this mirror has, and you may need to connect to Wi-Fi again."}) }}
                 </div>
                 
                 <div id="backup-password-container" class="form-group" style="display: none;">
@@ -64,7 +60,7 @@
 
     <!-- Backups List Section -->
     <section class="card" style="margin-top: 2rem;">
-        <h2><i class="fas fa-list-ul"></i> Saved Backups</h2>
+        <h2><i class="fas fa-list-ul"></i> Saved Backups {{ help_button({"title": "Saved Backups", "help": "Every week, when something has changed, the mirror also makes an automatic backup with the passwords in it. It stays on the mirror (it can't be downloaded) and the newest two are kept."}) }}</h2>
         <ul class="backup-list" id="backups-list" hx-get="/admin/panels/backup/list" hx-trigger="refreshBackups from:body">
             {% include "admin_backup_rows.html" %}
         </ul>

@@ -1,7 +1,8 @@
 <!-- MQTT card (Settings tab, ARCHITECTURE #42): the broker, and what Home Assistant may see and control. Re-rendered after every change. -->
+{% from "schema_form.html" import help_button %}
 <section class="card" id="mqtt-card" style="margin-top: 24px;">
-    <h2><i class="fas fa-tower-broadcast" aria-hidden="true"></i> MQTT</h2>
-    <p class="panel-subtitle">Show the mirror in Home Assistant through your MQTT broker (such as the Mosquitto add-on): the screen, the sensors, the buttons and what your modules share, without any YAML. Home Assistant can only look until you let it control something below.</p>
+    <h2><i class="fas fa-tower-broadcast" aria-hidden="true"></i> MQTT {{ help_button({"title": "MQTT", "help": "Show the mirror in Home Assistant through your MQTT broker (such as the Mosquitto add-on): the screen, the sensors, the buttons and what your modules share, without any YAML. Home Assistant can only look until you let it control something below."}) }}</h2>
+    <p class="panel-subtitle">Show the mirror in Home Assistant through your MQTT broker.</p>
 
     {% if cfg.enabled %}
     <div style="display: flex; gap: 8px 14px; align-items: center; flex-wrap: wrap; font-size: 0.85rem; margin: 0 0 14px 0;">
@@ -18,39 +19,44 @@
     {% endif %}
 
     <form hx-post="/admin/panels/system/mqtt/save" hx-target="#mqtt-card" hx-swap="outerHTML" hx-disabled-elt="find button[type=submit]">
-        <div style="display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
-            <label style="font-size: 0.85rem;">Broker
-                <input type="text" name="host" class="form-control" required value="{{ cfg.host or '' }}" placeholder="homeassistant.local or 192.168.1.10" autocomplete="off">
-            </label>
-            <label style="font-size: 0.85rem;">Port
-                <input type="number" name="port" class="form-control" min="1" max="65535" value="{{ cfg.port or '' }}" placeholder="1883, or 8883 with TLS">
-            </label>
-            <label style="font-size: 0.85rem;">User
-                <input type="text" name="username" class="form-control" value="{{ cfg.username or '' }}" autocomplete="off">
-            </label>
-            <label style="font-size: 0.85rem;">Password
-                <span class="pw-field" style="display: block;">
-                    <input type="password" id="mqtt-password" name="password" class="form-control" autocomplete="new-password" placeholder="{{ 'Saved: empty keeps it' if has_password else '' }}">
-                    <button type="button" class="pw-reveal" data-reveal="mqtt-password" aria-controls="mqtt-password" aria-pressed="false">Show</button>
-                </span>
-            </label>
+        <div class="stacked-form">
+        <div class="form-group">
+            <label for="mqtt-host">Broker</label>
+            <input type="text" id="mqtt-host" name="host" class="form-control" required value="{{ cfg.host or '' }}" placeholder="homeassistant.local or 192.168.1.10" autocomplete="off">
         </div>
-        <label style="display: flex; gap: 8px; align-items: center; font-size: 0.85rem; margin-top: 10px;">
-            <input type="checkbox" name="tls" {% if cfg.tls %}checked{% endif %}> TLS (the broker's certificate must be one a browser would trust)
-        </label>
+        <div class="form-group">
+            <label for="mqtt-port">Port</label>
+            <input type="number" id="mqtt-port" name="port" class="form-control" min="1" max="65535" value="{{ cfg.port or '' }}" placeholder="1883, or 8883 with TLS">
+        </div>
+        <div class="form-group">
+            <label for="mqtt-username">User</label>
+            <input type="text" id="mqtt-username" name="username" class="form-control" value="{{ cfg.username or '' }}" autocomplete="off">
+        </div>
+        <div class="form-group">
+            <label for="mqtt-password">Password</label>
+            <span class="pw-field" style="display: block;">
+                <input type="password" id="mqtt-password" name="password" class="form-control" autocomplete="new-password" placeholder="{{ 'Saved: empty keeps it' if has_password else '' }}">
+                <button type="button" class="pw-reveal" data-reveal="mqtt-password" aria-controls="mqtt-password" aria-pressed="false">Show</button>
+            </span>
+        </div>
+        </div>
+        <div class="field-title-row">
+            <label><input type="checkbox" name="tls" {% if cfg.tls %}checked{% endif %}> Use TLS</label>
+            {{ help_button({"title": "Use TLS", "help": "The broker's certificate must be one a browser would trust."}) }}
+        </div>
 
-        <h3 style="font-size: 0.95rem; margin: 18px 0 6px 0;">What Home Assistant may control</h3>
-        <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 0 0 8px 0;">Anyone who can write to your broker can do what you allow here. Never more: no settings, installs or restarts.</p>
-        <label style="display: flex; gap: 8px; align-items: center; font-size: 0.85rem;">
+        <div class="field-title-row" style="margin: 18px 0 6px 0;"><h3 style="font-size: 0.95rem; margin: 0;">What Home Assistant may control</h3>{{ help_button({"title": "What Home Assistant may control", "help": "Anyone who can write to your broker can do what you allow here. Never more: no settings, installs or restarts."}) }}</div>
+        <p class="field-description" style="margin: 0 0 8px 0;">You decide what Home Assistant may change.</p>
+        <label>
             <input type="checkbox" name="control_screen" {% if cfg.control_screen %}checked{% endif %}> Turn the screen on and off, and set its brightness
         </label>
-        <label style="display: flex; gap: 8px; align-items: center; font-size: 0.85rem; margin-top: 6px;">
+        <label>
             <input type="checkbox" name="control_modules" {% if cfg.control_modules %}checked{% endif %}> Turn modules on and off
         </label>
 
         {% if modules %}
-        <h3 style="font-size: 0.95rem; margin: 18px 0 6px 0;">What modules share</h3>
-        <p class="field-description" style="margin: 0 0 8px 0;">What each module shows in Home Assistant, and what it may change.</p>
+        <div class="field-title-row" style="margin: 18px 0 6px 0;"><h3 style="font-size: 0.95rem; margin: 0;">What modules share</h3>{{ help_button({"title": "What modules share", "help": "What each module shows in Home Assistant, and what it may change."}) }}</div>
+        <p class="field-description" style="margin: 0 0 8px 0;">Pick what Home Assistant sees from each module.</p>
         {% for module in modules %}
         {% set choice = choices.get(module.id, {}) %}
         {% set controllable = module.entities.items() | selectattr("1.control") | list %}

@@ -1,11 +1,11 @@
 <!-- Wi-Fi card (Settings tab): the mirror's network, and changing it. Re-rendered by Refresh. -->
+{% from "schema_form.html" import help_button %}
 <section class="card" id="wifi-card" style="margin-top: 24px;">
-    <h2><i class="fas fa-wifi" aria-hidden="true"></i> Wi-Fi</h2>
+    <h2><i class="fas fa-wifi" aria-hidden="true"></i> Wi-Fi {{ help_button({"title": "Wi-Fi", "help": "Without internet the mirror keeps its last data. If its Wi-Fi is gone for good, it starts MirrorDash-Setup by itself."}) }}</h2>
     <p class="panel-subtitle">
         {% if network.type == 'wifi' %}Connected to <strong>{{ network.ssid }}</strong> ({{ network.signal }}%).
         {% elif network.type == 'ethernet' %}Connected by cable.
         {% else %}No Wi-Fi information.{% endif %}
-        Without internet the mirror keeps its last data; if its Wi-Fi is gone for good, it starts <strong>MirrorDash-Setup</strong> by itself.
     </p>
 
     {% if failed %}
