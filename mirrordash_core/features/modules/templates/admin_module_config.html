@@ -1,3 +1,4 @@
+{% from "schema_form.html" import help_button %}
 {# One instance's settings in the module's sheet, as the context of routes.py get_module_config_form gives them:
    the shared block, the instance tabs and the name, the module's own fields in one column, then the core's settings in
    three folded rows (their one-line summaries are drawn by summary.js), Save, and a footer. A [data-region]
@@ -90,10 +91,8 @@
               hx-on::response-error="this.reset()">
             <div class="form-group toggle-group">
                 <div class="form-label-desc">
-                    <label for="module-scripts">Run its scripts on the mirror</label>
-                    <p class="field-description">Some modules need them, for a ticking clock or a scrolling list. A module's
-                        scripts can read what the other modules show on the mirror and send it anywhere: allow them only
-                        for a module you trust. On by itself for MirrorDash's own modules.</p>
+                    <div class="field-title-row"><label for="module-scripts">Run its scripts on the mirror</label>{{ help_button({"title": "Run its scripts on the mirror", "help": "Some modules need them, for a ticking clock or a scrolling list. A module's scripts can read what the other modules show on the mirror and send it anywhere: allow them only for a module you trust. On by itself for MirrorDash's own modules."}) }}</div>
+                    <p class="field-description">Needed by some modules, e.g. a ticking clock. Trust the module first.</p>
                 </div>
                 <label class="switch">
                     <input type="hidden" name="on" value="false">
@@ -107,9 +106,8 @@
               hx-on::response-error="this.reset()">
             <div class="form-group toggle-group">
                 <div class="form-label-desc">
-                    <label for="module-auto-update">Update automatically</label>
-                    <p class="field-description">At night, with <em>Update modules automatically</em> on in Settings → Updates.
-                        Off: this module is only updated when you press Update.</p>
+                    <div class="field-title-row"><label for="module-auto-update">Update automatically</label>{{ help_button({"title": "Update automatically", "help": 'At night, with "Update modules automatically" on in Settings → Updates. Off: this module is only updated when you press Update.'}) }}</div>
+                    <p class="field-description">Updates this module at night.</p>
                 </div>
                 <label class="switch">
                     <input type="hidden" name="on" value="false">
@@ -123,9 +121,8 @@
               hx-on::response-error="this.reset()" hx-on::after-request="if (event.detail.successful) htmx.trigger(document.body, 'refreshModules')">
             <div class="form-group toggle-group">
                 <div class="form-label-desc">
-                    <label for="module-test-versions">Test versions</label>
-                    <p class="field-description">Offer this module's test versions (e.g. 1.10.0rc1) as updates, also at night.
-                        They may have bugs. Off: you stay on a test version until a newer stable one is out.</p>
+                    <div class="field-title-row"><label for="module-test-versions">Test versions</label>{{ help_button({"title": "Test versions", "help": "Offer this module's test versions (e.g. 1.10.0rc1) as updates, also at night. They may have bugs. Off: you stay on a test version until a newer stable one is out."}) }}</div>
+                    <p class="field-description">Offers this module's test versions as updates.</p>
                 </div>
                 <label class="switch">
                     <input type="hidden" name="on" value="false">

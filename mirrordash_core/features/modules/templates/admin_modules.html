@@ -1,3 +1,4 @@
+{% from "schema_form.html" import help_button %}
 <!-- Modules tab: where things are on the mirror, what is installed, what can be added -->
 <div class="page-panel active" id="page-panel-modules" role="tabpanel" aria-labelledby="page-tab-modules">
     {% if disk_usage.free_bytes < 500 * 1024 * 1024 %}
@@ -12,8 +13,8 @@
     <div id="modules-live" hx-get="/admin/panels/modules" hx-trigger="refreshModules from:body"
          hx-select="#modules-live" hx-swap="outerHTML" hx-disinherit="*">
         <section class="card">
-            <h2><i class="fas fa-th-large" aria-hidden="true"></i> Your mirror</h2>
-            <p>Tap a module to change it, or switch it off. Drag it to move it, on a phone by its dots.</p>
+            <h2><i class="fas fa-th-large" aria-hidden="true"></i> Your mirror {{ help_button({"title": "Your mirror", "help": "Tap a module to change it, or switch it off. Drag it to move it; on a phone, drag it by its dots."}) }}</h2>
+            <p>Tap a module to change it. Drag to move it.</p>
             {% set interactive = true %}
             {% include "screen_map.html" %}
         </section>
@@ -77,8 +78,8 @@
             <p class="module-list-empty"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Loading discoverable community modules...</p>
         </div>
         <details class="install-url">
-            <summary>Install from a Git URL or folder</summary>
-            <p>Paste the module's Git URL. The repository needs a GitHub Release. A local folder path works too, for development.</p>
+            <summary>Install from a Git URL or folder {{ help_button({"title": "Install from a Git URL or folder", "help": "Paste the module's Git URL. The repository needs a GitHub Release. A local folder path works too, for development."}) }}</summary>
+            <p>Paste the module's Git URL or a local folder path.</p>
             <form class="install-url-form" hx-post="/admin/panels/modules/install" hx-target="#global-status" hx-swap="innerHTML">
                 <input type="text" id="custom-package-name" name="package_name" class="form-control"
                        placeholder="git+https://github.com/you/mirrordash-my-widget.git"

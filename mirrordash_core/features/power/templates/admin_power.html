@@ -1,27 +1,34 @@
+{% from "schema_form.html" import help_button %}
 <!-- Power Tab Panel -->
 <div class="page-panel active" id="page-panel-power" role="tabpanel" aria-labelledby="page-tab-power">
     <section class="card">
-        <h2><i class="fas fa-clock" aria-hidden="true"></i> Screen Schedule</h2>
-        <p class="panel-subtitle">Turning the screen off when nobody looks saves energy and screen life. Changes are saved right away.</p>
+        <h2><i class="fas fa-clock" aria-hidden="true"></i> Screen Schedule {{ help_button({"title": "Screen Schedule", "help": "Turning the screen off when nobody looks saves energy and screen life. Changes are saved right away."}) }}</h2>
+        <p class="panel-subtitle">Turn the screen off when nobody looks. Saved as you change.</p>
         
         <!-- Saves on every change; no Apply button -->
         <form id="power-settings-form" hx-post="/admin/panels/power/save" hx-target="#global-status" hx-swap="innerHTML" hx-trigger="change">
             <!-- Display Power Management Mode -->
+            {% set mode = settings.display_control.mode if settings.display_control.mode in ("manual", "interval", "wake") else "manual" %}
+                {% set mode_help = {
+                    "manual": "The screen is always on, unless you turn it off yourself.",
+                    "interval": "On between the times below. Outside them the screen is off, but it can still be woken for a while (see Waking the screen).",
+                    "wake": "The screen is off and only lights up when something wakes it: someone in front of the mirror, the button, or a call from e.g. Home Assistant. Saves the most energy and screen life."} %}
+                {% set mode_short = {"manual": "Always on, unless you turn it off.", "interval": "On between the times below.", "wake": "Off until something wakes it."} %}
             <div class="form-group" style="margin-bottom: 20px;">
                 <div class="form-label-desc" style="margin-bottom: 8px;">
-                    <label for="sys-display-mode" style="font-weight: 500; font-size: 0.9rem; color: white;">When is the screen on?</label>
+                    <div class="field-title-row"><label for="sys-display-mode" style="font-weight: 500; font-size: 0.9rem; color: white;">When is the screen on?</label>
+                    <button type="button" id="display-mode-info" class="help-btn" aria-label="More about When is the screen on?" aria-haspopup="dialog" data-help="{{ mode_help[mode] }}" data-help-title="When is the screen on?"><i class="fas fa-circle-info" aria-hidden="true"></i></button></div>
                 </div>
-                {% set mode = settings.display_control.mode if settings.display_control.mode in ("manual", "interval", "wake") else "manual" %}
                 <select id="sys-display-mode" name="display_control[mode]" class="form-control" style="margin-bottom: 8px;" onchange="toggleDisplayModeGroups(this)">
                     <option value="manual" {% if mode == "manual" %}selected{% endif %}
-                            data-help="The screen is always on, unless you turn it off yourself.">Always on</option>
+                            data-help="{{ mode_help.manual }}" data-short="{{ mode_short.manual }}">Always on</option>
                     <option value="interval" {% if mode == "interval" %}selected{% endif %}
-                            data-help="On between the times below. Outside them the screen is off, but it can still be woken for a while (see Waking the screen).">On a schedule</option>
+                            data-help="{{ mode_help.interval }}" data-short="{{ mode_short.interval }}">On a schedule</option>
                     <option value="wake" {% if mode == "wake" %}selected{% endif %}
-                            data-help="The screen is off and only lights up when something wakes it: someone in front of the mirror, the button, or a call from e.g. Home Assistant. Saves the most energy and screen life.">Off until woken</option>
+                            data-help="{{ mode_help.wake }}" data-short="{{ mode_short.wake }}">Off until woken</option>
                 </select>
                 <p id="display-mode-help" class="field-description" style="font-size: 0.8rem; color: var(--text-secondary); margin: 0 0 14px 0;">
-                    {% if mode == "manual" %}The screen is always on, unless you turn it off yourself.{% elif mode == "interval" %}On between the times below. Outside them the screen is off, but it can still be woken for a while (see Waking the screen).{% else %}The screen is off and only lights up when something wakes it: someone in front of the mirror, the button, or a call from e.g. Home Assistant. Saves the most energy and screen life.{% endif %}
+                    {{ mode_short[mode] }}
                 </p>
 
                 <!-- Interval Settings Group -->
@@ -80,9 +87,9 @@
                 <div id="display-mode-wake-group" class="sub-form-group schema-group" {% if mode == "manual" %}hidden{% endif %}
                      style="padding-top: 14px; margin-bottom: 12px; display: grid; gap: 14px;">
                     <div>
-                        <div style="font-weight: 500; font-size: 0.9rem; color: white;">Waking the screen</div>
+                        <div class="field-title-row" style="font-weight: 500; font-size: 0.9rem; color: white;">Waking the screen {{ help_button({"title": "Waking the screen", "help": 'When the screen is off, something can wake it for a while. Afterwards it turns off again by itself. The push button also wakes it (if one of its presses is set to "Wake the screen"), and so does the Turn Screen ON button below, and other systems such as Home Assistant.'}) }}</div>
                         <p class="field-description" style="font-size: 0.8rem; color: var(--text-secondary); margin: 4px 0 0 0;">
-                            When the screen is off, something can wake it for a while. Afterwards it turns off again by itself.
+                            Wakes the screen for a while, then it turns off again.
                         </p>
                     </div>
 
@@ -92,16 +99,16 @@
                     </div>
 
                     <fieldset style="border: none; padding: 0; margin: 0; display: grid; gap: 10px;">
-                        <legend style="font-size: 0.8rem; color: white; margin-bottom: 6px;">How the time is counted</legend>
+                        <legend style="font-size: 0.8rem; color: white; margin-bottom: 6px;">How the time is counted {{ help_button({"title": "How the time is counted", "help": "From the last activity: every new movement or call starts the countdown again, and it waits while someone is still there. The screen turns off when nothing has happened for this long. A fixed time: the screen stays on exactly this long after it was woken, even if someone is still there. Good for showing something briefly, like a doorbell."}) }}</legend>
                         <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 0.85rem; color: white;">
                             <input type="radio" name="display_control[wake][extend]" value="true" {% if extend %}checked{% endif %} style="margin-top: 1px; width: 18px; height: 18px; flex-shrink: 0;">
                             <span>From the last activity (recommended)
-                                <span style="display: block; font-size: 0.75rem; color: var(--text-muted);">Every new movement or call starts the countdown again, and it waits while someone is still there. The screen turns off when nothing has happened for this long.</span></span>
+                                <span style="display: block; font-size: 0.75rem; color: var(--text-muted);">Every movement restarts the countdown.</span></span>
                         </label>
                         <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 0.85rem; color: white;">
                             <input type="radio" name="display_control[wake][extend]" value="false" {% if not extend %}checked{% endif %} style="margin-top: 1px; width: 18px; height: 18px; flex-shrink: 0;">
                             <span>A fixed time
-                                <span style="display: block; font-size: 0.75rem; color: var(--text-muted);">The screen stays on exactly this long after it was woken, even if someone is still there. Good for showing something briefly, like a doorbell.</span></span>
+                                <span style="display: block; font-size: 0.75rem; color: var(--text-muted);">On for exactly this long, even if someone is there.</span></span>
                         </label>
                     </fieldset>
 
@@ -116,16 +123,7 @@
                         </p>
                     </div>
 
-                    <div style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.5;">
-                        <strong style="color: var(--text-secondary);">Also wakes it:</strong> the push button (if one of its presses is set to "Wake the screen"),
-                        the Turn Screen ON button below, and other systems such as Home Assistant:
-                        <code style="display: block; margin: 6px 0; word-break: break-all; color: var(--text-primary);">POST http://mirrordash.local/admin/screen</code>
-                        <div style="display: grid; gap: 6px;">
-                            <div><code style="color: var(--text-primary);">{"state": "on"}</code><br>wakes it for the time above</div>
-                            <div><code style="color: var(--text-primary);">{"state": "on", "timeout_minutes": 2}</code><br>wakes it for 2 minutes, for just this call</div>
-                            <div><code style="color: var(--text-primary);">{"state": "off"}</code><br>turns it off right away</div>
-                        </div>
-                    </div>
+                    <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">Other systems can wake it through the API (Settings → API).</p>
                 </div>
             </div>
 
@@ -134,22 +132,19 @@
             {% set fade_style = fade.style if fade.style in ("none", "together", "stagger", "stagger_still") else "stagger" %}
             <div class="schema-group" style="margin-top: 20px; display: grid; gap: 14px;">
                 <div>
-                    <div style="font-weight: 500; font-size: 0.9rem; color: white;">Waking and resting</div>
+                    <div class="field-title-row" style="font-weight: 500; font-size: 0.9rem; color: white;">Waking and resting {{ help_button({"title": "Waking and resting", "help": "How the cards appear when the screen turns on and go when it turns off. The clock comes first, then the others in reading order."}) }}</div>
                     <p class="field-description" style="font-size: 0.8rem; color: var(--text-secondary); margin: 4px 0 0 0;">
-                        How the cards appear when the screen turns on and go when it turns off. The clock comes first, then the others in reading order.
+                        How the cards fade in and out with the screen.
                     </p>
                 </div>
                 <div>
-                    <label for="sys-fade-style" style="font-size: 0.8rem; color: white; display: block; margin-bottom: 4px;">How the cards appear</label>
+                    <div class="field-title-row" style="margin-bottom: 4px;"><label for="sys-fade-style" style="font-size: 0.8rem; color: white;">How the cards appear</label> {{ help_button({"title": "How the cards appear", "help": "At once is no animation. One by one lets each card rise a little as it fades in."}) }}</div>
                     <select id="sys-fade-style" name="display_control[fade][style]" class="form-control">
                         <option value="none" {% if fade_style == "none" %}selected{% endif %}>At once</option>
                         <option value="together" {% if fade_style == "together" %}selected{% endif %}>Fade together</option>
                         <option value="stagger" {% if fade_style == "stagger" %}selected{% endif %}>One by one</option>
                         <option value="stagger_still" {% if fade_style == "stagger_still" %}selected{% endif %}>One by one, no movement</option>
                     </select>
-                    <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 4px 0 0 0;">
-                        At once is no animation. One by one lets each card rise a little as it fades in.
-                    </p>
                 </div>
                 <div style="display: flex; gap: 15px; flex-wrap: wrap;">
                     <div style="flex: 1; min-width: 140px;">
@@ -161,34 +156,36 @@
                         <input type="number" id="sys-fade-duration" name="display_control[fade][duration_ms]" class="form-control" min="200" max="5000" step="50" value="{{ fade.duration_ms if fade.duration_ms is defined else 2500 }}">
                     </div>
                     <div style="flex: 1; min-width: 140px;">
-                        <label for="sys-fade-delay" style="font-size: 0.8rem; color: white; display: block; margin-bottom: 4px;">Start delay (ms)</label>
+                        <div class="field-title-row" style="margin-bottom: 4px;"><label for="sys-fade-delay" style="font-size: 0.8rem; color: white;">Start delay (ms)</label> {{ help_button({"title": "Start delay", "help": "How long after the screen turns on the first card waits before it starts to appear. A monitor takes its own time to show a picture after standby, and no one can know how long yours takes, so raise it until the first card isn't missed."}) }}</div>
                         <input type="number" id="sys-fade-delay" name="display_control[fade][start_delay_ms]" class="form-control" min="0" max="10000" step="100" value="{{ fade.start_delay_ms if fade.start_delay_ms is defined else 0 }}">
                     </div>
                 </div>
                 <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: -6px 0 0 0;">
-                    Start delay: how long after the screen turns on the first card waits before it starts to appear. A monitor takes its own time to show a picture after standby, and no one can know how long yours takes, so raise it until the first card isn't missed.
+                    Raise the start delay if the first card is missed.
                 </p>
                 <div>
-                    <label style="display: flex; gap: 10px; align-items: center; font-size: 0.85rem; color: white;">
+                    <div style="display: flex; gap: 6px; align-items: center;"><label style="display: flex; gap: 10px; align-items: center; font-size: 0.85rem; color: white;">
                         <input type="hidden" name="display_control[fade][fade_out]" value="false">
                         <input type="checkbox" name="display_control[fade][fade_out]" value="true" {% if fade.fade_out is not defined or fade.fade_out %}checked{% endif %}>
                         Fade the cards out before the screen turns off
                     </label>
+                    {{ help_button({"title": "Fade the cards out", "help": "The screen then turns off after the fade, the same order backwards and a little faster. Turn it off if your screen should go dark at once."}) }}</div>
                     <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 4px 0 0 32px;">
-                        The screen then turns off after the fade, the same order backwards and a little faster. Turn it off if your screen should go dark at once.
+                        Cards fade out first. Turn off to go dark at once.
                     </p>
                 </div>
             </div>
 
             <!-- A TV off and on with the screen, over HDMI-CEC (features/hardware/cec.py) -->
             <div style="margin-top: 20px;">
-                <label style="display: flex; gap: 10px; align-items: center; font-size: 0.85rem; color: white;">
+                <div style="display: flex; gap: 6px; align-items: center;"><label style="display: flex; gap: 10px; align-items: center; font-size: 0.85rem; color: white;">
                     <input type="hidden" name="display_control[cec]" value="false">
                     <input type="checkbox" name="display_control[cec]" value="true" {% if settings.display_control.cec is not defined or settings.display_control.cec %}checked{% endif %}>
                     Turn a TV off and on with the screen (HDMI-CEC, experimental)
                 </label>
+                {{ help_button({"title": "HDMI-CEC", "help": 'A TV often only shows "No signal" when the screen turns off; this turns it off for real, as its remote does. A TV showing another input is left alone. Monitors without HDMI-CEC are not affected. Experimental: not yet tried on many TVs.'}) }}</div>
                 <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 4px 0 0 32px;">
-                    A TV often only shows "No signal" when the screen turns off; this turns it off for real, as its remote does. A TV showing another input is left alone. Monitors without HDMI-CEC aren't affected. Experimental: not yet tried on many TVs.
+                    Turns a TV off for real, like its remote. Experimental.
                 </p>
             </div>
         </form>
@@ -196,10 +193,10 @@
 
     <!-- Screen Power Control -->
     <section class="card" style="margin-top: 24px;">
-        <h2><i class="fas fa-tv" aria-hidden="true"></i> Screen Right Now</h2>
+        <h2><i class="fas fa-tv" aria-hidden="true"></i> Screen Right Now {{ help_button({"title": "Screen Right Now", "help": "Turn the screen on or off right now. When the setting above has the screen off, ON wakes it for the screen timeout. Reload Screen loads the mirror's page again, for example if it looks wrong."}) }}</h2>
         <div class="form-group" style="margin-bottom: 15px; margin-top: 15px;">
             <div class="form-label-desc" style="margin-bottom: 8px;">
-                <p class="field-description" style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Turn the screen on or off right now. When the setting above has the screen off, ON wakes it for the screen timeout. Reload Screen loads the mirror's page again, for example if it looks wrong.</p>
+                <p class="field-description" style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Turn the screen on or off, or reload its page.</p>
                 <div id="screen-status" hx-get="/admin/panels/power/screen-status" hx-trigger="load, every 5s [document.visibilityState === 'visible']" hx-target="this"
                      style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 8px;"></div>
             </div>
@@ -235,11 +232,9 @@
 
     <!-- Restart / shut down the whole mirror -->
     <section class="card" style="margin-top: 24px;">
-        <h2><i class="fas fa-power-off" aria-hidden="true"></i> Restart &amp; Shut Down</h2>
+        <h2><i class="fas fa-power-off" aria-hidden="true"></i> Restart &amp; Shut Down {{ help_button({"title": "Restart & Shut Down", "help": "Restart MirrorDash takes a few seconds and is usually enough when something looks wrong. Restart Mirror restarts the whole Raspberry Pi (about a minute), needed after connecting sensors. Shut down before unplugging, so the SD card is never damaged. A button connected under Hardware can do the same."}) }}</h2>
         <p class="field-description" style="font-size: 0.85rem; color: var(--text-muted); margin: 15px 0;">
-            <strong>Restart MirrorDash</strong> takes a few seconds and is usually enough when something looks wrong.
-            <strong>Restart Mirror</strong> restarts the whole Raspberry Pi (about a minute), needed after connecting sensors.
-            Shut down before unplugging, so the SD card is never damaged. A button connected under Hardware can do the same.</p>
+            Restart MirrorDash first if something looks wrong.</p>
         <div style="display: flex; gap: 12px; width: 100%; flex-wrap: wrap;">
             <button type="button" id="restart-btn" class="btn secondary" style="flex: 1; justify-content: center;" onclick="triggerRestart()">
                 <i class="fas fa-sync-alt" aria-hidden="true"></i> Restart MirrorDash
@@ -262,6 +257,8 @@
     function toggleDisplayModeGroups(select) {
         document.getElementById('display-mode-interval-group').style.display = select.value === 'interval' ? 'block' : 'none';
         document.getElementById('display-mode-wake-group').hidden = select.value === 'manual';
-        document.getElementById('display-mode-help').textContent = select.selectedOptions[0].dataset.help;
+        const option = select.selectedOptions[0];
+        document.getElementById('display-mode-help').textContent = option.dataset.short;
+        document.getElementById('display-mode-info').dataset.help = option.dataset.help;
     }
 </script>

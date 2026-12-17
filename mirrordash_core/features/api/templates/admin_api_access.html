@@ -1,7 +1,8 @@
 <!-- API card (Settings tab): one token for scripts, Home Assistant and other systems. Re-rendered after every change. -->
+{% from "schema_form.html" import help_button %}
 <section class="card" id="api-access-card" style="margin-top: 24px;">
-    <h2><i class="fas fa-key" aria-hidden="true"></i> API</h2>
-    <p class="panel-subtitle">A token lets a script, Home Assistant or another system read the mirror's status and sensors, turn the screen on and off and set the brightness. It can't change anything else, and it isn't your admin password.</p>
+    <h2><i class="fas fa-key" aria-hidden="true"></i> API {{ help_button({"title": "API", "help": "A token lets a script, Home Assistant or another system read the mirror's status and sensors, turn the screen on and off and set the brightness. It can't change anything else. It isn't your admin password."}) }}</h2>
+    <p class="panel-subtitle">A token lets other systems read the mirror and control its screen.</p>
 
     {% if new_token %}
     <div style="display: grid; gap: 8px;">

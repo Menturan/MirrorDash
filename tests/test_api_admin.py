@@ -2224,3 +2224,9 @@ def test_a_modules_root_help_reaches_its_settings_header(client):
     with patch("mirrordash_core.features.modules.routes.list_modules", AsyncMock(return_value={"modules": {"mirrordash_photos": mod}})):
         html = client.get("/admin/panels/modules", headers={"X-API-Key": "secret"}).text
     assert 'data-help="Long &lt;b&gt;text&lt;/b&gt;"' in html  # openConfigSheet puts it on the title's info button
+
+
+@pytest.mark.parametrize("panel", ["dashboard", "config", "modules", "logs", "backup", "system", "power"])
+def test_every_tab_renders(client, panel):
+    """Each tab's panel renders: a template error (an undefined macro, say) is a 500 on the owner's phone."""
+    assert client.get(f"/admin/panels/{panel}", headers={"X-API-Key": "secret"}).status_code == 200
