@@ -1853,13 +1853,16 @@ def test_a_copy_value_row_follows_its_sibling_field_and_its_switch_and_works_in_
     assert row.is_visible()
 
 
-def test_a_list_rows_header_follows_its_choice_and_its_enabled_switch(page, server_url):
+def test_a_list_rows_header_follows_its_name_or_first_field_and_its_enabled_switch(page, server_url):
     page.goto(f"{server_url}/design#forms")
     page.add_script_tag(url="/static/admin/admin.js")
     row = page.locator(".component-card", has_text="List of Items").locator(".array-item-card").first
     header = lambda: row.locator(".array-item-index-title").text_content()
-    assert header() == "Detailed"  # the first choice box
+    assert header() == "Living room"  # its name first
     row.evaluate("r => r.open = true")
+    row.locator("input[name$='[custom_name]']").evaluate("box => { box.value = ''; box.dispatchEvent(new Event('input', {bubbles: true})); }")
+    assert header() == "sensor.living_room"  # else the first field that says something
+    row.locator("input[name$='[entity_id]']").fill("")
     row.locator("select[name$='[layout]']").select_option("compact")
     assert header() == "Compact"
     # An "enabled" switch (the schema here has none, so one is added by hand) puts " · off" after it

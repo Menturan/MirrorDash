@@ -397,7 +397,7 @@ def test_the_add_button_says_add_and_the_lowercased_items_title():
     assert "</i> Add Item</button>" in button({})
 
 
-def test_a_list_row_header_is_its_first_choice_or_text_and_says_when_it_is_off():
+def test_a_list_row_header_is_its_name_else_its_first_choice_or_text_and_says_when_it_is_off():
     props = {"theme": {"type": "string", "enum": ["christmas", "easter"], "enum_titles": ["Christmas", "Easter egg"]},
              "enabled": {"type": "boolean"}, "label": {"type": "string"}}
     row = lambda item, properties=props: render_array_item("m", "themes", properties, 0, item, "Theme")
@@ -408,6 +408,10 @@ def test_a_list_row_header_is_its_first_choice_or_text_and_says_when_it_is_off()
     assert header(row({"theme": "easter", "label": "Mine"})) == "Easter egg"  # the choice first
     assert header(row({"enabled": False})) == "# 1: Theme"  # nothing to say
     assert header(row({"theme": "x"}, {"theme": {"type": "string", "enum": ["x"]}})) == "X"  # no enum_titles
+    entity = {"entity_id": {"type": "string"}, "custom_name": {"type": "string"},
+              "layout": {"type": "string", "enum": ["compact"], "enum_titles": ["Compact"]}}
+    assert header(row({"entity_id": "sensor.a", "custom_name": "Office window", "layout": "compact"}, entity)) == "Office window"
+    assert header(row({"entity_id": "sensor.a", "custom_name": "", "layout": "compact"}, entity)) == "sensor.a"  # the first in order
 
 
 def test_the_position_offers_no_reset():

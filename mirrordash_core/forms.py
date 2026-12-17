@@ -396,19 +396,20 @@ _UNNAMING_FORMATS = ("password", "color", "icon", "textarea", "files", "time", "
 
 
 def _row_summary(properties: dict, item: dict) -> str:
-    """A list row's header: the display text of its first enum field (its enum_titles title), else its first
-    non-empty string field, with " \u00b7 off" when its boolean "enabled" is false; "" when it has neither
+    """A list row's header: its name (a filled text field whose key ends in "name": name, custom_name,
+    short_name), else its first field in order that says something: an enum field's display text (its enum_titles
+    title) or a non-empty string; " \u00b7 off" when its boolean "enabled" is false; "" when nothing says anything
     (the header is then "# N: <items.title>"). admin.js arrayItemSummary keeps it live."""
-    text = ""
-    for key, prop in properties.items():
-        if isinstance(prop, dict) and prop.get("enum") and item.get(key) in prop["enum"]:
-            text = str(_macros().option_title(prop, prop["enum"].index(item[key]))).strip()
-            break
-    if not text:
-        text = next((value.strip() for key, prop in properties.items()
-                     if isinstance(prop, dict) and prop.get("type") == "string" and not prop.get("enum")
-                     and prop.get("format") not in _UNNAMING_FORMATS
-                     and isinstance(value := item.get(key), str) and value.strip()), "")
+    def says(key: str, prop: dict) -> str:
+        value = item.get(key)
+        if prop.get("enum"):
+            return str(_macros().option_title(prop, prop["enum"].index(value))).strip() if value in prop["enum"] else ""
+        if prop.get("type") == "string" and prop.get("format") not in _UNNAMING_FORMATS and isinstance(value, str):
+            return value.strip()
+        return ""
+    fields = [(key, prop) for key, prop in properties.items() if isinstance(prop, dict)]
+    fields.sort(key=lambda field: not (field[0].endswith("name") and not field[1].get("enum")))  # stable: the name first
+    text = next((said for key, prop in fields if (said := says(key, prop))), "")
     enabled = properties.get("enabled")
     if text and isinstance(enabled, dict) and enabled.get("type") == "boolean" and item.get("enabled") is False:
         text += " \u00b7 off"
