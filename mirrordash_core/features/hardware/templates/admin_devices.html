@@ -30,8 +30,8 @@
         </p>
         {% endif %}
         <!-- Actions apply on the next press: saved on change, no restart -->
-        <form hx-post="/admin/panels/system/devices/button-actions" hx-trigger="change" hx-swap="none"
-              style="display: grid; gap: 10px; margin-top: 12px; padding-left: 15px; border-left: 2px solid var(--color-dimmed-charcoal);">
+        <form hx-post="/admin/panels/system/devices/button-actions" hx-trigger="change" hx-swap="none" class="schema-group"
+              style="display: grid; gap: 10px; margin-top: 12px;">
             <input type="hidden" name="type" value="{{ d.type }}">
             {% for press, label in press_labels %}
             <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">

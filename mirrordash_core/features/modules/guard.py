@@ -144,26 +144,29 @@ def screen_part(config: dict) -> dict:
     return {"guard": step, "guard_message": {"title": title, "body": body} if step >= TOP else None}
 
 
+def titles(config: dict, names) -> dict[str, str]:
+    """Instance id -> its name in the admin page, for the ids in `names`."""
+    from mirrordash_core.features.modules.service import instance_title
+    modules = config.get("modules") or {}
+    return {name: instance_title(name, modules.get(name) if isinstance(modules.get(name), dict) else {}) for name in names or []}
+
+
 def banner(config: dict) -> dict | None:
     """What the Dashboard's banner says (admin_dashboard.html): the step, the names each step paused, and when
     the screen crashed, on the owner's clock. None while the guard rests."""
     from datetime import datetime
 
-    from mirrordash_core.features.modules.service import instance_title
     from mirrordash_core.features.power.display_power import local_now
     step = level(config)
     if not step:
         return None
-    guard, modules, zone = state(config), config.get("modules") or {}, local_now(config).tzinfo
+    guard, zone = state(config), local_now(config).tzinfo
     by_step = guard.get("by_step") if isinstance(guard.get("by_step"), dict) else {}
-
-    def titles(names) -> list[str]:
-        return [instance_title(name, modules.get(name) if isinstance(modules.get(name), dict) else {}) for name in names or []]
 
     def clock(t) -> str:
         return datetime.fromtimestamp(t, zone).strftime("%Y-%m-%d %H:%M") if isinstance(t, int | float) and t else ""
 
-    return {"level": step, "first": titles(by_step.get("1")), "more": titles(by_step.get("2")),
+    return {"level": step, "first": list(titles(config, by_step.get("1")).values()), "more": list(titles(config, by_step.get("2")).values()),
             "crashes": [clock(t) for t in guard.get("crashes") or []], "count": guard.get("count") or 0,
             "since": clock(guard.get("since"))}
 

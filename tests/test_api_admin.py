@@ -1504,6 +1504,16 @@ def test_new_instance_gets_its_own_id_when_key_and_entry_point_are_spelled_diffe
     assert "Add to mirror" in new and "/remove" not in new  # nothing to remove before it's added
 
 
+def test_paused_modules_banner_names_modules_by_title(client):
+    """Dashboard: the crash-paused banner says "Clock 2", not "mirrordash-clock-2"."""
+    cfg = {"modules": {"mirrordash-clock-2": {"module": "mirrordash-clock"}}}
+    with patch("mirrordash_core.features.dashboard.routes.load_config", return_value=cfg), \
+         patch("mirrordash_core.features.dashboard.routes.module_host") as host:
+        host.paused, host.running = {"mirrordash-clock-2"}, {}
+        text = client.get("/admin/panels/dashboard", headers={"X-API-Key": "secret"}).text
+    assert "Clock 2 was stopped three times" in text and "mirrordash-clock-2 was" not in text
+
+
 def test_saved_logs_can_be_seen_downloaded_and_deleted(client, tmp_path, monkeypatch):
     """Logs → Saved Logs: what failed updates left behind; download and delete only reach that folder."""
     from mirrordash_core.features.logs import saved
@@ -1532,7 +1542,7 @@ def test_diagnostics_show_the_sandbox_checks_and_take_the_host_s_answer_as_input
     page = client.get("/admin/panels/logs/diagnostics", headers={"X-API-Key": "secret"}).text
     assert "Modules can reach 1 of 3 things" in page and "&lt;b&gt;the router&lt;/b&gt;" in page
     assert "72 MB" in page and "272 MB" in page and "192.168.1.85/32" in page and "127.0.0.53" not in page
-    assert "buttons 27." in page
+    assert "Buttons 27." in page  # the title, not the id
 
     monkeypatch.setattr(diagnostics.module_host, "diagnose", AsyncMock(side_effect=ConnectionError("not connected")))
     assert "didn&#39;t answer (not connected)" in client.get("/admin/panels/logs/diagnostics", headers={"X-API-Key": "secret"}).text
@@ -1636,7 +1646,7 @@ def test_update_check_lists_module_updates_and_when_it_checked(client, monkeypat
 
     page = client.get("/admin/panels/system/update-check?force=true", headers=key).text
     assert module_updates.call_args.kwargs == {"max_age": 60}
-    assert "mirrordash-news: v1.2.0 → v1.2.1" in page and "Update All Modules" in page
+    assert "News: v1.2.0 → v1.2.1" in page and "Update All Modules" in page
     assert '<span id="update-checked-at" hx-swap-oob="innerHTML">Last checked 00:05</span>' in page
 
     monkeypatch.setattr(module_routes, "module_updates", AsyncMock(return_value=([news], checked)))

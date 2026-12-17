@@ -35,6 +35,7 @@ async def get_globals_schema() -> dict:
                 "type": "string",
                 "default": "24h",
                 "enum": ["24h", "12h"],
+                "enum_titles": ["24-hour", "12-hour (AM/PM)"],
                 "title": "Clock Time Format",
                 "description": "Global standard for clocks and times."
             },
@@ -42,6 +43,7 @@ async def get_globals_schema() -> dict:
                 "type": "string",
                 "default": "C",
                 "enum": ["C", "F"],
+                "enum_titles": ["Celsius (°C)", "Fahrenheit (°F)"],
                 "title": "Temperature Unit",
                 "description": "Unit for thermometer and weather readouts."
             },
@@ -49,6 +51,7 @@ async def get_globals_schema() -> dict:
                 "type": "string",
                 "default": "km",
                 "enum": ["km", "miles"],
+                "enum_titles": ["Kilometres", "Miles"],
                 "title": "Distance Unit",
                 "description": "Unit for travel, range, and maps."
             },

@@ -62,7 +62,7 @@ async def get_panel_dashboard(request: Request):
             "cpu_load": get_cpu_load(),
             "local_ip": local_ip,
             "active_count": len(module_host.running),
-            "modules_paused": sorted(module_host.paused),
+            "modules_paused": sorted(guard.titles(load_config(), module_host.paused).values()),
             "screen_guard": guard.banner(load_config()),
             "sandbox_open": module_host.sandbox_open,
             "uptime_str": uptime_str,

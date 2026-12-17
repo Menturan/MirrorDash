@@ -117,6 +117,7 @@ async def get_undervoltage_detected() -> bool:
 async def check_all_updates() -> dict:
     """MirrorDash's, the modules' and the system's updates, for the dashboard banner. The last check's
     answer (features/updates/known.py), so the banner doesn't ask PyPI and GitHub again."""
+    from mirrordash_core.features.modules.service import module_title
     from mirrordash_core.features.updates.known import known_updates
     updates = {
         "core": {"update_available": False, "latest_version": get_core_version(), "current_version": get_core_version()},
@@ -125,7 +126,7 @@ async def check_all_updates() -> dict:
     }
     known = await known_updates()
     if not isinstance(known["modules"], BaseException):
-        updates["modules"] = [u["package_name"] for u in known["modules"][0]]
+        updates["modules"] = [module_title(u["package_name"]) for u in known["modules"][0]]
     if isinstance(known["core"], dict):
         updates["core"] = {
             "update_available": known["core"].get("update_available", False),

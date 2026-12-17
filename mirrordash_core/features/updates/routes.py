@@ -18,6 +18,7 @@ from mirrordash_core.admin import (
     templates,
 )
 from mirrordash_core.features.backup.automatic import automatic_backup
+from mirrordash_core.features.modules.service import module_title
 from mirrordash_core.features.updates.catch_up import note_round
 from mirrordash_core.features.updates.known import known_updates
 from mirrordash_core.features.updates.service import (
@@ -59,7 +60,7 @@ async def get_system_update_check(force: bool = False):
     if isinstance(modules, BaseException):
         modules_html, checked = _render("update_modules.html", error=str(modules)), known["checked_at"]
     else:
-        modules_html, checked = _render("update_modules.html", updates=modules[0]), min(known["checked_at"], modules[1] or known["checked_at"])
+        modules_html, checked = _render("update_modules.html", updates=[{**u, "title": module_title(u["package_name"])} for u in modules[0]]), min(known["checked_at"], modules[1] or known["checked_at"])
     content += f'<div id="modules-update-result" hx-swap-oob="innerHTML">{modules_html}</div>'
     content += f'<span id="update-checked-at" hx-swap-oob="innerHTML">Last checked {_clock(checked)}</span>'
     return HTMLResponse(content=content)

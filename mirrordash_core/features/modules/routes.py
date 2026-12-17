@@ -47,6 +47,7 @@ from mirrordash_core.features.modules.service import (
     install_module,
     instance_chips,
     list_modules,
+    module_title,
     module_updates,
     noted,
     screen_layout,
@@ -443,7 +444,7 @@ async def check_module_update_route(module_name: str):
     update = await check_module_update(module_name)
     if not (update and update["latest_version"]):
         return HTMLResponse(content="")
-    return HTMLResponse(content=templates.get_template("module_update.html").render(**update))
+    return HTMLResponse(content=templates.get_template("module_update.html").render(**update, title=module_title(update["package_name"])))
 
 
 @router.get("/panels/modules/notes/{module_name}", dependencies=[Depends(require_api_key)])
@@ -474,7 +475,7 @@ async def get_module_notes(module_name: str):
         summary, latest_version = info.get("summary") or module_name, info.get("version", "0.0.0")
 
     return HTMLResponse(content=templates.get_template("module_notes.html").render(
-        summary=summary, package_name=package_name, latest_version=latest_version, description=description))
+        summary=summary, package_name=package_name, title=module_title(ep.dist.name if ep.dist else module_name), latest_version=latest_version, description=description))
 
 
 def _shown_name(package_name: str) -> str:

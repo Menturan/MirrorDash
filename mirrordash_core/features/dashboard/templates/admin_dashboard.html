@@ -4,7 +4,7 @@
         <!-- Storage Warning banner (Golden Rule) -->
         {% if disk_usage.free_bytes < 500 * 1024 * 1024 %}
         <div style="grid-column: span 12; background: linear-gradient(135deg, rgba(248, 113, 113, 0.15) 0%, rgba(248, 113, 113, 0.02) 100%); border: 1px solid rgba(248, 113, 113, 0.35); box-shadow: 0 10px 30px rgba(248, 113, 113, 0.08); border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 16px;">
-            <i class="fas fa-triangle-exclamation" style="font-size: 1.6rem; color: #f87171; animation: pulse 2s infinite;"></i>
+            <i class="fas fa-triangle-exclamation" style="font-size: 1.6rem; color: #f87171;"></i>
             <div>
                 <h4 style="font-size: 0.95rem; font-weight: 700; color: #fca5a5; margin: 0;">Storage Warning: High Disk Space Usage</h4>
                 <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 2px 0 0 0;">
@@ -19,7 +19,7 @@
         <!-- Power Warning banner (Raspberry Pi Throttling Warning) -->
         {% if undervoltage_detected %}
         <div style="grid-column: span 12; background: linear-gradient(135deg, rgba(248, 113, 113, 0.15) 0%, rgba(248, 113, 113, 0.02) 100%); border: 1px solid rgba(248, 113, 113, 0.35); box-shadow: 0 10px 30px rgba(248, 113, 113, 0.08); border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 16px;">
-            <i class="fas fa-bolt" style="font-size: 1.6rem; color: #f87171; animation: pulse 2s infinite;"></i>
+            <i class="fas fa-bolt" style="font-size: 1.6rem; color: #f87171;"></i>
             <div>
                 <h4 style="font-size: 0.95rem; font-weight: 700; color: #fca5a5; margin: 0;">Power Warning: Under-voltage Detected</h4>
                 <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 2px 0 0 0;">
@@ -51,9 +51,10 @@
             <div style="flex: 1; min-width: 200px;">
                 <h4 style="font-size: 0.95rem; font-weight: 700; color: #fca5a5; margin: 0;">Modules paused</h4>
                 <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 2px 0 0 0;">
-                    {{ modules_paused | join(", ") }} stopped three times in a row soon after starting, most likely
-                    because it used up the modules' memory, and stays off. Turn it off or update it (Modules tab),
-                    then start it again. Its log (Logs → Modules) has the details.
+                    {% set one = modules_paused | length == 1 %}
+                    {{ modules_paused | join(", ") }} {{ "was" if one else "were" }} stopped three times in a row soon after starting, most likely
+                    because {{ "it" if one else "they" }} used up the modules' memory, and {{ "stays" if one else "stay" }} off. Turn {{ "it" if one else "them" }} off or update {{ "it" if one else "them" }} (Modules tab),
+                    then start {{ "it" if one else "them" }} again. {{ "Its log" if one else "Their logs" }} (Logs → Modules) {{ "has" if one else "have" }} the details.
                 </p>
             </div>
             <button type="button" class="btn primary btn-sm" hx-post="/admin/panels/dashboard/resume-modules"

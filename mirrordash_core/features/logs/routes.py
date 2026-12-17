@@ -12,12 +12,14 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 
 from mirrordash_core.admin import require_api_key, templates
+from mirrordash_core.config import load_config
 from mirrordash_core.features.logs.diagnostics import host_state, report
 from mirrordash_core.features.logs.saved import (
     delete_saved_logs,
     saved_log_file,
     saved_logs,
 )
+from mirrordash_core.features.modules import guard
 from mirrordash_core.features.modules.client import module_host
 from mirrordash_core.host import run_command
 
@@ -108,7 +110,7 @@ async def get_logs(log_kind: str = "system", lines: int = 100, module: str | Non
 async def get_panel_logs(request: Request):
     log_data = await get_logs("system", lines=100)
     logs_content = log_data.get("logs", "No logs found.")
-    modules_list = list(module_host.running)
+    modules_list = guard.titles(load_config(), module_host.running)
     return templates.TemplateResponse(
         request=request,
         name="admin_logs.html",
@@ -132,8 +134,9 @@ async def get_logs_viewer(log_kind: Annotated[str, Query(alias="type")] = "syste
 
 @router.get("/panels/logs/diagnostics", dependencies=[Depends(require_api_key)])
 async def get_diagnostics(request: Request):
+    state = await host_state()
     return templates.TemplateResponse(request=request, name="admin_logs_diagnostics.html",
-                                      context={"state": await host_state()})
+                                      context={"state": state, "titles": guard.titles(load_config(), state["gpio"])})
 
 
 @router.get("/logs/diagnostics.txt", dependencies=[Depends(require_api_key)])

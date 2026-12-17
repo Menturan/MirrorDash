@@ -25,46 +25,46 @@
                 </p>
 
                 <!-- Interval Settings Group -->
-                <div id="display-mode-interval-group" class="sub-form-group" style="{% if mode == 'interval' %}display: block;{% else %}display: none;{% endif %} padding-left: 15px; border-left: 2px solid var(--color-dimmed-charcoal); margin-bottom: 12px;">
-                    <div style="display: flex; gap: 15px; margin-bottom: 10px;">
-                        <div style="flex: 1;">
+                <div id="display-mode-interval-group" class="sub-form-group schema-group" style="{% if mode == 'interval' %}display: block;{% else %}display: none;{% endif %} margin-bottom: 12px;">
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px 15px; margin-bottom: 10px;">
+                        <div style="flex: 1 0 auto;">
                             <span style="font-size: 0.8rem; color: white; display: block; margin-bottom: 4px;">Active Start Time</span>
                             <div style="display: flex; gap: 6px; align-items: center;">
-                                <select name="display_control[interval][start_h]" class="form-control" style="width: 70px; padding: 4px 8px; font-size: 0.85rem; height: 32px; background: #222; color: white;">
+                                <select name="display_control[interval][start_h]" class="form-control" style="width: 84px;">
                                     {% for h in hours_list %}
                                         <option value="{{ h }}" {% if start_h == h %}selected{% endif %}>{{ "%02d"|format(h) if time_format == "24h" else h }}</option>
                                     {% endfor %}
                                 </select>
                                 <span style="color: white; font-weight: bold;">:</span>
-                                <select name="display_control[interval][start_m]" class="form-control" style="width: 70px; padding: 4px 8px; font-size: 0.85rem; height: 32px; background: #222; color: white;">
+                                <select name="display_control[interval][start_m]" class="form-control" style="width: 84px;">
                                     {% for m in minutes_list %}
                                         <option value="{{ "%02d"|format(m) }}" {% if start_m == m %}selected{% endif %}>{{ "%02d"|format(m) }}</option>
                                     {% endfor %}
                                 </select>
                                 {% if time_format == "12h" %}
-                                    <select name="display_control[interval][start_ampm]" class="form-control" style="width: 75px; padding: 4px 8px; font-size: 0.85rem; height: 32px; background: #222; color: white;">
+                                    <select name="display_control[interval][start_ampm]" class="form-control" style="width: 90px;">
                                         <option value="AM" {% if start_ampm == "AM" %}selected{% endif %}>AM</option>
                                         <option value="PM" {% if start_ampm == "PM" %}selected{% endif %}>PM</option>
                                     </select>
                                 {% endif %}
                             </div>
                         </div>
-                        <div style="flex: 1;">
+                        <div style="flex: 1 0 auto;">
                             <span style="font-size: 0.8rem; color: white; display: block; margin-bottom: 4px;">Active End Time</span>
                             <div style="display: flex; gap: 6px; align-items: center;">
-                                <select name="display_control[interval][end_h]" class="form-control" style="width: 70px; padding: 4px 8px; font-size: 0.85rem; height: 32px; background: #222; color: white;">
+                                <select name="display_control[interval][end_h]" class="form-control" style="width: 84px;">
                                     {% for h in hours_list %}
                                         <option value="{{ h }}" {% if end_h == h %}selected{% endif %}>{{ "%02d"|format(h) if time_format == "24h" else h }}</option>
                                     {% endfor %}
                                 </select>
                                 <span style="color: white; font-weight: bold;">:</span>
-                                <select name="display_control[interval][end_m]" class="form-control" style="width: 70px; padding: 4px 8px; font-size: 0.85rem; height: 32px; background: #222; color: white;">
+                                <select name="display_control[interval][end_m]" class="form-control" style="width: 84px;">
                                     {% for m in minutes_list %}
                                         <option value="{{ "%02d"|format(m) }}" {% if end_m == m %}selected{% endif %}>{{ "%02d"|format(m) }}</option>
                                     {% endfor %}
                                 </select>
                                 {% if time_format == "12h" %}
-                                    <select name="display_control[interval][end_ampm]" class="form-control" style="width: 75px; padding: 4px 8px; font-size: 0.85rem; height: 32px; background: #222; color: white;">
+                                    <select name="display_control[interval][end_ampm]" class="form-control" style="width: 90px;">
                                         <option value="AM" {% if end_ampm == "AM" %}selected{% endif %}>AM</option>
                                         <option value="PM" {% if end_ampm == "PM" %}selected{% endif %}>PM</option>
                                     </select>
@@ -77,8 +77,8 @@
                 <!-- Waking the screen: used whenever the mode above has the screen off -->
                 {% set wake = settings.display_control.wake or {} %}
                 {% set extend = wake.extend if wake.extend is defined else true %}
-                <div id="display-mode-wake-group" class="sub-form-group" {% if mode == "manual" %}hidden{% endif %}
-                     style="padding: 14px 0 0 15px; border-left: 2px solid var(--color-dimmed-charcoal); margin-bottom: 12px; display: grid; gap: 14px;">
+                <div id="display-mode-wake-group" class="sub-form-group schema-group" {% if mode == "manual" %}hidden{% endif %}
+                     style="padding-top: 14px; margin-bottom: 12px; display: grid; gap: 14px;">
                     <div>
                         <div style="font-weight: 500; font-size: 0.9rem; color: white;">Waking the screen</div>
                         <p class="field-description" style="font-size: 0.8rem; color: var(--text-secondary); margin: 4px 0 0 0;">
@@ -132,7 +132,7 @@
             <!-- How the cards appear when the screen wakes and go when it rests (features/power/wake_fade.py) -->
             {% set fade = settings.display_control.fade or {} %}
             {% set fade_style = fade.style if fade.style in ("none", "together", "stagger", "stagger_still") else "stagger" %}
-            <div style="margin-top: 20px; padding-left: 15px; border-left: 2px solid var(--color-dimmed-charcoal); display: grid; gap: 14px;">
+            <div class="schema-group" style="margin-top: 20px; display: grid; gap: 14px;">
                 <div>
                     <div style="font-weight: 500; font-size: 0.9rem; color: white;">Waking and resting</div>
                     <p class="field-description" style="font-size: 0.8rem; color: var(--text-secondary); margin: 4px 0 0 0;">

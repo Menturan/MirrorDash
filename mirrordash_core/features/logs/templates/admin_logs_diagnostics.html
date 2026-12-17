@@ -34,8 +34,8 @@
     <p class="field-description" style="margin-top: 12px;">
         Running since {{ state.since or "-" }}. It restarts with MirrorDash too; restarts that grow on their own
         mean a module crashes it or uses up its memory (see the Modules log).
-        On the home network modules may reach {{ state.lan | join(", ") if state.lan else "nothing" }} (their lan-url settings).
-        {% if state.gpio %}GPIO in use: {% for instance, pins in state.gpio.items() %}{{ instance }} {{ pins | join(", ") }}{{ "; " if not loop.last }}{% endfor %}.
+        On the home network modules may reach {{ state.lan | join(", ") if state.lan else "nothing" }} (the home-network address in their settings).
+        {% if state.gpio %}GPIO in use: {% for instance, pins in state.gpio.items() %}{{ titles[instance] }} {{ pins | join(", ") }}{{ "; " if not loop.last }}{% endfor %}.
         {% else %}No module uses GPIO.{% endif %}
     </p>
 

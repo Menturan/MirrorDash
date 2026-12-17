@@ -2,7 +2,7 @@
 <div class="page-panel active" id="page-panel-modules" role="tabpanel" aria-labelledby="page-tab-modules">
     {% if disk_usage.free_bytes < 500 * 1024 * 1024 %}
     <!-- Only shown when space runs low; the Dashboard always shows storage -->
-    <div id="disk-usage-warning" class="alert error module-disk-warning">
+    <div id="disk-usage-warning" class="alert alert--error module-disk-warning">
         <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
         <span>Only {{ (disk_usage.free_bytes / 1024 / 1024)|round|int }} MB of storage left. Installing or updating modules may fail; remove modules you don't use.</span>
     </div>

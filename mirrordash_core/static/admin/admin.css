@@ -970,7 +970,7 @@ input:checked + .slider:before {
 
 .logs-actions label {
     font-size: 0.85rem;
-    color: var(--text-dim);
+    color: var(--text-muted);
     margin: 0;
 }
 
@@ -982,7 +982,6 @@ input:checked + .slider:before {
     padding: 6px 12px;
     border-radius: 6px;
     outline: none;
-    font-size: 0.85rem;
 }
 
 .log-select option {
@@ -1038,7 +1037,7 @@ input:checked + .slider:before {
 .info-alert-content {
     font-size: 0.9rem;
     line-height: 1.5;
-    color: var(--text-dim);
+    color: var(--text-muted);
 }
 
 .info-alert-content strong {
@@ -1064,7 +1063,7 @@ input:checked + .slider:before {
 
 .description-text {
     font-size: 0.85rem;
-    color: var(--text-dim);
+    color: var(--text-muted);
     margin-bottom: 20px;
 }
 
@@ -1120,7 +1119,7 @@ label:not(.switch):has(> input[type="checkbox"]), .checkbox-label { min-height: 
 
 .backup-drop-zone i {
     font-size: 2.5rem;
-    color: var(--text-dim);
+    color: var(--text-muted);
     margin-bottom: 15px;
     transition: color 0.2s;
 }
@@ -1132,7 +1131,7 @@ label:not(.switch):has(> input[type="checkbox"]), .checkbox-label { min-height: 
 
 .backup-drop-zone p {
     font-size: 0.9rem;
-    color: var(--text-dim);
+    color: var(--text-muted);
     margin: 0;
 }
 
@@ -1203,7 +1202,7 @@ label:not(.switch):has(> input[type="checkbox"]), .checkbox-label { min-height: 
 
 .validation-stat .label {
     font-size: 0.8rem;
-    color: var(--text-dim);
+    color: var(--text-muted);
 }
 
 .validation-stat .value {
@@ -1231,7 +1230,7 @@ label:not(.switch):has(> input[type="checkbox"]), .checkbox-label { min-height: 
 
 .validation-modules-list li {
     font-size: 0.875rem;
-    color: var(--text-dim);
+    color: var(--text-muted);
     padding: 6px 12px;
     background: rgba(255, 255, 255, 0.01);
     border: 1px solid var(--card-border);

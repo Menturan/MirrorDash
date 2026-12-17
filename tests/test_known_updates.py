@@ -47,7 +47,7 @@ def test_dashboard_then_settings_check_once(client, checks):
     assert "1 Module Update Available" in banner
     for check in checks:
         check.assert_awaited_once()
-    assert "mirrordash-news: v1.2.0 → v1.2.1" in page
+    assert "News: v1.2.0 → v1.2.1" in page
 
 
 def _auth():

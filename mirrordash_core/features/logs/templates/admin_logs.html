@@ -15,8 +15,8 @@
                         <label for="log-module-select">Module:</label>
                         <select id="log-module-select" name="module" class="form-control log-select">
                             <option value="" selected>All Modules</option>
-                            {% for name in modules_list %}
-                                <option value="{{ name }}">{{ name }}</option>
+                            {% for name, title in modules_list.items() %}
+                                <option value="{{ name }}">{{ title }}</option>
                             {% endfor %}
                         </select>
                     </span>
