@@ -165,6 +165,12 @@ def test_a_fresh_install_pins_the_newest_stable_release():
     assert asked == [LATEST]
 
 
+def test_a_url_with_a_tag_installs_that_tag_without_asking_github():
+    """A test version can be installed before any stable release exists (GitHub's latest is then a 404)."""
+    with patch.object(modules.urllib.request, "urlopen", side_effect=AssertionError("asked GitHub")):
+        assert asyncio.run(modules._pinned_to_latest_release(f"git+{REPO}@v1.10.0rc1")) == f"git+{REPO}@v1.10.0rc1"
+
+
 def test_uninstalling_a_module_removes_its_flag(module_site):
     config = {"module_test_versions": ["mirrordash-widget", "mirrordash-other"]}
     with patch.object(modules, "load_config", return_value=config), patch.object(modules, "save_config"), \

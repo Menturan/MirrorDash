@@ -229,8 +229,9 @@ def _local_target(package_name: str) -> str:
 
 
 async def _pinned_to_latest_release(package_name: str) -> str:
-    """A GitHub module installs its latest release, pinned (`@tag`): updates compare that tag."""
-    if not (owner_repo := github_owner_repo(package_name)):
+    """A GitHub module installs its latest release, pinned (`@tag`): updates compare that tag. A URL that
+    already names a tag (a test version: GitHub's latest is never one) installs as it is, without asking."""
+    if "@" in package_name or not (owner_repo := github_owner_repo(package_name)):
         return package_name
     owner, repo = owner_repo
 
@@ -252,7 +253,7 @@ async def _pinned_to_latest_release(package_name: str) -> str:
         raise HTTPException(status_code=503, detail="Cannot reach GitHub. Check the mirror's internet connection.")
     if not tag:
         raise HTTPException(status_code=400, detail="Cannot install module: The GitHub repository does not have any official releases.")
-    return package_name if "@" in package_name else f"{package_name}@{tag}"
+    return f"{package_name}@{tag}"
 
 
 # Releases an update refused because they need a newer MirrorDash: {target: (version, message)}. Found only

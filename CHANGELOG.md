@@ -11,6 +11,7 @@ There are two kinds of releases:
 
 ### App
 
+- **A module's test version installs from its GitHub address**: an address that ends in a tag, such as `...git@v1.0.0rc1`, installs that version even when the module has no regular release yet.
 - **A module's update notes are shown**: *Notes* on an update shows what changed in each new version, from the module's GitHub releases.
 - **The settings are easier to use on a phone**: a module's instances are tabs, its name has its own field, and every field, switch, checkbox, slider and button is big enough to tap. An open list item is a page of its own on a phone, with a back row named after the list, and its fields use the full width. A list item is headed by its name, such as an entity's own name, instead of its first choice.
 - **Width and height in exact percent**: a module's width and height go in steps of 1 %, and every slider in the settings has a box to type the exact value.
