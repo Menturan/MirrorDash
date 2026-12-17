@@ -143,7 +143,7 @@ If Matter stops running and doesn't come back (the system restarts it by itself 
 With MQTT the mirror appears in Home Assistant by itself, with nothing to paste into `configuration.yaml`. You need an MQTT broker: the **Mosquitto broker** add-on in Home Assistant is the usual one, with its MQTT integration set up.
 
 1.  **A login for the mirror**: in the Mosquitto add-on's *Configuration*, under `logins`, add one (for example `username: mirrordash` and a long password of its own). Use a login of the add-on, not a Home Assistant user: plain MQTT sends the password unencrypted on your network, and a Home Assistant user's password also opens Home Assistant itself.
-2.  **Connect**: in the mirror's admin page, *Settings* → *MQTT*, type the broker (`homeassistant.local` or Home Assistant's IP address), the user and the password, and **Save and Connect**. The card says *Connected*, and the mirror shows up in Home Assistant under *Settings* → *Devices*.
+2.  **Connect**: in the mirror's admin page, *Settings* → *MQTT*, type the broker (`homeassistant.local` or Home Assistant's IP address), the user and the password, and **Save and Connect**. The card says *Online* (*Test Connection* sends a message through the broker and back), and the mirror shows up in Home Assistant under *Settings* → *Devices*.
 3.  **Choose what Home Assistant may do.** At first it can only look; allow what you need on the card, no more, and save after each change.
 
 Buttons show up as events (single, double, triple, long press) that you can use as automation triggers. Any device logged in to your broker could fake a press or the motion sensor, so don't let them unlock a door or turn an alarm off.
