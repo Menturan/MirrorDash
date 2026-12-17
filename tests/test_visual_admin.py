@@ -506,7 +506,7 @@ def test_module_upgrade_shows_progress(page, server_url):
                                               "vcs_info": {"vcs": "git", "commit_id": "abc", "requested_revision": "v1.0.0"}})
     ep = MagicMock(dist=dist)
     with patch("mirrordash_core.features.modules.service.find_entry_point", return_value=ep), \
-         patch("mirrordash_core.features.modules.service.fetch_json_cached", new_callable=AsyncMock,
+         patch("mirrordash_core.features.modules.releases.fetch_json_cached", new_callable=AsyncMock,
                return_value={"tag_name": "v1.0.1", "body": "Fixes"}), \
          patch("mirrordash_core.features.modules.routes.update_modules", new_callable=AsyncMock):
         navigate_authenticated(page, server_url)

@@ -2390,8 +2390,7 @@ button.mirror-tile-name:focus-visible::after { outline: 2px solid var(--primary)
 .mirror-tile-move { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; margin: 0 -8px -6px; position: relative; z-index: 1; }  /* its own row under the name, above the name's ::after; on a phone's narrow tile the arrows wrap under the menu */
 .mirror-tile-place { flex: 1 1 5.5rem; min-width: 0; margin-right: auto; padding: 2px 4px; border-color: transparent; background: none; color: var(--text-muted); font-size: 0.68rem; }
 .mirror-tile-place:hover, .mirror-tile-place:focus-visible { border-color: var(--card-border); color: var(--text-primary); }
-.mirror-tile-arrow { position: relative; padding: 6px 10px; border: 0; background: none; color: var(--text-muted); font-size: 0.7rem; cursor: pointer; }
-.mirror-tile-arrow::after { content: ""; position: absolute; inset: -10px -2px; }  /* a finger's size (about 34 x 43 px), the compact tile stays; wider would overlap the next arrow */
+.mirror-tile-arrow { padding: 6px 10px; border: 0; background: none; color: var(--text-muted); font-size: 0.7rem; cursor: pointer; }
 .mirror-tile-arrow:hover, .mirror-tile-arrow:focus-visible { color: var(--text-primary); }
 .mirror-tile .switch { position: relative; z-index: 1; transform: scale(0.7); transform-origin: right center; margin: -4px -6px -4px 0; }
 .mirror-tile .switch::after { inset: -20px -10px; }  /* 44 x 44 px after the 0.7 scale */
