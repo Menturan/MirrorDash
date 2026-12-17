@@ -2224,3 +2224,15 @@ def test_a_modules_root_help_reaches_its_settings_header(client):
     with patch("mirrordash_core.features.modules.routes.list_modules", AsyncMock(return_value={"modules": {"mirrordash_photos": mod}})):
         html = client.get("/admin/panels/modules", headers={"X-API-Key": "secret"}).text
     assert 'data-help="Long &lt;b&gt;text&lt;/b&gt;"' in html  # openConfigSheet puts it on the title's info button
+
+
+@patch("mirrordash_core.features.settings.hardware_report.run_command", new_callable=AsyncMock,
+       return_value=(0, "HDMI-A-1 \"x\"\n  Make: Acme\n  Model: M1\n  Serial: S3CR3T\n  Enabled: yes\n", ""))
+def test_hardware_report_opens_the_form_filled_in(_, client):
+    assert client.get("/admin/hardware-report", follow_redirects=False).status_code == 401
+    response = client.get("/admin/hardware-report", headers={"X-API-Key": "secret"}, follow_redirects=False)
+    assert response.status_code == 303
+    location = response.headers["location"]
+    assert location.startswith("https://github.com/Menturan/MirrorDash/discussions/new?category=hardware-reports")
+    assert "screen=Acme+M1" in location and "S3CR3T" not in location
+    assert "From+the+mirror" in location and "on+HDMI-A-1" in location

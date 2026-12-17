@@ -81,6 +81,15 @@
         </div>
         {% endif %}
 
+        <div class="update-section" style="margin-top: 20px;">
+            <h3 style="margin: 0; font-size: 1rem; color: white;">Your hardware</h3>
+            <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 2px 0 8px 0;">
+                Tell the MirrorDash project how it runs on your Pi and screen. The form opens on GitHub filled in with
+                what the mirror knows; nothing is sent until you send it.</p>
+            <a class="btn secondary" href="/admin/hardware-report" target="_blank" rel="noopener">
+                <i class="fab fa-github" aria-hidden="true"></i> Report Your Hardware</a>
+        </div>
+
         <!-- Opt in to pre-releases; saves on change -->
         <form class="form-group" style="margin: 20px 0 0 0;" hx-post="/admin/panels/system/save"
               hx-target="#global-status" hx-swap="innerHTML" hx-trigger="change"
