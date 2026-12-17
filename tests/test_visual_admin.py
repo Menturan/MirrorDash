@@ -330,6 +330,56 @@ def test_admin_configuration_panel(page, server_url):
     page.wait_for_selector("#global-status", state="visible")
     assert "Saved." in page.locator("#global-status").text_content()
 
+def test_a_finger_drags_a_module_by_its_grip(browser, server_url):
+    """On a phone: the candles, a full-width card, dragged onto the row of three small ones land below all of them,
+    and a small one dragged to an empty place in a row stays in that row. A swipe elsewhere on a tile scrolls."""
+    def tile(position, name, width=30):
+        return {"module": "mirrordash_clock", "enabled": True, "position": position, "instance_name": name, "width_percent": width}
+    MOCK_CONFIG["modules"] = {"news": tile("bottom_center", "News", 100), "skollov": tile("bottom_center", "Skollov"),
+                              "ha": tile("bottom_right", "HA"), "hours": tile("bottom_left", "Hours"),
+                              "candles": tile("bottom_center", "Candles", 100), "waste": tile("bottom_left", "Waste")}
+    context = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    page = context.new_page()
+    moves = []
+    page.route("**/admin/panels/modules/move*", lambda route: (moves.append(route.request), route.fulfill(status=204)))
+    navigate_authenticated(page, server_url)
+    page.click("#page-tab-modules")
+    page.locator('[data-instance="skollov"]').wait_for()
+    page.locator('[data-instance="candles"]').evaluate("el => el.scrollIntoView({block: 'center'})")
+    touch = context.new_cdp_session(page)
+
+    def drag(start, end):
+        steps = [{"x": start[0] + (end[0] - start[0]) * i / 8, "y": start[1] + (end[1] - start[1]) * i / 8} for i in range(9)]
+        touch.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [steps[0]]})
+        for point in steps[1:]:
+            touch.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [point]})
+        touch.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+    def at(selector, down=0.5):
+        box = page.locator(selector).bounding_box()
+        return box["x"] + box["width"] / 2, box["y"] + box["height"] * down
+
+    def dropped(module, end):
+        with page.expect_request("**/admin/panels/modules/move*") as move:
+            drag(at(f'[data-instance="{module}"] .mirror-tile-grip'), end)
+        assert f"instance_id={module}" in move.value.url
+        assert page.locator(".dragging, .drop-target, .drop-above, .drop-below").count() == 0
+        return move.value.post_data
+
+    row = '.mirror-row[data-first="skollov"]'
+    assert dropped("candles", at(row, 0.8)) == "position=bottom_center&before=skollov"  # its lower half: below all three
+    assert dropped("candles", at('[data-instance="news"]', 0.2)) == "position=bottom_center&after=news"  # the same place
+    assert dropped("skollov", at('.mirror-row[data-first="waste"] [data-position="bottom_center"]')) == "position=bottom_center&after=waste"
+    assert dropped("ha", at('[data-instance="hours"]', 0.2)) == "position=bottom_left&after=hours"
+
+    name, before = at('[data-instance="skollov"] .mirror-tile-name'), page.evaluate("scrollY")
+    drag(name, (name[0], name[1] - 120))
+    page.wait_for_function(f"scrollY > {before}")
+    page.wait_for_timeout(300)
+    assert len(moves) == 4
+    context.close()
+
+
 def test_admin_logs_panel(page, server_url):
     navigate_authenticated(page, server_url)
     page.wait_for_selector("h1")

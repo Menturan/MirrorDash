@@ -320,6 +320,9 @@ body, html {
     grid-template-columns: 100%;
     width: 100%;
 }
+/* At an anchor as wide as its widest slide, like a card by itself: else a wide card there would stretch it, and its
+   slides would leave the middle or the right edge */
+.region:not(.layer) > .carousel-group-container { width: auto; max-width: 100%; }
 
 .carousel-slide {
     grid-area: 1 / 1 / 2 / 2;

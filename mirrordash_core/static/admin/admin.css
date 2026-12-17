@@ -2311,10 +2311,13 @@ header {
 .mirror-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .mirror-slots--full { grid-template-columns: minmax(0, 1fr); }
 .mirror-slot { display: grid; gap: 6px; align-content: start; min-width: 0; min-height: 46px; border-radius: 8px; }
+/* The bottom positions stack upward on the mirror (style.css #bottom_*: the first in the order is lowest), so here too */
+.mirror-slot[data-position^="bottom_"] { display: flex; flex-direction: column-reverse; }
 .mirror-slot.empty { border: 1px dashed rgba(255, 255, 255, 0.06); }
 .mirror-tile {
     position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);  /* never wider than its slot, however wide the move row would be */
     gap: 6px;
     min-width: 0;
     padding: 8px;
@@ -2339,10 +2342,44 @@ button.mirror-tile-name { cursor: pointer; }
 button.mirror-tile-name::after { content: ""; position: absolute; inset: 0; border-radius: 8px; }  /* the whole tile opens it */
 button.mirror-tile-name:focus-visible { outline: none; }
 button.mirror-tile-name:focus-visible::after { outline: 2px solid var(--primary); outline-offset: 2px; }
-.mirror-tile-move { display: flex; justify-content: flex-end; margin: 0 -8px -6px; position: relative; z-index: 1; }  /* its own row under the name, above the name's ::after */
+.mirror-tile-move { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; margin: 0 -8px -6px; position: relative; z-index: 1; }  /* its own row under the name, above the name's ::after; on a phone's narrow tile the arrows wrap under the menu */
+.mirror-tile-place { flex: 1 1 5.5rem; min-width: 0; margin-right: auto; padding: 2px 4px; border-color: transparent; background: none; color: var(--text-muted); font-size: 0.68rem; }
+.mirror-tile-place:hover, .mirror-tile-place:focus-visible { border-color: var(--card-border); color: var(--text-primary); }
 .mirror-tile-arrow { padding: 6px 10px; border: 0; background: none; color: var(--text-muted); font-size: 0.7rem; cursor: pointer; }
 .mirror-tile-arrow:hover, .mirror-tile-arrow:focus-visible { color: var(--text-primary); }
 .mirror-tile .switch { position: relative; z-index: 1; transform: scale(0.7); transform-origin: right center; margin: -4px -6px -4px 0; }
+/* A tile's marks for core settings off their default (screen_map.py badges); above the name's ::after, so
+   their title shows on hover */
+.mirror-tile-marks { display: flex; flex-wrap: wrap; gap: 4px; position: relative; z-index: 1; }
+.mirror-tile-mark { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); color: var(--text-muted); font-size: 0.65rem; }
+/* A carousel group: one stack, its heading and tiles drawn with the edges of two cards behind them, as its
+   modules take turns in one place. No padding of its own, so its tiles are as wide as the others. */
+.mirror-stack {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    margin: 0 6px 6px 0;
+    border-radius: 8px;
+    box-shadow: 3px 3px 0 -1px #000, 3px 3px 0 0 rgba(255, 255, 255, 0.14), 6px 6px 0 -1px #000, 6px 6px 0 0 rgba(255, 255, 255, 0.08);
+}
+.mirror-stack-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; padding: 2px 2px 0; color: var(--text-muted); font-size: 0.68rem; }
+.mirror-stack-name { min-width: 0; overflow-wrap: anywhere; color: var(--text-secondary); font-weight: 600; }
+/* No text to select in it: a press on the name could start a selection instead of the drag, and the next press
+   would drag that text, not the tile */
+.mirror-tile[draggable="true"] { cursor: grab; -webkit-user-select: none; user-select: none; -webkit-user-drag: element; }
+.mirror-tile.dragging { opacity: 0.4; }
+/* The finger's handle (screen_map_drag.js), only where there is no mouse: a drag from it never scrolls the page */
+.mirror-tile-grip { display: none; }
+@media (pointer: coarse) {
+    .mirror-tile-grip { display: block; flex: none; position: relative; z-index: 1; color: var(--text-muted); font-size: 0.8rem; touch-action: none; -webkit-touch-callout: none; }
+    .mirror-tile-grip + * { margin-right: auto; }  /* the icon stays beside it, the switch at the other end */
+    .mirror-tile .switch { margin-left: -13px; }  /* scaled down, it leaves empty room there: the grip needs it on a narrow tile */
+    .mirror-tile-grip::before { content: ""; position: absolute; inset: -14px -24px -12px -8px; }  /* a finger's size */
+}
+.mirror-slot.drop-target { outline: 1px dashed var(--primary); outline-offset: 2px; }
+/* Where it will land: a line along that edge of a tile or a whole row */
+.drop-above { box-shadow: 0 -3px 0 var(--primary); }
+.drop-below { box-shadow: 0 3px 0 var(--primary); }
 .mirror-tile.off { background: none; border-color: var(--border-color); color: var(--text-muted); }
 .mirror-tile.missing { background: none; border: 1px dashed rgba(245, 158, 11, 0.5); color: var(--text-secondary); }
 .mirror-tile-note { color: var(--text-muted); font-size: 0.68rem; font-weight: 500; }

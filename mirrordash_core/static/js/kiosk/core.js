@@ -46,7 +46,14 @@ function shownSlides(groupContainer) {
     return Array.from(groupContainer.querySelectorAll('.carousel-slide')).filter(slide => slide.getClientRects().length > 0);
 }
 
+// A group's place among the area's cards is that of its first slide
+function placeCarouselGroup(groupContainer) {
+    const order = Math.min(...[...groupContainer.children].map(slide => Number(slide.dataset.order)));
+    if (Number.isInteger(order) && Number(groupContainer.dataset.order) !== order) insertInOrder(groupContainer.parentElement, groupContainer, order);
+}
+
 function updateCarouselGroup(groupContainer) {
+    placeCarouselGroup(groupContainer);
     const slides = shownSlides(groupContainer);
     if (slides.length === 0) {
         if (groupContainer._carouselTimer) {
