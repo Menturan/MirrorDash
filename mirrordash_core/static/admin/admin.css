@@ -226,7 +226,7 @@ textarea {
     border-radius: 10px;
     color: #e4e4e7;
     font-family: var(--mono-family);
-    font-size: 0.875rem;
+    font-size: 16px;
     padding: 14px;
     resize: vertical;
     transition: border-color 0.2s;
@@ -251,8 +251,9 @@ input[type="text"] {
     border-radius: 10px;
     color: white;
     padding: 11px 15px;
+    min-height: 44px;
     font-family: var(--font-family);
-    font-size: 0.9rem;
+    font-size: 16px;  /* iOS Safari zooms into a smaller field on focus */
     outline: none;
     transition: border-color 0.2s;
 }
@@ -277,6 +278,7 @@ input[type="text"]:focus-visible {
     justify-content: center;
     gap: 8px;
     white-space: nowrap;
+    min-height: 44px;
 }
 .btn:active {
     transform: scale(0.97);
@@ -369,6 +371,7 @@ code {
     border: none;
     color: var(--text-muted);
     padding: 10px 16px;
+    min-height: 44px;
     font-size: 0.95rem;
     font-weight: 500;
     cursor: pointer;
@@ -432,8 +435,9 @@ select {
     border-radius: 8px;
     color: white;
     padding: 8px 12px;
+    min-height: 44px;
     font-family: var(--font-family);
-    font-size: 0.875rem;
+    font-size: 16px;
     outline: none;
     cursor: pointer;
     transition: border-color 0.2s;
@@ -447,6 +451,7 @@ select:focus-visible {
     padding: 6px 12px;
     font-size: 0.8rem;
     border-radius: 6px;
+    min-height: 44px;
 }
 
 /* Visual Form Editor Layout */
@@ -514,8 +519,9 @@ select:focus-visible {
     border-radius: 8px;
     color: white;
     padding: 8px 12px;
+    min-height: 44px;
     font-family: var(--font-family);
-    font-size: 0.875rem;
+    font-size: 16px;
     outline: none;
     transition: border-color 0.2s;
 }
@@ -532,6 +538,7 @@ select:focus-visible {
     height: 24px;
     flex-shrink: 0;
 }
+.switch::after { content: ""; position: absolute; inset: -10px -4px; }  /* a finger's size, the look stays */
 
 .switch input {
     opacity: 0;
@@ -668,7 +675,8 @@ input:checked + .slider:before {
     color: var(--text-muted);
     font-size: 1.2rem;
     cursor: pointer;
-    padding: 4px;
+    min-width: 44px;
+    min-height: 44px;
     border-radius: 4px;
     display: flex;
     align-items: center;
@@ -1074,11 +1082,11 @@ input:checked + .slider:before {
 }
 
 .checkbox-label input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
-    accent-color: var(--accent-color);
     cursor: pointer;
 }
+/* Every checkbox but a switch's hidden one: big enough to tap, its row too, white as the only accent */
+input[type="checkbox"]:not(.switch input) { flex: none; width: 22px; height: 22px; accent-color: white; }
+label:not(.switch):has(> input[type="checkbox"]), .checkbox-label { min-height: 44px; display: flex; align-items: center; gap: 10px; }
 
 .backup-drop-zone {
     flex-grow: 1;
@@ -1245,16 +1253,17 @@ input:checked + .slider:before {
 .form-control-range {
     -webkit-appearance: none;
     width: 100%;
-    height: 6px;
-    border-radius: 3px;
-    background: rgba(255, 255, 255, 0.1);
+    height: 44px;  /* the hit area; the track is drawn thin below */
+    background: transparent;
     outline: none;
-    transition: background 0.2s;
 }
+.form-control-range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); }
+.form-control-range::-moz-range-track { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); }
 .form-control-range::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 16px;
-    height: 16px;
+    width: 26px;
+    height: 26px;
+    margin-top: -10px;  /* centred on the 6px track */
     border-radius: 50%;
     background: var(--accent-color);
     cursor: pointer;
@@ -1264,8 +1273,8 @@ input:checked + .slider:before {
     transform: scale(1.15);
 }
 .form-control-range::-moz-range-thumb {
-    width: 16px;
-    height: 16px;
+    width: 26px;
+    height: 26px;
     border: none;
     border-radius: 50%;
     background: var(--accent-color);
@@ -1435,7 +1444,7 @@ input:checked + .slider:before {
 /* The Shared Settings section above the instances: the same box and small uppercase header */
 .shared-box { border: 0; padding: 0; margin: 8px 0 0; min-width: 0; }
 .shared-box[hidden] { display: none; }
-.shared-title { display: block; font-size: 14px; }
+.shared-title { font-size: 14px; }
 .shared-box .field-title { display: none; }  /* the row above already names it */
 .shared-settings-form > .field-description { margin-bottom: 14px; }
 .shared-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
@@ -1459,7 +1468,7 @@ input:checked + .slider:before {
 .form-accordion-body { padding: 12px; border-top: 1px solid var(--border-color); }
 .form-accordion-body > .field-description { font-size: 0.75rem; margin: 0 0 12px 0; line-height: 1.4; }
 .range-row { display: flex; align-items: center; gap: 12px; }
-.range-row input[type=range] { flex: 1; accent-color: white; }
+.range-row input[type=range] { flex: 1; min-width: 0; accent-color: white; }
 textarea.schema-textarea { min-height: 0; resize: vertical; background: #09090b; border: 1px solid #27272a; color: white; padding: 8px; border-radius: 4px; font-family: var(--font-family); }
 
 /* List settings: one line per item that opens to its fields, with colour and icon pickers */
@@ -1488,14 +1497,14 @@ textarea.schema-textarea { min-height: 0; resize: vertical; background: #09090b;
 .array-item-sub { font-size: 0.75rem; color: #71717a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .array-item-sub:empty { display: none; }
 .array-item-tools { display: flex; gap: 4px; flex: none; }
-.array-item-tools .btn { padding: 2px 6px; font-size: 0.75rem; }
+.array-item-tools .btn { padding: 2px 6px; font-size: 0.75rem; min-width: 40px; min-height: 40px; justify-content: center; }  /* three side by side */
 .array-item-card .array-item-fields { padding: 4px 12px 12px 34px; }
 @media (prefers-reduced-motion: reduce) { .array-item-chevron { transition: none; } }
 /* A row's fields are the form's own (forms.py render_array_item), two by two, a little smaller */
-.array-item-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; align-items: start; }
+.array-item-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 16px; align-items: start; }
+@media (min-width: 601px) { .array-item-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .array-item-fields .form-group { margin-bottom: 10px; }
 .array-item-fields :is(label, .field-description) { font-size: 0.8rem; }
-.array-item-fields .form-control { font-size: 0.85rem; padding: 4px 8px; }
 .array-item-fields .schema-checkboxes { flex-flow: row wrap; column-gap: 18px; font-size: 0.85rem; }  /* a row's choices side by side */
 .sub-form-group { margin-bottom: 8px; }  /* the power settings' indented groups (admin_power.html) */
 .sub-form-group > label { font-size: 0.8rem; color: #a1a1aa; display: block; margin-bottom: 4px; }
@@ -1529,23 +1538,23 @@ textarea.schema-textarea { min-height: 0; resize: vertical; background: #09090b;
 /* A setting with show_if (show_if.js): its field stays in the form; hidden while the other field doesn't match */
 .show-if { display: contents; }
 .show-if[hidden] { display: none; }
-/* A form wide in the Settings tab and on /design: two columns, the long ones across */
-.form-accordion-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; align-items: start; }
+/* A form is one column on a phone; wide (the Settings tab, /design) two, the long ones across */
+.form-accordion-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 20px; align-items: start; }
+@media (min-width: 601px) { .form-accordion-body { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .form-accordion-body > :is(.schema-group, .field-description, .form-accordion, .wide), .array-item-fields > :is(.schema-group, .field-description, .form-accordion, .wide) { grid-column: 1 / -1; }
-@media (max-width: 600px) { .form-accordion-body { grid-template-columns: minmax(0, 1fr); } }
 
-/* The instances as chips; the selected one is the name box */
-.sheet-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 16px; }
-.sheet-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: transparent; color: white; font: inherit; font-size: 0.85rem; cursor: pointer; }
-.sheet-chip:hover { border-color: var(--border-hover); }
-.sheet-chip.selected { border-color: var(--primary); background: rgba(255, 255, 255, 0.08); cursor: text; }
-.sheet-chip.selected:focus-within { box-shadow: 0 0 0 2px var(--primary-glow); }
-.sheet-chip .fa-circle-dot, .sheet-chip .fa-pen { font-size: 0.7rem; color: var(--text-muted); }
-.sheet-chip.ghost { border-style: dashed; color: var(--text-muted); }
-.sheet-chip .chip-name { width: auto; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; outline: none; }
-.sheet-chip .chip-name:focus-visible { outline: none; box-shadow: none; }
+/* The instances as tabs, then their name and "On the mirror" in one row; the strip runs to the sheet's edges and scrolls sideways */
+.sheet-tabs { position: relative; display: flex; overflow-x: auto; white-space: nowrap; scrollbar-width: none; margin: 0 -24px; padding: 0 24px; border-bottom: 1px solid var(--border-color);
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+.sheet-tabs::-webkit-scrollbar { display: none; }
+.sheet-tabs button { flex: none; min-height: 48px; padding: 0 14px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-muted); font: inherit; font-size: 0.9rem; cursor: pointer; }
+.sheet-tabs button:is(:hover, :focus-visible) { color: white; }
+.sheet-tabs button:focus-visible { outline: 2px solid white; outline-offset: -4px; }
+.sheet-tabs button[aria-current] { color: white; font-weight: 600; border-bottom-color: white; }
 .chip-off { font-size: 0.7rem; color: var(--text-muted); }
-.chip-switch { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--text-secondary); }
+.sheet-name-row { display: flex; align-items: flex-end; gap: 14px; margin: 14px 0 16px; }
+.sheet-name-row .form-group { flex: 1; min-width: 0; }
+.chip-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 0.8rem; color: var(--text-secondary); }
 .sheet-rows { margin-top: 16px; }
 
 /* A message at its field (sheet_errors.js) */
@@ -1558,7 +1567,7 @@ textarea.schema-textarea { min-height: 0; resize: vertical; background: #09090b;
 .save-status { color: var(--danger); font-size: 0.85rem; }
 .sheet-footer { padding: 16px 0 8px; }
 .sheet-footer-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; }
-.btn-text { padding: 4px 0; border: 0; background: none; font: inherit; font-size: 0.9rem; cursor: pointer; }
+.btn-text { padding: 4px 0; min-height: 44px; border: 0; background: none; font: inherit; font-size: 0.9rem; cursor: pointer; }
 .btn-text.danger { color: var(--danger); }
 .btn-text:hover { text-decoration: underline; }
 .sheet-module-wide { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-color); }
@@ -1796,6 +1805,7 @@ body {
     background: rgba(255, 255, 255, 0.2);
     border: 1px solid rgba(255, 255, 255, 0.4);
     padding: 4px 12px;
+    min-height: 44px;
     border-radius: 6px;
     color: white;
     cursor: pointer;
@@ -2095,7 +2105,8 @@ header {
     color: var(--text-secondary);
     font-size: 1.25rem;
     cursor: pointer;
-    padding: 8px;
+    min-width: 44px;
+    min-height: 44px;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -2459,13 +2470,14 @@ button.mirror-tile-name:focus-visible::after { outline: 2px solid var(--primary)
 
 /* The info button after a title (a schema's "help") and the one popup that shows it (help.js) */
 .field-title-row { display: flex; align-items: center; gap: 6px; }
-.help-btn { background: none; border: 0; padding: 0 2px; font-size: 0.8rem; line-height: 1; color: var(--text-muted); cursor: pointer; }
+.help-btn { position: relative; background: none; border: 0; padding: 0 2px; font-size: 0.8rem; line-height: 1; color: var(--text-muted); cursor: pointer; }
 .help-btn:is(:hover, :focus-visible) { color: white; }
+.help-btn::after, .copy-btn::after, .help-popup-close::after, .reset-link::after { content: ""; position: absolute; inset: -14px; }  /* a finger's size, the look stays */
 /* The "Shared as" row under a switch with a schema "copy_value" (copy_value.js) */
 .copy-row { display: flex; align-items: center; gap: 6px; margin: -6px 0 14px; font-size: 0.75rem; color: var(--text-muted); min-width: 0; grid-column: 1 / -1; }
 .copy-row[hidden] { display: none; }
 .copy-chip { font-family: ui-monospace, monospace; font-size: 0.72rem; color: #e4e4e7; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 6px; padding: 2px 6px; overflow-wrap: anywhere; min-width: 0; }
-.copy-btn { background: none; border: 0; color: var(--text-muted); cursor: pointer; }
+.copy-btn { position: relative; background: none; border: 0; color: var(--text-muted); cursor: pointer; }
 .copy-btn:is(:hover, :focus-visible) { color: white; }
 .help-popup {
     max-width: min(520px, calc(100vw - 32px)); padding: 18px 20px; border-radius: 12px;
@@ -2475,6 +2487,6 @@ button.mirror-tile-name:focus-visible::after { outline: 2px solid var(--primary)
 .help-popup::backdrop { background: rgba(0, 0, 0, 0.45); }
 .help-popup-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
 .help-popup-title { margin: 0; font-size: 0.95rem; color: white; }
-.help-popup-close { background: none; border: 0; padding: 0 2px; color: var(--text-muted); cursor: pointer; }
+.help-popup-close { position: relative; background: none; border: 0; padding: 0 2px; color: var(--text-muted); cursor: pointer; }
 .help-popup-close:is(:hover, :focus-visible) { color: white; }
 .help-popup-text { margin: 0; font-size: 0.85rem; line-height: 1.5; white-space: pre-line; }

@@ -22,7 +22,8 @@ async def get_globals_schema() -> dict:
                 "enum": enum_codes,
                 "enum_titles": enum_titles,
                 "title": "System Language",
-                "description": "System translation language. Note: English is always used as a fallback if translations are missing."
+                "description": "The language on the mirror.",
+                "help": "English is used where a translation is missing."
             },
             "timezone": {
                 "type": "string",
@@ -69,7 +70,8 @@ async def get_globals_schema() -> dict:
                 "enum": list(SCREEN_SCALES),
                 "enum_titles": [f"{scale} %" for scale in SCREEN_SCALES],
                 "title": "Screen Scale",
-                "description": "Makes everything on the mirror larger or smaller, like display scaling on a computer: the modules and the notices at the screen edges. The screen padding stays as set."
+                "description": "Everything on the mirror larger or smaller.",
+                "help": "Like display scaling on a computer: the modules and the notices at the screen edges. The screen padding stays as set."
             },
             "cards_over_photo": {
                 "type": "string",
@@ -77,7 +79,8 @@ async def get_globals_schema() -> dict:
                 "enum": list(CARDS_OVER_PHOTO),
                 "enum_titles": ["See-through, the text shadowed", "A soft dark glow", "Half dark", "Dark, as without a photo"],
                 "title": "Modules Over a Background Photo",
-                "description": "How the modules look while a module (a photo) is in the Background position. Without one, a module's card is always dark, so cards that overlap cover each other."
+                "description": "How modules look over a photo in Background.",
+                "help": "How the modules look while a module (a photo) is in the Background position. Without one, a module's card is always dark, so cards that overlap cover each other."
             },
             "privacy_shows": {
                 "type": "string",
@@ -85,7 +88,8 @@ async def get_globals_schema() -> dict:
                 "enum": ["monogram", "nothing"],
                 "enum_titles": ["The MirrorDash monogram", "Nothing: just the mirror"],
                 "title": "Privacy Mode Without Modules",
-                "description": "What the screen shows in privacy mode when no module is marked Shown in Privacy Mode. Turn privacy mode on below, with the button or from Home Assistant."
+                "description": "What privacy mode shows when no module is marked for it.",
+                "help": "What the screen shows in privacy mode when no module is marked Shown in Privacy Mode. Turn privacy mode on below, with the button or from Home Assistant."
             },
             "safe_margin": {
                 "type": "object",

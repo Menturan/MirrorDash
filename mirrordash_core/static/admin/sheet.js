@@ -1,6 +1,6 @@
 // The module sheet's form (admin_module_config.html) once it is in the page: what the server doesn't know (the
 // module's name, set into the footer's words), the header's position, the summaries; and after a Save the parts
-// that changed (the chips with a new name or position, the Save button of a new one, the footer) are swapped
+// that changed (the tabs and name with a new name or position, the Save button of a new one, the footer) are swapped
 // by themselves, so the open rows and the scroll stay.
 
 function finishSheet(root) {
@@ -11,6 +11,9 @@ function finishSheet(root) {
     const form = document.querySelector('#config-fields-global .module-config-form');
     document.getElementById('profileDesc').textContent = form?.dataset.where || '';
     window.updateSheetSummaries(root);
+    const tabs = root.querySelector('.sheet-tabs');  // the selected tab in view when there are more than fit
+    const tab = tabs?.querySelector('[aria-current]');
+    if (tab) tabs.scrollLeft = tab.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2;
 }
 
 document.body.addEventListener('htmx:afterSwap', (event) => {

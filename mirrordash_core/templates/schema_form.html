@@ -240,7 +240,7 @@
 <div class="wide shared-field">
     <div class="shared-row" data-shared-control="{{ f.id }}" data-shared-value="{{ state.shared_value|tojson if state.shared_value is boolean else state.shared_value }}">
         <div class="shared-notes">
-            <strong class="shared-title">{{ f.schema.title or f.key }}</strong>{{ help_button(f) }}
+            <div class="field-title-row"><strong class="shared-title">{{ f.schema.title or f.key }}</strong>{{ help_button(f) }}</div>
             <p class="field-description shared-note shared-note-linked"{% if state.own %} hidden{% endif %}><i class="fas fa-link"></i> Shared: set in Shared settings above.</p>
             <p class="field-description shared-note shared-note-own"{% if not state.own %} hidden{% endif %}><i class="fas fa-user"></i> Only this instance. The shared value {% if is_secret %}stays as it is.{% else %}is <span class="shared-note-value">{{ shown }}</span>.{% endif %}</p>
         </div>

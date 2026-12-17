@@ -108,10 +108,10 @@
                     <div>
                         <label style="display: flex; gap: 10px; align-items: center; font-size: 0.85rem; color: white;">
                             <input type="hidden" name="display_control[wake][presence]" value="false">
-                            <input type="checkbox" name="display_control[wake][presence]" value="true" {% if wake.presence is not defined or wake.presence %}checked{% endif %} style="width: 18px; height: 18px; flex-shrink: 0;">
+                            <input type="checkbox" name="display_control[wake][presence]" value="true" {% if wake.presence is not defined or wake.presence %}checked{% endif %}>
                             Wake when someone is in front of the mirror
                         </label>
-                        <p class="field-description" style="font-size: 0.75rem; color: {% if presence_sensors %}var(--text-muted){% else %}var(--warning-color){% endif %}; margin: 4px 0 0 26px;">
+                        <p class="field-description" style="font-size: 0.75rem; color: {% if presence_sensors %}var(--text-muted){% else %}var(--warning-color){% endif %}; margin: 4px 0 0 32px;">
                             {% if presence_sensors %}Uses: {{ presence_sensors | join(", ") }}.{% else %}No motion or presence sensor is connected. Add a PIR or mmWave sensor under Hardware → Sensors &amp; Inputs.{% endif %}
                         </p>
                     </div>
@@ -171,10 +171,10 @@
                 <div>
                     <label style="display: flex; gap: 10px; align-items: center; font-size: 0.85rem; color: white;">
                         <input type="hidden" name="display_control[fade][fade_out]" value="false">
-                        <input type="checkbox" name="display_control[fade][fade_out]" value="true" {% if fade.fade_out is not defined or fade.fade_out %}checked{% endif %} style="width: 18px; height: 18px; flex-shrink: 0;">
+                        <input type="checkbox" name="display_control[fade][fade_out]" value="true" {% if fade.fade_out is not defined or fade.fade_out %}checked{% endif %}>
                         Fade the cards out before the screen turns off
                     </label>
-                    <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 4px 0 0 26px;">
+                    <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 4px 0 0 32px;">
                         The screen then turns off after the fade, the same order backwards and a little faster. Turn it off if your screen should go dark at once.
                     </p>
                 </div>
@@ -184,10 +184,10 @@
             <div style="margin-top: 20px;">
                 <label style="display: flex; gap: 10px; align-items: center; font-size: 0.85rem; color: white;">
                     <input type="hidden" name="display_control[cec]" value="false">
-                    <input type="checkbox" name="display_control[cec]" value="true" {% if settings.display_control.cec is not defined or settings.display_control.cec %}checked{% endif %} style="width: 18px; height: 18px; flex-shrink: 0;">
+                    <input type="checkbox" name="display_control[cec]" value="true" {% if settings.display_control.cec is not defined or settings.display_control.cec %}checked{% endif %}>
                     Turn a TV off and on with the screen (HDMI-CEC, experimental)
                 </label>
-                <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 4px 0 0 26px;">
+                <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 4px 0 0 32px;">
                     A TV often only shows "No signal" when the screen turns off; this turns it off for real, as its remote does. A TV showing another input is left alone. Monitors without HDMI-CEC aren't affected. Experimental: not yet tried on many TVs.
                 </p>
             </div>

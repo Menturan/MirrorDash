@@ -5,10 +5,11 @@
 .input-suffix .unit { color: var(--text-secondary, #a1a1aa); font-size: 0.85rem; }
 
 .range-row .input-suffix { flex: none; }
-.range-row .range-number { flex: none; width: 5em; text-align: right; }
+.range-row .range-number { flex: none; width: 5.5em; text-align: right; }
 
 .field-title-row:has(.reset-link) { flex-wrap: wrap; }
 .reset-link {
+    position: relative;
     margin-left: auto;
     padding: 0;
     background: none;

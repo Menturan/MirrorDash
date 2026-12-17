@@ -58,16 +58,11 @@ function sharedSummary(block) {
     slot.replaceChildren(icon, ` ${missing.filter(Boolean).join(', ') || 'Required setting'} missing`);
 }
 
-function sizeChipName(input) {
-    input.size = Math.max(6, (input.value || input.placeholder).length + 1);
-}
-
 window.updateSheetSummaries = function (root = document) {
     root.querySelectorAll('[data-summary]').forEach((row) => {
         if (SUMMARIES[row.dataset.summary]) row.querySelector('.acc-summary').textContent = SUMMARIES[row.dataset.summary](row);
     });
     root.querySelectorAll('[data-shared]').forEach(sharedSummary);
-    root.querySelectorAll('.chip-name').forEach(sizeChipName);
 };
 
 const inSheet = (event) => event.target.closest?.('#config-fields-global .module-config-form');

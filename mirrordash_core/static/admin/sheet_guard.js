@@ -49,10 +49,10 @@ document.body.addEventListener('htmx:afterRequest', (event) => {
     if (event.detail.successful && event.detail.elt === sheetForm()) sheetDirty = false;
 });
 
-// Another instance's chip
+// Another instance's tab
 document.body.addEventListener('htmx:beforeRequest', (event) => {
     const chip = event.detail.elt;
-    if (!chip.matches?.('.sheet-chip[hx-get]') || !sheetDirty) return;
+    if (!chip.matches?.('.sheet-tabs [hx-get]') || !sheetDirty) return;
     event.preventDefault();
     window.sheetGuard(() => htmx.ajax('GET', chip.getAttribute('hx-get'), { target: '#config-fields-global' }));
 });

@@ -1,5 +1,5 @@
 {# One instance's settings in the module's sheet, as the context of routes.py get_module_config_form gives them:
-   the shared block, the instance chips, the module's own fields in one column, then the core's settings in
+   the shared block, the instance tabs and the name, the module's own fields in one column, then the core's settings in
    three folded rows (their one-line summaries are drawn by summary.js), Save, and a footer. A [data-region]
    is swapped by itself after a save (sheet.js). #}
 {% set selected = chips | selectattr("selected") | first %}
@@ -16,30 +16,36 @@
     </details>
     {% endif %}
 
-    <div class="sheet-chips" data-region="chips">
-        {% for chip in chips %}
-        {% if chip.selected %}
-        {# The name is the chip: blank gives the module's own name and a number #}
-        <span class="sheet-chip selected"><i class="fas fa-circle-dot" aria-hidden="true"></i>
-            <input type="text" class="chip-name" name="modules[{{ instance_id }}][instance_name]" value="{{ instance_name }}"
-                   placeholder="{{ chip.title if not instance_name else 'Name' }}" maxlength="40" aria-label="Name of this one">
-            <i class="fas fa-pen" aria-hidden="true"></i></span>
-        {% else %}
-        <button type="button" class="sheet-chip"
-                hx-get="/admin/panels/modules/config/{{ module_name }}?instance_id={{ chip.id }}" hx-target="#config-fields-global">
-            {{ chip.title }}{% if not chip.enabled %} <span class="chip-off">off</span>{% endif %}</button>
-        {% endif %}
-        {% endfor %}
-        {% if not is_new %}
-        <button type="button" class="sheet-chip ghost"
-                hx-get="/admin/panels/modules/config/{{ module_name }}" hx-target="#config-fields-global"><i class="fas fa-plus" aria-hidden="true"></i> Another</button>
-        <label class="chip-switch">On the mirror
-            <span class="switch"><input type="checkbox" {% if selected.enabled %}checked{% endif %} aria-label="{{ instance_title }} on the mirror"
-                   hx-post="{{ toggle_url }}" hx-params="none" hx-trigger="change" hx-swap="none"
-                   hx-on::response-error="this.checked = !this.checked"
-                   hx-on::after-request="if (event.detail.successful) htmx.trigger(document.body, 'refreshModules')">
-            <span class="slider round"></span></span></label>
-        {% endif %}
+    <div data-region="chips">
+        <nav class="sheet-tabs" aria-label="Instances">
+            {% for chip in chips %}
+            {% if chip.selected %}
+            <button type="button" aria-current="true">{{ chip.title }}{% if not chip.enabled %} <span class="chip-off">off</span>{% endif %}</button>
+            {% else %}
+            <button type="button"
+                    hx-get="/admin/panels/modules/config/{{ module_name }}?instance_id={{ chip.id }}" hx-target="#config-fields-global">
+                {{ chip.title }}{% if not chip.enabled %} <span class="chip-off">off</span>{% endif %}</button>
+            {% endif %}
+            {% endfor %}
+            {% if not is_new %}
+            <button type="button"
+                    hx-get="/admin/panels/modules/config/{{ module_name }}" hx-target="#config-fields-global"><i class="fas fa-plus" aria-hidden="true"></i> Another</button>
+            {% endif %}
+        </nav>
+        {# Blank gives the module's own name and a number #}
+        <div class="sheet-name-row">
+            <div class="form-group"><div class="form-label-desc"><label for="instance-name" class="field-title">Name of this one</label></div>
+                <input type="text" id="instance-name" class="form-control" name="modules[{{ instance_id }}][instance_name]" value="{{ instance_name }}"
+                       placeholder="{{ selected.title if not instance_name else 'Name' }}" maxlength="40"></div>
+            {% if not is_new %}
+            <label class="chip-switch">On the mirror
+                <span class="switch"><input type="checkbox" {% if selected.enabled %}checked{% endif %} aria-label="{{ instance_title }} on the mirror"
+                       hx-post="{{ toggle_url }}" hx-params="none" hx-trigger="change" hx-swap="none"
+                       hx-on::response-error="this.checked = !this.checked"
+                       hx-on::after-request="if (event.detail.successful) htmx.trigger(document.body, 'refreshModules')">
+                <span class="slider round"></span></span></label>
+            {% endif %}
+        </div>
     </div>
     {% if is_new %}
     <p class="alert alert--info">A new one on the mirror. Choose where it goes, then select Add to mirror.</p>
