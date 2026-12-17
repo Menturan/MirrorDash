@@ -1,8 +1,9 @@
-name: Hardware report
-description: Tell us how MirrorDash runs on your Raspberry Pi and screen
 title: "[Hardware] "
 labels: ["hardware"]
 body:
+  - type: markdown
+    attributes:
+      value: How MirrorDash runs on your Raspberry Pi and screen, good or bad. Something broken you want fixed? Open an issue as well.
   - type: dropdown
     id: pi
     attributes:
