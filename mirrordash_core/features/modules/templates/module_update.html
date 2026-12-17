@@ -1,6 +1,6 @@
 {# A module has a newer version (routes.check_module_update_route): its badge and buttons, swapped
    in out of band. The version comes from PyPI or a GitHub release, so it is only ever text here.
-   target: what to install (the PyPI name, or git+url@tag); notes: PyPI has release notes; needs: an update
+   target: what to install (the PyPI name, or git+url@tag); notes: the update has release notes to show (GitHub releases, or PyPI's description); needs: an update
    refused it for needing a newer MirrorDash (service.too_new), then it is text and no Upgrade button;
    prerelease: the target is a test version (the module's Test versions switch is on), marked "Test". #}
 <div id="update-badge-{{ module_name }}" hx-swap-oob="true">

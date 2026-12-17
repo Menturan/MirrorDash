@@ -178,3 +178,42 @@ def test_uninstalling_a_module_removes_its_flag(module_site):
 def test_highest_release_ignores_what_it_cannot_use(data, tag):
     release = releases.highest_release(data)
     assert (release["tag_name"] if release else None) == tag
+
+
+def _notes(releases, *, installed="1.0.0", latest="1.2.0", prerelease=False):
+    update = {"target": "git+https://github.com/o/r.git@v1.2.0", "latest_version": latest, "installed": installed,
+              "prerelease": prerelease}
+    ep = SimpleNamespace(name="w", dist=SimpleNamespace(name="mirrordash-w"))
+    with patch.object(routes, "find_entry_point", return_value=ep), \
+         patch.object(routes, "check_module_update", AsyncMock(return_value=update)), \
+         patch.object(routes, "fetch_json_cached", AsyncMock(return_value=releases)):
+        return asyncio.run(routes.get_module_notes("w")).body.decode()
+
+
+def _release(tag, body, prerelease=False):
+    return {"tag_name": tag, "body": body, "prerelease": prerelease, "published_at": "2026-01-15T10:00:00Z"}
+
+
+def test_notes_list_the_newer_releases_newest_first():
+    page = _notes([_release("v1.3.0", "too new"), _release("v1.1.0", "- B"), _release("v1.2.0", "- C"),
+                   _release("v1.0.0", "installed"), _release("v0.9.0", "older")])
+    assert page.index("## v1.2.0 (2026-01-15)") < page.index("## v1.1.0 (2026-01-15)")
+    assert "- B" in page and "- C" in page
+    assert "too new" not in page and "installed" not in page and "older" not in page
+
+
+def test_notes_skip_test_versions_unless_the_offer_is_one():
+    releases = [_release("v1.2.0", "- C"), _release("v1.1.0rc1", "- RC", prerelease=True)]
+    assert "RC" not in _notes(releases)
+    assert "RC" in _notes(releases, prerelease=True)
+
+
+def test_notes_say_so_when_empty_and_drop_the_full_changelog_line():
+    page = _notes([_release("v1.2.0", "- C\n\n**Full Changelog**: https://github.com/o/r/compare/v1.1.0...v1.2.0"),
+                   _release("v1.1.0", "**Full Changelog**: https://github.com/o/r/compare/v1.0.0...v1.1.0")])
+    assert "Full Changelog" not in page and "- C" in page
+    assert page.count("No notes for this version.") == 1
+
+
+def test_notes_say_when_github_does_not_answer():
+    assert "Couldn't fetch the release notes from GitHub. Try again later." in _notes(None)

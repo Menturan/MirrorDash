@@ -2,6 +2,8 @@
 """Which GitHub release of a module an update check offers: the newest stable one, or with the module's
 "Test versions" switch on the highest version of all, pre-releases included (ARCHITECTURE #41)."""
 
+import re
+
 from mirrordash_core.config import version_key
 from mirrordash_core.fetch import answered_at, fetch_json_cached
 
@@ -28,3 +30,21 @@ async def candidate_release(owner: str, repo: str, test_versions: bool, max_age:
     else:
         release = data if isinstance(data, dict) and data.get("tag_name") else None
     return release, answered_at(url)
+
+
+def release_notes(releases: object, installed: str, offered: str, test_versions: bool) -> str | None:
+    """Markdown of the notes of every release after `installed` up to and including `offered`, newest first,
+    each under "## vX.Y.Z (date)"; test versions only with test_versions. None when GitHub's answer isn't a list.
+    The "**Full Changelog**: ..." line GitHub adds is dropped; a release without text says so."""
+    if not isinstance(releases, list):
+        return None
+    shown = [r for r in releases if isinstance(r, dict) and r.get("tag_name") and not r.get("draft")
+             and (test_versions or not r.get("prerelease"))
+             and version_key(installed) < version_key(r["tag_name"].lstrip("v")) <= version_key(offered)]
+    shown.sort(key=lambda r: version_key(r["tag_name"].lstrip("v")), reverse=True)
+    parts = []
+    for release in shown:
+        body = re.sub(r"^\**Full Changelog\**:.*$", "", release.get("body") or "", flags=re.M | re.I).strip()
+        date = f" ({release['published_at'][:10]})" if release.get("published_at") else ""
+        parts.append(f"## {release['tag_name']}{date}\n\n{body or 'No notes for this version.'}")
+    return "\n\n".join(parts)

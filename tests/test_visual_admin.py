@@ -85,7 +85,9 @@ class FakeClock:
 
 
 class FakeCalendar:
-    config_schema = {"title": "Calendar", "properties": {}}
+    config_schema = {"title": "Calendar", "properties": {
+        "calendars": {"type": "array", "title": "Calendars", "items": {"type": "object", "properties": {
+            "name": {"type": "string", "title": "Name"}, "url": {"type": "string", "title": "Address"}}}}}}
 
 
 class FakeHomeAssistant:
@@ -168,8 +170,8 @@ def patch_all_system():
         stack.enter_context(patch("mirrordash_core.features.modules.installed.module_entry_points", lambda: list(FAKE_MODULES)))
         # A real module's schema is a file next to its plugin: the stand-ins give theirs as the class has it
         schemas = {ep.name: ep.load().config_schema for ep in FAKE_MODULES}
-        for m in ("schema", "routes", "service"):
-            stack.enter_context(patch(f"mirrordash_core.features.modules.{m}.get_module_schema",
+        for m in ("modules.schema", "modules.routes", "modules.service", "settings.routes"):
+            stack.enter_context(patch(f"mirrordash_core.features.{m}.get_module_schema",
                                       lambda ep, also_in=None: schemas.get(ep.name) if ep else None))
 
         # Intercept subprocesses in admin_system.py
@@ -611,6 +613,31 @@ def test_save_keeps_the_settings_open_and_only_redraws_what_changed(page, server
     assert "open" in page.locator("#configOverlay").get_attribute("class")
     assert page.locator(".sheet-row[data-summary=placement]").evaluate("row => row.open")
     assert page.locator(".sheet-tabs button").count() == 2  # Clock, + Another
+
+
+def test_an_open_list_item_is_a_page_of_its_own_on_a_phone_only(page, server_url):
+    """Up to 600 px an open item hides the rest of the form (still sent) behind a back row named after the list,
+    with the fields full width; the back button closes it. From 601 px nothing is hidden (list_page.js)."""
+    page.set_viewport_size({"width": 375, "height": 812})
+    open_sheet(page, server_url, "mirrordash_calendar")
+    page.click("#config-fields-global .form-group:has(.item-page-back) > button:has-text('Add')")
+    item = page.locator(".array-item-card").first
+    page.wait_for_selector(".array-item-card.item-page")
+    other = page.locator("#instance-name")
+    field = item.locator("[name$='[name]']")
+    assert other.is_hidden() and page.locator(".sheet-actions button[type=submit]").is_visible()
+    assert other.count() == 1 and field.bounding_box()["width"] >= 300
+    back = page.locator(".item-page-back")
+    assert back.is_visible() and back.text_content().strip() == "Calendars"
+    page.click(".array-item-index-title")  # the heading does not close the page
+    assert item.evaluate("c => c.open") and field.is_visible()
+    back.click()
+    page.wait_for_selector(".array-item-card:not(.item-page)")
+    assert not item.evaluate("c => c.open") and other.is_visible() and back.is_hidden()
+    page.set_viewport_size({"width": 1280, "height": 720})
+    item.locator("summary").click()
+    assert item.evaluate("c => c.open") and other.is_visible() and back.is_hidden()
+    assert not item.evaluate("c => c.classList.contains('item-page')")
 
 
 def test_the_module_settings_come_first_then_the_shared_block_folds_or_opens_on_what_is_missing(page, server_url):

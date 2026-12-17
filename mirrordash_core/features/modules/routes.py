@@ -35,6 +35,7 @@ from mirrordash_core.features.modules.module_files import (
     scripts_allowed,
     site_name,
 )
+from mirrordash_core.features.modules.releases import API, HEADERS, release_notes
 from mirrordash_core.features.modules.schema import get_module_schema
 from mirrordash_core.features.modules.screen_map import WIDE, band_rows, step_past
 from mirrordash_core.features.modules.service import (
@@ -42,6 +43,7 @@ from mirrordash_core.features.modules.service import (
     allow_scripts,
     allow_test_versions,
     check_module_update,
+    github_owner_repo,
     install_module,
     instance_chips,
     list_modules,
@@ -446,24 +448,33 @@ async def check_module_update_route(module_name: str):
 
 @router.get("/panels/modules/notes/{module_name}", dependencies=[Depends(require_api_key)])
 async def get_module_notes(module_name: str):
-    """The module's release notes: its PyPI description."""
+    """What changed in the update the module is offered: the notes of its GitHub releases since the installed
+    one, or for a PyPI module its PyPI description."""
     ep = find_entry_point(module_name)
     if not ep:
         return HTMLResponse(content="Module not found.")
 
     package_name = ep.dist.name if ep.dist else module_name
-
-    pypi_data = await fetch_json_cached(f"https://pypi.org/pypi/{package_name}/json")
-    if not pypi_data:
-        return HTMLResponse(content="Failed to fetch release notes from PyPI.")
-
-    info = pypi_data.get("info", {})
-    description = info.get("description", "No release notes available.")
-    latest_version = info.get("version", "0.0.0")
+    update = await check_module_update(module_name)
+    owner_repo = github_owner_repo(update["target"]) if update else None
+    if owner_repo:
+        if not update["latest_version"]:
+            return HTMLResponse(content="No update to show notes for.")
+        releases = await fetch_json_cached(f"{API}/{owner_repo[0]}/{owner_repo[1]}/releases?per_page=30", headers=HEADERS)
+        description = release_notes(releases, update["installed"], update["latest_version"], update["prerelease"])
+        if description is None:
+            return HTMLResponse(content="Couldn't fetch the release notes from GitHub. Try again later.")
+        summary, latest_version, package_name = module_name, update["latest_version"], update["target"]
+    else:
+        pypi_data = await fetch_json_cached(f"https://pypi.org/pypi/{package_name}/json")
+        if not pypi_data:
+            return HTMLResponse(content="Failed to fetch release notes from PyPI.")
+        info = pypi_data.get("info", {})
+        description = info.get("description", "No release notes available.")
+        summary, latest_version = info.get("summary") or module_name, info.get("version", "0.0.0")
 
     return HTMLResponse(content=templates.get_template("module_notes.html").render(
-        summary=info.get("summary") or module_name, package_name=package_name, latest_version=latest_version,
-        description=description))
+        summary=summary, package_name=package_name, latest_version=latest_version, description=description))
 
 
 def _shown_name(package_name: str) -> str:

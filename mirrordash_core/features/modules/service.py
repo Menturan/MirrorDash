@@ -412,7 +412,7 @@ async def check_module_update(module_name: str, max_age: float = REMOTE_JSON_TTL
     """An installed module (entry point name) against its latest release: GitHub's when it was installed from
     there (PEP 610 direct_url.json), else PyPI's. None when it isn't installed, else {"module_name", "package_name",
     "current_version", "latest_version" (None when up to date or nobody answered), "target" (what update_modules installs),
-    "needs" (the message of a release an update refused for needing a newer MirrorDash, else None), "prerelease" (the target is a test version), "notes" (PyPI has release notes), "checked_at" (when the answer was fetched, seconds since 1970)}."""
+    "needs" (the message of a release an update refused for needing a newer MirrorDash, else None), "prerelease" (the target is a test version), "notes" (the update has release notes to show), "installed" (GitHub modules: the version the notes start after), "checked_at" (when the answer was fetched, seconds since 1970)}."""
     ep = find_entry_point(module_name)
     if not ep:
         return None
@@ -444,7 +444,7 @@ async def check_module_update(module_name: str, max_age: float = REMOTE_JSON_TTL
         # Only ever upwards: on a test version with the switch off, nothing is offered until a newer stable one is out
         installed = max(version_key(current_version), version_key((vcs_info.get("requested_revision") or "").lstrip("v")))
         if not on_latest and version_key(latest_version) > installed:
-            result.update(latest_version=latest_version, target=f"git+{url}@{tag_name}", notes=False,
+            result.update(latest_version=latest_version, target=f"git+{url}@{tag_name}", installed=str(installed),
                           prerelease=bool(release.get("prerelease")))
             result["needs"] = too_new.get(result["target"], (None, None))[1]
         return result

@@ -78,6 +78,7 @@
 {% macro array(f, cards, item_title, add_label) -%}
 {% set container = "array-container-" ~ f.key %}
 <div class="form-group schema-group">{{ label(f, false) }}
+    <button type="button" class="item-page-back"><i class="fas fa-chevron-left" aria-hidden="true"></i> {{ f.title }}</button>
     <div class="array-items-container" id="{{ container }}">{{ cards }}</div>
     <button type="button" class="btn secondary btn-sm" hx-get="/admin/panels/config/add-array-item"
             hx-vals='js:{index: document.querySelectorAll("#{{ container }} .array-item-card").length, name_prefix: {{ f.prefix|tojson }}, array_key: {{ f.key|tojson }}, item_title: {{ item_title|tojson }}, module_name: {{ f.module_name|tojson }}}'

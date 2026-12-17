@@ -1543,6 +1543,27 @@ textarea.schema-textarea { min-height: 0; resize: vertical; background: #09090b;
 @media (min-width: 601px) { .form-accordion-body { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .form-accordion-body > :is(.schema-group, .field-description, .form-accordion, .wide), .array-item-fields > :is(.schema-group, .field-description, .form-accordion, .wide) { grid-column: 1 / -1; }
 
+/* A list item as a page (list_page.js): on a phone the open item fills the form, headed by a back row named after
+   the list. Everything else in the form is hidden, not removed: it is still sent with Save (and the sticky Save bar stays). */
+.item-page-back { display: none; }
+@media (max-width: 600px) {
+    .has-item-page :not(.item-page, .item-page *, :has(.item-page), .item-page-back, .item-page-back *, .sheet-actions, .sheet-actions *) { display: none !important; }
+    .form-group:has(.item-page) > .item-page-back { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0; border: 0; border-bottom: 1px solid var(--border-color); background: none; color: var(--text-secondary); font: inherit; font-size: 0.9rem; text-align: left; cursor: pointer; }
+    .sheet-main .form-group:has(.item-page) > .item-page-back { margin: 0 -24px; padding: 0 24px; width: calc(100% + 48px); }
+    .item-page-back:is(:hover, :focus-visible) { color: white; }
+    .item-page-back:focus-visible { outline: 2px solid white; outline-offset: -4px; }
+    :is(.schema-group, .form-accordion):has(.item-page) { border: 0; padding: 0; margin: 0; background: none; overflow: visible; }
+    .form-accordion:has(.item-page) > .form-accordion-body { padding: 0; border: 0; }
+    .array-items-container:has(> .item-page) { border: 0; border-radius: 0; overflow: visible; margin: 0; }
+    .array-item-card.item-page { border: 0; background: none; }
+    .item-page > .array-item-head { padding: 12px 0; cursor: default; }
+    .item-page > .array-item-head .array-item-chevron { display: none; }
+    .item-page > .array-item-head .array-item-index-title { font-size: 1.1rem; font-weight: 600; }
+    .item-page > .array-item-head .array-item-sub { font-size: 0.8rem; color: var(--text-muted); }
+    .item-page > .array-item-head .array-item-tools .btn { min-width: 44px; min-height: 44px; }
+    .array-item-card.item-page > .array-item-fields { padding: 4px 0 12px; }
+}
+
 /* The instances as tabs, then their name and "On the mirror" in one row; the strip runs to the sheet's edges and scrolls sideways */
 .sheet-tabs { position: relative; display: flex; overflow-x: auto; white-space: nowrap; scrollbar-width: none; margin: 0 -24px; padding: 0 24px; border-bottom: 1px solid var(--border-color);
     mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }

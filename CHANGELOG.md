@@ -11,7 +11,8 @@ There are two kinds of releases:
 
 ### App
 
-- **The settings are easier to use on a phone**: a module's instances are tabs, its name has its own field, and every field, switch, checkbox, slider and button is big enough to tap. A list item's fields sit in one column on a narrow screen.
+- **A module's update notes are shown**: *Notes* on an update shows what changed in each new version, from the module's GitHub releases.
+- **The settings are easier to use on a phone**: a module's instances are tabs, its name has its own field, and every field, switch, checkbox, slider and button is big enough to tap. An open list item is a page of its own on a phone, with a back row named after the list, and its fields use the full width.
 - **Width and height in exact percent**: a module's width and height go in steps of 1 %, and every slider in the settings has a box to type the exact value.
 - **Move a module to another place on the mirror right in the map**: drag a module in the map on the Modules page to another place, or above or below another module; a line shows where it lands. On a phone or tablet, drag it by the dots at its left; the page scrolls along at the edges. A module dropped in an empty place in a row stays in that row, so three small ones fit side by side, and a wide one goes above or below the whole row. Each module also has a *Move to* menu, and the arrows move it one step.
 - **The map on the Modules page shows what the mirror does with each module**: modules that take turns in one place are one stack, with the group's name and how often they switch, and a module shows small marks for a schedule, for being shown in privacy mode and for a size of its own.
