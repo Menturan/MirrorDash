@@ -335,6 +335,11 @@ input[type="text"]:focus-visible {
 .status-msg.success { display: block; color: var(--success-color); background: rgba(160, 255, 186, 0.1); }
 .status-msg.error   { display: block; color: var(--error-color);   background: rgba(248, 113, 113, 0.1); }
 
+/* A connection's state right now, always with the word beside it */
+.status-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--error-color); }
+.status-dot--on { background: var(--success-color); }
+.status-dot--wait { background: var(--warning-color); }
+
 code {
     background: rgba(255, 255, 255, 0.08);
     padding: 2px 6px;

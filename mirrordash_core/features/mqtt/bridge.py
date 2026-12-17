@@ -12,6 +12,7 @@ never one the broker kept (retained) and logged. Topics, under mirrordash/<id>:
                                   cpu_temperature, button)
   enabled/<instance>/state|set    a module instance on or off (control_modules)
   m/<instance>/<name>/state|set   what a module exposes (its config_schema.json's "exposes")
+  test/set                        the admin card's test, sent by the mirror to itself (round_trip)
 
 Instance ids are SAFE_NAME and names SAFE_KEY, so no topic gets a wildcard or another level from them.
 
@@ -56,6 +57,7 @@ logger = logging.getLogger("mirrordash.core.mqtt")
 DISCOVERY = "homeassistant"
 MAX_PACKET = 64 * 1024  # MQTT 5: the broker drops a bigger message before it reaches the mirror
 MAX_QUEUED = 100  # messages waiting to be handled; more are dropped by the client, so a flood can't take memory
+TEST_TIMEOUT = 5  # seconds the test message may take through the broker and back
 COMMAND_RATE = 10  # commands a second, all together; more are dropped
 RETRY_FIRST, RETRY_MAX = 2, 60  # seconds between connection attempts, doubling
 CPU_INTERVAL = 60
@@ -126,6 +128,7 @@ class MqttBridge:
         self._brightness_at = 0.0
         self._enable: dict[str, bool] = {}
         self._enable_at = 0.0
+        self._tests: dict[bytes, asyncio.Future] = {}  # test message on its way -> done when it is back
 
     # The rest of the core
 
@@ -181,6 +184,27 @@ class MqttBridge:
         self._published = {}
         await self.stop()
         return removed
+
+    async def round_trip(self) -> float:
+        """The owner's test: a message through the broker back to the mirror, the way a command comes; the
+        seconds it took. ConnectionError says what is wrong. It proves the broker, the login and the rights to
+        write and read, not that Home Assistant listens on the same broker."""
+        client = self._client
+        if not client:
+            raise ConnectionError(f"No test: MQTT is {self.status}")
+        token, started = secrets.token_hex(8).encode(), time.monotonic()
+        back = self._tests[token] = asyncio.get_running_loop().create_future()
+        try:
+            await client.publish(f"{self._base()}/test/set", token, qos=1, timeout=TEST_TIMEOUT)
+            await asyncio.wait_for(back, TEST_TIMEOUT)
+        except aiomqtt.MqttError as e:
+            raise ConnectionError(f"The test message couldn't be sent: {e}") from None
+        except TimeoutError:
+            raise ConnectionError(f"No answer in {TEST_TIMEOUT} seconds. The broker may not let the mirror's user "
+                                  f"read {self._base()}/+/set.") from None
+        finally:
+            del self._tests[token]
+        return time.monotonic() - started
 
     def module_state(self, instance: str, name, value) -> None:
         """A module instance's value of something it exposes (client.py): published if it is shared and the
@@ -479,6 +503,10 @@ class MqttBridge:
             return
         if retain:  # one the broker kept, delivered again at a reconnect: never carried out
             self._refuse(topic, "a retained command")
+            return
+        if topic == f"{self._base()}/test/set" and (back := self._tests.get(payload)):
+            if not back.done():
+                back.set_result(None)
             return
         now = time.monotonic()
         if len(self._recent_command_times) == COMMAND_RATE and now - self._recent_command_times[0] < 1:

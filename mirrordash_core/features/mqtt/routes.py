@@ -4,8 +4,10 @@ Everything starts as read-only: control of the screen, of which modules run and 
 turned on here, one by one."""
 
 import re
+from html import escape
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import HTMLResponse
 
 from mirrordash_core.admin import events_header, require_api_key, templates
 from mirrordash_core.config import load_config, save_config
@@ -55,6 +57,23 @@ def _mqtt_card(request: Request, message: str = "", kind: str = "success"):
 @router.get("/panels/system/mqtt", dependencies=[Depends(require_api_key)])
 async def get_mqtt_card(request: Request):
     return _mqtt_card(request)
+
+
+@router.get("/panels/system/mqtt/status", dependencies=[Depends(require_api_key)])
+async def get_mqtt_status(request: Request):
+    """Online or not, right now: the card asks every few seconds."""
+    return templates.TemplateResponse(request=request, name="admin_mqtt_status.html",
+                                      context={"cfg": load_config().get("mqtt", {}), "status": mqtt_bridge.status})
+
+
+@router.post("/panels/system/mqtt/test", dependencies=[Depends(require_api_key)])
+async def test_mqtt():
+    """The Test Connection button: what came of sending a message through the broker and back."""
+    try:
+        text, colour = f"The broker answered in {await mqtt_bridge.round_trip() * 1000:.0f} ms.", "success"
+    except ConnectionError as e:
+        text, colour = str(e), "warning"
+    return HTMLResponse(f'<span style="color: var(--{colour}-color);">{escape(text)}</span>')
 
 
 @router.post("/panels/system/mqtt/save", dependencies=[Depends(require_api_key)])

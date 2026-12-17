@@ -270,7 +270,8 @@ async def _teardown_captive_ap() -> None:
 
 async def get_wifi_info() -> dict:
     """The connection the mirror is on: its Wi-Fi (with signal), its Ethernet, or the setup hotspot."""
-    exit_code, output, _ = await run_command("nmcli", "-t", "-f", "active,ssid,signal", "dev", "wifi", timeout=3)
+    # --rescan no: by default nmcli scans first when its list is over 30 s old, which takes longer than the timeout
+    exit_code, output, _ = await run_command("nmcli", "-t", "-f", "active,ssid,signal", "dev", "wifi", "list", "--rescan", "no", timeout=3)
     for line in output.splitlines() if exit_code == 0 else []:
         fields = split_nmcli_terse_line(line)
         if len(fields) >= 3 and fields[0] == "yes" and fields[1]:

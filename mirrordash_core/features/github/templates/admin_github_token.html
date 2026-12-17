@@ -1,0 +1,29 @@
+<!-- GitHub token (Settings tab, in the Developer card): replaced as a whole after every change -->
+<div id="github-token-setting" style="margin-top: 16px;">
+    <label for="github-token" style="font-weight: 500; font-size: 0.9rem; color: white;">GitHub token</label>
+    <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">
+        Optional. Installing modules and checking for updates use GitHub's 60 requests an hour, shared by your whole
+        home network. With a token of your own it is 5000. Make one at github.com → Settings → Developer settings →
+        Fine-grained tokens, without any permissions. It is sent only to GitHub's API, and a backup without a password
+        leaves it out. When it expires, the mirror goes on without it.</p>
+    <p style="font-size: 0.85rem; margin: 8px 0 0;">
+        {% if has_token %}A token saved on {{ saved }}.{% else %}No token.{% endif %}
+        {% if limit %}{{ limit.remaining }} of {{ limit.limit }} requests left until {{ reset }}.{% else %}{{ problem }}{% endif %}
+    </p>
+    <form hx-post="/admin/panels/system/github/save" hx-target="#github-token-setting" hx-swap="outerHTML"
+          style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
+        <span class="pw-field" style="display: block; flex: 1 1 240px;">
+            <input type="password" id="github-token" name="token" class="form-control" autocomplete="off" required maxlength="255"
+                   placeholder="{% if has_token %}A new token{% else %}github_pat_...{% endif %}">
+            <button type="button" class="pw-reveal" data-reveal="github-token" aria-controls="github-token" aria-pressed="false">Show</button>
+        </span>
+        <button type="submit" class="btn primary" hx-disabled-elt="this">Save Token</button>
+        {% if has_token %}
+        <button type="button" class="btn danger" hx-post="/admin/panels/system/github/remove"
+                hx-target="#github-token-setting" hx-swap="outerHTML" hx-disabled-elt="this"
+                hx-confirm="Remove the GitHub token? The mirror goes back to the 60 requests an hour your network shares.">
+            <i class="fas fa-trash-alt" aria-hidden="true"></i> Remove
+        </button>
+        {% endif %}
+    </form>
+</div>

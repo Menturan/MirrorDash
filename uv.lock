@@ -375,7 +375,7 @@ wheels = [
 
 [[package]]
 name = "mirrordash"
-version = "0.21.6rc1"
+version = "0.21.6"
 source = { editable = "." }
 dependencies = [
     { name = "aiomqtt" },

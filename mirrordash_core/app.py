@@ -16,6 +16,7 @@ from mirrordash_core.features.auth import routes as auth
 from mirrordash_core.features.backup import routes as backup
 from mirrordash_core.features.backup import setup_restore
 from mirrordash_core.features.dashboard import routes as dashboard
+from mirrordash_core.features.github import routes as github
 from mirrordash_core.features.hardware import routes as hardware
 from mirrordash_core.features.hardware.inputs import gpio_inputs
 from mirrordash_core.features.kiosk import routes as kiosk
@@ -84,7 +85,7 @@ app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
 app.middleware("http")(wifi.captive_portal_redirect)
 
 for feature in (admin, system_settings, auth, backup, setup_restore, dashboard, hardware, api,
-                kiosk, logs, matter, modules, module_discover, module_files, mqtt, notifications, power, settings, updates, wifi):
+                github, kiosk, logs, matter, modules, module_discover, module_files, mqtt, notifications, power, settings, updates, wifi):
     app.include_router(feature.router)
 app.mount("/api/v1", api_v1.api)
 app.mount("/api/modules", module_routes)

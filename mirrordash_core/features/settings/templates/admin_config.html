@@ -180,11 +180,11 @@
         </button>
     </section>
 
-    <!-- Developer: SSH. The switch saves right away, except turning SSH on: that waits for the
+    <!-- Developer: SSH, developer logging and the GitHub token. The SSH switch saves right away, except turning SSH on: that waits for the
          new password and the button (or Enter), so the answer comes from one clear action. -->
     <section class="card" style="margin-top: 24px;">
         <h2><i class="fas fa-terminal" aria-hidden="true"></i> Developer</h2>
-        <p class="panel-subtitle">Command-line access for working on the mirror from a computer. Leave it off otherwise.</p>
+        <p class="panel-subtitle">For working on the mirror or its modules from a computer. Leave it as it is otherwise.</p>
         <form id="ssh-form" hx-post="/admin/panels/system/save" hx-target="#global-status" hx-swap="innerHTML"
               hx-trigger="change[!waitsForSshPassword(event)], submit" hx-disabled-elt="find button[type=submit]">
             <div class="form-group">
@@ -214,6 +214,8 @@
             </div>
         </form>
         {% include "admin_dev_logging.html" %}
+        <!-- GitHub token: loaded on its own (it asks GitHub) -->
+        <div hx-get="/admin/panels/system/github" hx-trigger="load" hx-swap="outerHTML"></div>
     </section>
 
     {% include "admin_reset.html" %}

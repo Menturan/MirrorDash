@@ -13,7 +13,7 @@ from pathlib import Path
 
 from fastapi import HTTPException
 
-from mirrordash_core import notifications
+from mirrordash_core import github_token, notifications
 from mirrordash_core.config import get_module_dir, load_config, save_config, version_key
 from mirrordash_core.features.modules import guard, trial
 from mirrordash_core.features.modules.client import module_host
@@ -216,14 +216,14 @@ async def _pinned_to_latest_release(package_name: str) -> str:
             f"https://api.github.com/repos/{owner}/{repo}/releases/latest",
             headers={"User-Agent": "MirrorDash/1.0", "Accept": "application/vnd.github.v3+json"},
         )
-        with urllib.request.urlopen(request, timeout=10) as response:
+        with github_token.urlopen(request, timeout=10) as response:
             return json.loads(response.read().decode("utf-8")).get("tag_name")
 
     try:
         tag = await asyncio.to_thread(latest_release_tag)
     except urllib.error.HTTPError as e:
-        if e.code != 404:  # 403/429: the hourly limit of unauthenticated requests
-            raise HTTPException(status_code=503, detail="GitHub isn't answering right now (too many requests). Try again in an hour.")
+        if e.code != 404:  # 403/429: the hourly limit
+            raise HTTPException(status_code=503, detail="GitHub isn't answering right now (too many requests). Try again in an hour, or save a GitHub token under Settings → Developer.")
         tag = None
     except OSError:
         raise HTTPException(status_code=503, detail="Cannot reach GitHub. Check the mirror's internet connection.")
