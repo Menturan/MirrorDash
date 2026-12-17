@@ -34,12 +34,14 @@ def _shareable(config: dict) -> list[dict]:
         find_entry_point,
     )
     from mirrordash_core.features.modules.schema import get_module_schema
+    from mirrordash_core.features.modules.service import instance_title
     found = []
     for instance, cfg in config.get("modules", {}).items():
         if isinstance(cfg, dict) and SAFE_NAME.match(instance):
             ep = find_entry_point(str(cfg.get("module", instance)))
-            if entities := declarations(get_module_schema(ep) if ep else None):
-                found.append({"id": instance, "entities": entities})
+            schema = get_module_schema(ep) if ep else None
+            if entities := declarations(schema):
+                found.append({"id": instance, "title": instance_title(instance, cfg, schema), "entities": entities})
     return found
 
 

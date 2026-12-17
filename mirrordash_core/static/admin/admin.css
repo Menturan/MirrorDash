@@ -1088,6 +1088,15 @@ input:checked + .slider:before {
 input[type="checkbox"]:not(.switch input) { flex: none; width: 22px; height: 22px; accent-color: white; }
 label:not(.switch):has(> input[type="checkbox"]), .checkbox-label { min-height: 44px; display: flex; align-items: center; gap: 10px; }
 
+/* MQTT card, "What modules share": a block per module instance; its control choices show only while it is shared */
+.share-module { border-top: 1px solid var(--card-border); padding: 12px 0 4px; }
+.share-module h4 { font-size: 0.9rem; font-weight: 600; color: white; margin: 0; }
+.share-module label { font-size: 0.85rem; }
+.share-module .share-entities { margin: -6px 0 4px 32px; }
+.share-controls { margin-left: 32px; }
+.share-controls .sub { font-size: 0.75rem; color: var(--text-muted); margin: 4px 0 0 0; }
+.share-module:not(:has(.share-toggle:checked)) .share-controls { display: none; }
+
 .backup-drop-zone {
     flex-grow: 1;
     display: flex;

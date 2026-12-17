@@ -50,21 +50,29 @@
 
         {% if modules %}
         <h3 style="font-size: 0.95rem; margin: 18px 0 6px 0;">What modules share</h3>
+        <p class="field-description" style="margin: 0 0 8px 0;">What each module shows in Home Assistant, and what it may change.</p>
         {% for module in modules %}
         {% set choice = choices.get(module.id, {}) %}
-        <div style="border-top: 1px solid var(--card-border); padding: 8px 0;">
-            <label style="display: flex; gap: 8px; align-items: center; font-size: 0.85rem; color: white;">
-                <input type="checkbox" name="share[{{ module.id }}]" {% if choice.share %}checked{% endif %}> {{ module.id }}: show in Home Assistant
+        {% set controllable = module.entities.items() | selectattr("1.control") | list %}
+        <div class="share-module">
+            <h4>{{ module.title }}</h4>
+            <label>
+                <input type="checkbox" class="share-toggle" name="share[{{ module.id }}]" {% if choice.share %}checked{% endif %}> Show in Home Assistant
             </label>
-            <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 4px 0 0 26px;">
-                {% for name, entity in module.entities.items() %}{{ entity.title }}{% if not loop.last %}, {% endif %}{% endfor %}
-            </p>
-            {% for name, entity in module.entities.items() if entity.control %}
-            <label style="display: flex; gap: 8px; align-items: center; font-size: 0.85rem; margin: 4px 0 0 26px;">
-                <input type="checkbox" name="control[{{ module.id }}]" value="{{ name }}" {% if name in (choice.control or []) %}checked{% endif %}>
-                Let Home Assistant control: {{ entity.title }}{% if entity.url %} (a web address it plays or shows){% endif %}
-            </label>
-            {% endfor %}
+            {% if module.entities | length > 1 %}
+            <p class="field-description share-entities">{% for name, entity in module.entities.items() %}{{ entity.title }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+            {% endif %}
+            {% if controllable %}
+            <div class="share-controls">
+                {% if module.entities | length > 1 %}<p class="sub">Home Assistant may control</p>{% endif %}
+                {% for name, entity in controllable %}
+                <label>
+                    <input type="checkbox" name="control[{{ module.id }}]" value="{{ name }}" {% if name in (choice.control or []) %}checked{% endif %}>
+                    {% if module.entities | length == 1 %}Let Home Assistant control it{% else %}{{ entity.title }}{% if entity.url %} (a web address it plays){% endif %}{% endif %}
+                </label>
+                {% endfor %}
+            </div>
+            {% endif %}
         </div>
         {% endfor %}
         {% endif %}

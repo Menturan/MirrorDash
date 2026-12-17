@@ -384,3 +384,25 @@ def test_the_card_shows_the_status_and_the_tests_answer():
         assert "answered in 12 ms" in client.post("/admin/panels/system/mqtt/test").text
         bridge.round_trip = AsyncMock(side_effect=ConnectionError("<i>no"))
         assert "&lt;i&gt;no" in client.post("/admin/panels/system/mqtt/test").text
+
+
+def test_what_modules_share_is_headed_by_the_instances_title():
+    from fastapi.testclient import TestClient
+
+    from mirrordash_core.admin import require_api_key
+    from mirrordash_core.app import app
+    from mirrordash_core.features.mqtt import routes
+    schemas = {"one": {"exposes": {"go": {"type": "button", "title": "Go"}, "stop": {"type": "switch", "title": "Stop", "control": True}}},
+               "two": {"exposes": {"s": {"type": "switch", "title": "Sw", "control": True}}}}
+    config = {"modules": {"mirrordash-heads-up": {"module": "one"}, "other": {"module": "two"}}}
+    app.dependency_overrides[require_api_key] = lambda: None
+    try:
+        with patch.object(routes, "load_config", return_value=config), \
+             patch("mirrordash_core.features.modules.module_files.find_entry_point", side_effect=lambda name: name), \
+             patch("mirrordash_core.features.modules.schema.get_module_schema", side_effect=lambda ep: schemas[ep]):
+            card = TestClient(app).get("/admin/panels/system/mqtt").text
+    finally:
+        app.dependency_overrides.clear()
+    assert "<h4>Heads Up</h4>" in card and "mirrordash-heads-up:" not in card
+    assert card.count("Let Home Assistant control it") == 1  # only the one-entity module; the other lists its entities
+    assert "Home Assistant may control" in card
