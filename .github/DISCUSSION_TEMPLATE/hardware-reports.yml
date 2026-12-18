@@ -8,7 +8,10 @@ body:
     id: pi
     attributes:
       label: Raspberry Pi
+      # A dropdown starts on its first option, and a link can't fill one in (Report your hardware): an empty first
+      # choice makes the owner pick instead of sending a Pi 3 B or HDMI they don't have.
       options:
+        - – choose –
         - Raspberry Pi 3 B
         - Raspberry Pi 3 B+
         - Raspberry Pi 4
@@ -33,6 +36,7 @@ body:
     attributes:
       label: Connection
       options:
+        - – choose –
         - HDMI
         - Official 7" touchscreen (DSI)
         - Other DSI screen
