@@ -7,7 +7,7 @@ import logging
 import re
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 
 from mirrordash_core.admin import (
     events_header,
@@ -34,6 +34,7 @@ from mirrordash_core.features.settings.dev_logging import (
     set_dev_logging,
 )
 from mirrordash_core.features.settings.globals_schema import get_globals_schema
+from mirrordash_core.features.settings.hardware_report import report_url
 from mirrordash_core.features.settings.ssh import get_ssh_status
 from mirrordash_core.features.updates.service import format_build
 from mirrordash_core.forms import cast_values_by_schema, read_form
@@ -81,6 +82,12 @@ async def get_panel_config(request: Request):
             **dev_logging_context(),
         }
     )
+
+
+@router.get("/hardware-report", dependencies=[Depends(require_api_key)])
+async def hardware_report():
+    """The project's hardware report on GitHub, filled in with this mirror's Pi, RAM, screen and versions."""
+    return RedirectResponse(await report_url(), status_code=303)
 
 
 # --- Developer logging (dev_logging.py): its own small form, re-rendered after every change ---
