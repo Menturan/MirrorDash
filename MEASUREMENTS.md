@@ -174,3 +174,11 @@ Behind ARCHITECTURE #12 and #58 (2026-11-08 to 11; the scripts are in `scripts/s
 - **Under Debian's systemd in a container.** With `nofail` and a device slow to appear, hydrate started 3.6 s before `storage.mount` ended without `After=storage.mount`, right after it with. `systemd-fsck` on a FAT left dirty ran `fsck.fat -a` and left it clean.
 - **Unit tests:** `tests/test_hydrate.py` (a partition e2fsck gave up on is made anew with its backups and a `storage-rebuilt` log; one it fixed never is; `storage-rescue` on an ext4 image with its first superblock zeroed), `tests/test_api_backup.py` (weekly, unchanged, pruned, secrets, no download, restore), `tests/test_notifications.py` (told on the first look of the start that rebuilt it only), `tests/test_audit_image.py` (cmdline.txt written in place, never without `root=`), `tests/test_gpio_helper.py` (the block keeps its size, config.txt written in place), `tests/test_ab_updates.py` (the new slot keeps or pads its block), `tests/test_visual_admin.py` (the row in Chromium).
 - **Not checked:** a physical Pi with a real SD card (a real power cut, a card that loses blocks, the firmware's own FAT reading). The fixed image's rescue before `-y` followed by a rebuild in a whole emulated start: with the same damage `-y` repaired the partition both times, as how a superblock copy's descriptors have gone stale depends on the partition's past, so that path is shown on the one partition that produced it (offline) and in `check.sh`, not in a start.
+
+## HDMI-CEC
+
+Behind ARCHITECTURE #55 (2026-11-06, a Pi 3B).
+
+- **The adapter with the output off.** The CEC adapter keeps its address and sends with the HDMI output off, by `wlr-randr --off` and by `wlopm --off` alike.
+- **A monitor without CEC.** The monitor there (Samsung S24D300) has no CEC, so the poll of the TV goes unanswered and a screen change waits 0.7 s for it; nothing else is sent.
+- **Not checked:** a TV. The active-source and power-status answers are parsed as cec-ctl prints them, not as seen from one.

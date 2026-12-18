@@ -1857,7 +1857,7 @@ def test_a_packages_own_text_is_never_markup_in_the_admin_page():
     for page in (notes, badge):
         assert "<script>" not in page and "</textarea><" not in page
     assert notes.count("&lt;script&gt;") == 2  # the title (summary) and the notes themselves
-    assert "renderNotesMarkdown" not in notes  # rendered by admin.js after the swap, not by a <script> (rule 8c)
+    assert "renderNotesMarkdown" not in notes  # rendered by admin.js after the swap, not by a <script> (coding rule 5c)
     assert 'hx-vals=\'{"package_name": "mirrordash-x"}\'' in badge and "Notes" in badge
 
 

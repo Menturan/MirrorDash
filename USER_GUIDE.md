@@ -85,12 +85,10 @@ The order of the map is the order on the mirror, one for the whole of top, middl
 
 ## 4. When the screen is on
 
-The Power tab chooses *Always on*, *On a schedule* or *Off until woken*. Outside the schedule, and in *Off until woken*, the screen can still be woken for a while by someone in front of the mirror (with a motion or presence sensor), a button press set to *Wake the screen*, **Turn on**, a home app over Matter, or Home Assistant (see [6](#6-smart-home-matter-the-api-and-home-assistant)).
+Outside the schedule, and in *Off until woken* (Power tab), the screen can still be woken for a while by someone in front of the mirror (with a motion or presence sensor), a button press set to *Wake the screen*, **Turn on**, a home app over Matter, or Home Assistant (see [6](#6-smart-home-matter-the-api-and-home-assistant)).
 
 *   Turning the screen off by hand keeps it off until something wakes it again or the schedule starts.
 *   While the screen is off, the modules don't fetch new data (saving API calls). When it comes back on, those whose update was due fetch it right away.
-
-Use **Shut down** (Power tab) before unplugging the mirror. To start it again, unplug the power and plug it back in, or use a button on GPIO 3 (see the *Hardware* tab).
 
 ---
 
@@ -113,7 +111,6 @@ Apple Home and Google Home need a home hub for Matter: a HomePod or Apple TV for
 
 1. In the admin page, *Settings* → *Matter*, turn on **Show in home apps**. After a few seconds the card shows a QR code and an 11-digit code.
 2. In your home app, add a device (Apple Home: *+* → *Add Accessory*) and scan the QR code, or type the code. The phone has to be on the same network as the mirror; no Bluetooth is needed.
-3. The app warns that the device isn't certified (certification costs far more than a hobby project has). Choose **Add Anyway**.
 
 <details>
 <summary>Google Home: one-time developer console setup</summary>
@@ -158,9 +155,7 @@ Don't add `use_username_as_clientid` to the Mosquitto add-on's `customize` folde
 
 ### The API
 
-Other systems can read the mirror's status and sensors, turn its screen on and off and set its brightness. They need a token: in the admin page, *Settings* → *API* → **Create**. Every call is described, and can be tried with your token, at `http://mirrordash.local/api/v1/docs`.
-
-Every call needs the header `Authorization: Bearer <token>`. `POST /admin/screen` takes the same body as `POST /api/v1/screen` without a token; it is only kept for older automations.
+Other systems, like Home Assistant, can read the mirror's status and sensors and control its screen through the API on *Settings* → *API*. `POST /admin/screen` takes the same body as `POST /api/v1/screen` without a token; it is only kept for older automations.
 
 ### Home Assistant
 
@@ -259,14 +254,14 @@ template:
 
 ## 7. Updates and backups
 
-*   **Automatic updates** run between 03:30 and 04:30, one a night: the system first, MirrorDash the next night, and the modules once both are up to date.
+*   **Automatic updates** run between 03:30 and 04:30, one a night: the system first, MirrorDash the next night, then the modules if *Update modules automatically* is on.
 *   **A backup** (Backup tab) made with a password sets up a new card on the Wi-Fi setup page (section 1). A backup that was damaged, changed or made by an older MirrorDash is refused before anything is restored, and the mirror says so.
 *   **Automatic backups** can't be downloaded and are not encrypted. If the storage partition is ever damaged beyond repair, they are what brings your mirror back (section 8). For a copy somewhere else, make a backup yourself and download it.
 
 <details>
 <summary>What happens when an automatic update fails</summary>
 
-A system version that didn't start properly, or a new version of MirrorDash or of a module that doesn't install or start, is tried again on the next nights, three times in all. Then it waits until you install it on the card or a newer version comes. A module that doesn't work holds back no other. A MirrorDash that some of your modules don't work with waits until you choose on the card. A module update that makes the module or the screen crash in its first minutes is undone by itself: the version before comes back, and the bell says so.
+A system version that didn't start properly, or a new version of MirrorDash or of a module that doesn't install or start, is tried again on later nights and then waits until you install it on the card or a newer version comes. A module that doesn't work holds back no other. A MirrorDash that some of your modules don't work with waits until you choose on the card. A module update that makes the module or the screen crash in its first minutes is undone by itself: the version before comes back, and the bell says so.
 
 </details>
 
@@ -333,6 +328,6 @@ To give the mirror away or start over, use *Reset mirror* at the bottom of the S
 <details>
 <summary>How it works</summary>
 
-The system part of the SD card is read-only: everything written there during use is gone at the next start, so the system can't wear out or slowly break. There are two copies of it: a system update is written to the one that isn't running, and the mirror keeps the old one until the new one has started properly. Your settings, modules and Wi-Fi are kept on a separate storage partition. That is the part a sudden power cut can damage, which is why you should use **Shut down** before unplugging. Every file there is written so a power cut leaves the old or the new version, and the partition is checked and repaired at each start. What no mirror survives is a card that dies or that loses blocks in its system part: then the card has to be flashed again, so keep a downloaded backup. The system log stays in memory, so nothing is written to the card all day; only a failed update leaves a log behind, unless *Developer logging* is on.
+The system part of the SD card is read-only: everything written there during use is gone at the next start, so the system can't wear out or slowly break. There are two copies of it: a system update is written to the one that isn't running, and the mirror keeps the old one until the new one has started properly. Your settings, modules and Wi-Fi are kept on a separate storage partition. That is the part a sudden power cut can damage, which is why you should use **Shut down** before unplugging. Every file there is written so a power cut leaves the old or the new version, and the partition is checked and repaired at each start. What no mirror survives is a card that dies or that loses blocks in its system part: then the card has to be flashed again, so keep a downloaded backup. The system log stays in memory, so nothing is written to the card all day; only a failure leaves a log behind, unless *Developer logging* is on.
 
 </details>

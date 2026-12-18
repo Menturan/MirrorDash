@@ -1,4 +1,4 @@
-"""Coding rule 8d (every password field has Show/Hide) and the SSH card's answer."""
+"""Coding rule 5d (every password field has Show/Hide) and the SSH card's answer."""
 import re
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch

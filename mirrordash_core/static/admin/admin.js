@@ -768,7 +768,7 @@ function renderNotesMarkdown() {
         targetEl.replaceChildren(pre);
     }
 }
-// The notes arrive as HTML without a <script> (rule 8c): render them once they are in the modal
+// The notes arrive as HTML without a <script> (coding rule 5c): render them once they are in the modal
 document.body.addEventListener('htmx:afterSettle', (e) => {
     if (e.target.id === 'notes-modal-content-container') renderNotesMarkdown();
 });
