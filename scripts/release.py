@@ -241,6 +241,27 @@ def watch(workflow, sha, since):
     return run_id
 
 
+def wait_for_index(version, timeout=600):
+    """Wait until PyPI's simple index, the one uv installs from, lists the version. Its JSON API (the mirror's
+    update check) shows a new version first; a mirror that installed in between got "no version of
+    mirrordash==X" (2026-12-18, 51 s after the upload)."""
+    if DRY:
+        print(f"  [dry run] wait until pypi.org/simple lists mirrordash {version}")
+        return
+    request = urllib.request.Request("https://pypi.org/simple/mirrordash/",
+                                     headers={"Accept": "application/vnd.pypi.simple.v1+json", "Cache-Control": "no-cache"})
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            with urllib.request.urlopen(request, timeout=30) as answer:
+                if version in json.load(answer).get("versions", []):
+                    return
+        except OSError:
+            pass
+        time.sleep(10)
+    die(f"PyPI's simple index still doesn't list {version} after {timeout // 60} minutes; mirrors can't install it yet")
+
+
 def now():
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -390,6 +411,7 @@ def release_app(test):
     run("gh", "release", "create", tag, "--target", sha, "--title", tag, "--notes", notes,
         *(["--prerelease"] if test else []), change=True)
     watch("publish.yml", sha, started)
+    wait_for_index(version)
     print(f"\n  {tag} is on PyPI.")
     if test:
         print("  On your test mirror: turn on Settings → Test versions, then Check for Updates.")
