@@ -9,6 +9,8 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
+## [0.23.1] - 2026-12-18
+
 ### App
 
 - **Notes on a mirror many versions behind** end with a link to all of MirrorDash's releases on GitHub, for the versions the list doesn't reach back to. Links in any update's notes open in a new tab.
