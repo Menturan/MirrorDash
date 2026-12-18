@@ -9,6 +9,8 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
+## [0.22.1] - 2026-12-18
+
 ### App
 
 - **Tell the project how MirrorDash runs on your hardware in a few clicks**: *Report your hardware* under *Settings → Updates* opens the hardware report on GitHub with your Pi, its RAM, the screen and the versions filled in, and a list of what the mirror measures (power, temperature, the screen's mode, the network, never its name) to add to. You pick the rest and send it; the mirror sends nothing itself.
