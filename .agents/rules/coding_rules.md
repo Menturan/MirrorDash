@@ -24,7 +24,7 @@
 
 3. **Strict sudo allow-list.** Debian Trixie has no passwordless sudo by default. Every `sudo` call the app makes is listed in `scripts/image/rootfs/etc/sudoers.d/` (`/etc/sudoers.d/` on the mirror). Never add a `sudo` command without adding it there.
 
-Rules for module code (`self.fetch_json`, `CancelledError`, config fallback order) are in the SDK's `MODULE_AGENTS.md`, not here.
+Rules for module code (`self.fetch_json`, `CancelledError`, `config.get` with a default) are in the SDK's `MODULE_AGENTS.md`, not here.
 
 ## Frontend
 

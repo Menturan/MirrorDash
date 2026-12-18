@@ -19,7 +19,7 @@ Both are made with one script, `scripts/release.py`, and every real release is s
 | Both | First the app (**1** → **2**), then the image (**3** → **4**). |
 
 The SDK (`mirrordash-sdk`) and modules are released from their own repositories: the SDK with its own
-`scripts/release.py`, modules with `mirrordash-sdk release` (see the SDK's [MODULE_GUIDE](https://github.com/Menturan/MirrorDash-sdk/blob/master/MODULE_GUIDE.md#11-sharing-your-module)). A module version like `1.10.0rc1` is a GitHub pre-release, offered only to mirrors that switched *Test versions* on for that module.
+`scripts/release.py`, modules with `mirrordash-sdk release` (see the SDK's [MODULE_GUIDE](https://github.com/Menturan/mirrordash-sdk/blob/master/MODULE_GUIDE.md#11-sharing-your-module)). A module version like `1.10.0rc1` is a GitHub pre-release, offered only to mirrors that switched *Test versions* on for that module.
 
 ## Before your first release (once)
 
