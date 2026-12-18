@@ -26,6 +26,7 @@
             hx-confirm="Install the system update {{ bundle.tag }}? It takes 10-30 minutes and the mirror restarts. If the new system doesn't work, the mirror goes back to the current one by itself.">
         Install system update
     </button>
+    {% with kind="os" %}{% include "update_notes_button.html" %}{% endwith %}
 </div>
 {% else %}
 <p class="muted update-result">The system is up to date (build {{ installed }}).</p>

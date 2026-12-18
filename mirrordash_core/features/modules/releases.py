@@ -42,9 +42,14 @@ def release_notes(releases: object, installed: str, offered: str, test_versions:
              and (test_versions or not r.get("prerelease"))
              and version_key(installed) < version_key(r["tag_name"].lstrip("v")) <= version_key(offered)]
     shown.sort(key=lambda r: version_key(r["tag_name"].lstrip("v")), reverse=True)
-    parts = []
-    for release in shown:
-        body = re.sub(r"^\**Full Changelog\**:.*$", "", release.get("body") or "", flags=re.M | re.I).strip()
-        date = f" ({release['published_at'][:10]})" if release.get("published_at") else ""
-        parts.append(f"## {release['tag_name']}{date}\n\n{body or 'No notes for this version.'}")
-    return "\n\n".join(parts)
+    return "\n\n".join(release_section(release) for release in shown)
+
+
+def release_section(release: dict, drop: str = "") -> str:
+    """One release as "## vX.Y.Z (date)" and its text, without GitHub's Full Changelog line and any line
+    matching the regex `drop`."""
+    body = re.sub(r"^\**Full Changelog\**:.*$", "", release.get("body") or "", flags=re.M | re.I)
+    if drop:
+        body = re.sub(drop, "", body, flags=re.M)
+    date = f" ({release['published_at'][:10]})" if release.get("published_at") else ""
+    return f"## {release['tag_name']}{date}\n\n{body.strip() or 'No notes for this version.'}"

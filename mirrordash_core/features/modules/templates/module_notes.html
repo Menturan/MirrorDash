@@ -1,4 +1,5 @@
-{# A module's release notes from its GitHub releases (or PyPI's description), in the notes modal (routes.get_module_notes). The text is the
+{# (No package_name: MirrorDash's or the system's notes, with only Close, see updates/routes.py.)
+   A module's release notes from its GitHub releases (or PyPI's description), in the notes modal (routes.get_module_notes). The text is the
    module author's, so it goes in as text; admin.js renders it as sanitised Markdown after the swap. #}
 <header class="modal-header">
     <div>
@@ -14,6 +15,7 @@
     <div id="notes-rendered-content">Rendering…</div>
 </div>
 <footer class="modal-footer">
+    {% if package_name %}
     <button id="modal-update-btn" class="btn primary"
             hx-post="/admin/panels/modules/upgrade"
             hx-vals='{{ {"package_name": package_name} | tojson }}'
@@ -22,5 +24,6 @@
             onclick="closeReleaseNotesModal()">
         <i class="fas fa-arrow-alt-circle-up"></i> Update
     </button>
+    {% endif %}
     <button class="btn secondary" onclick="closeReleaseNotesModal()">Close</button>
 </footer>

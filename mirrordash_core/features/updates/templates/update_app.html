@@ -11,6 +11,7 @@
     {% if system_first %}
     <p class="muted">There is a system update too: install that first, then this one.</p>
     <button type="button" class="btn primary btn-sm" disabled>Install the system update first</button>
+    {% with kind="app" %}{% include "update_notes_button.html" %}{% endwith %}
     {% elif blocked %}
     <p>v{{ latest }} needs Python {{ blocked.python }}. These modules don't work with it yet:</p>
     <ul>
@@ -24,6 +25,7 @@
             hx-confirm="Install MirrorDash v{{ latest }} and turn off {{ blocked.modules | join(', ') }}?">
         Install anyway
     </button>
+    {% with kind="app" %}{% include "update_notes_button.html" %}{% endwith %}
     {% else %}
     {% if data.needs_python %}
     <p class="muted">It needs Python {{ data.needs_python }}: the mirror installs it and first checks that every module works with it.</p>
@@ -34,6 +36,7 @@
             hx-confirm="Install MirrorDash v{{ latest }}? It takes a minute or two, and MirrorDash restarts afterwards.">
         Install MirrorDash v{{ latest }}
     </button>
+    {% with kind="app" %}{% include "update_notes_button.html" %}{% endwith %}
     {% endif %}
 </div>
 {% endif %}

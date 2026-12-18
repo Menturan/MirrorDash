@@ -21,15 +21,19 @@ from mirrordash_core.features.backup.automatic import automatic_backup
 from mirrordash_core.features.modules.service import module_title
 from mirrordash_core.features.updates.catch_up import note_round
 from mirrordash_core.features.updates.known import known_updates
+from mirrordash_core.features.updates.notes import app_notes, os_notes
 from mirrordash_core.features.updates.service import (
+    RELEASES_URL,
     auto_update,
     check_os_update,
     format_build,
     incompatible,
+    prerelease_enabled,
     rebuild_venv,
     update_core,
     update_os,
 )
+from mirrordash_core.fetch import fetch_json_cached
 from mirrordash_core.host import run_in_background, run_restart
 
 logger = logging.getLogger("mirrordash.core.updates")
@@ -64,6 +68,31 @@ async def get_system_update_check(force: bool = False):
     content += f'<div id="modules-update-result" hx-swap-oob="innerHTML">{modules_html}</div>'
     content += f'<span id="update-checked-at" hx-swap-oob="innerHTML">Last checked {_clock(checked)}</span>'
     return HTMLResponse(content=content)
+
+
+@router.get("/panels/system/notes/{kind}", dependencies=[Depends(require_api_key)])
+async def get_update_notes(kind: str):
+    """What changed in the update the Updates card offers (kind: app or os), in the notes modal: the notes of
+    the GitHub releases between the installed version and the offered one. The page is the one the system
+    update check reads, so the notes normally cost no new request to GitHub."""
+    if kind not in ("app", "os"):
+        raise HTTPException(status_code=404, detail="Unknown kind of update")
+    update = (await known_updates())["core" if kind == "app" else "os"]
+    if isinstance(update, BaseException) or not update.get("update_available"):
+        return HTMLResponse(content="No update to show notes for.")
+    # ponytail: the newest 20 releases; an installed version further back shows the ones that fit (more pages: find_os_bundle's loop)
+    releases = await fetch_json_cached(RELEASES_URL.format(per_page=20, page=1), headers={"Accept": "application/vnd.github+json"}, max_age=60)
+    test_versions = prerelease_enabled()
+    if kind == "app":
+        description = app_notes(releases, update["current_version"], update["latest_version"], test_versions)
+        summary, latest = "MirrorDash", update["latest_version"]
+    else:
+        description = os_notes(releases, update["installed_build"], update["bundle"]["build"], test_versions)
+        summary, latest = "System", update["bundle"]["tag"].lstrip("v")
+    if description is None:
+        return HTMLResponse(content="Couldn't fetch the release notes from GitHub. Try again later.")
+    return HTMLResponse(content=templates.get_template("module_notes.html").render(
+        summary=summary, latest_version=latest, description=description or "No notes found for this update."))
 
 
 def _clock(timestamp: float) -> str:

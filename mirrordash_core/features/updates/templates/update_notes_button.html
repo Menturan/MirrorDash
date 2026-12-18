@@ -1,0 +1,7 @@
+{# The Notes button next to an update's install button; kind: app or os (routes.get_update_notes) #}
+<button type="button" class="btn secondary btn-sm"
+            hx-get="/admin/panels/system/notes/{{ kind }}"
+            hx-target="#notes-modal-content-container"
+            onclick="document.getElementById('notes-modal').style.display='flex'; document.getElementById('notes-modal').classList.add('open');">
+        <i class="fas fa-file-alt"></i> Notes
+    </button>
