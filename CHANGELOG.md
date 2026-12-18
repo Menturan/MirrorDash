@@ -14,7 +14,10 @@ There are two kinds of releases:
 - **Tell the project how MirrorDash runs on your hardware in a few clicks**: *Report your hardware* under *Settings → Updates* opens the hardware report on GitHub with your Pi, its RAM, the screen and the versions filled in, and a list of what the mirror measures (power, temperature, the screen's mode, the network, never its name) to add to. You pick the rest and send it; the mirror sends nothing itself.
 - **The clock keeps ticking after *Update All***: updating the clock that came with the image left it at "--:-- Loading...", because its new version lost the right to run its script on the screen. It keeps that right now.
 
-### OS image
+## [0.22.0-os1] - 2026-12-18
+
+OS image with MirrorDash 0.22.0.
+
 - **Security updates**: the screen's web engine is WPE WebKit 2.54.5 (was 2.54.4), and the system has Debian's newest security fixes.
 
 ## [0.22.0] - 2026-12-18
