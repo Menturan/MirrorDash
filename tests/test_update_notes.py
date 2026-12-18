@@ -1,4 +1,6 @@
 """Notes of a MirrorDash or system update (features/updates/notes.py): which releases are shown, and the route's login."""
+from unittest.mock import patch
+
 from fastapi.testclient import TestClient
 
 from mirrordash_core.app import app
@@ -41,4 +43,6 @@ def test_os_notes_by_build_without_the_build_line():
 
 
 def test_notes_route_needs_login():
-    assert TestClient(app).get("/admin/panels/system/notes/os").status_code == 403
+    from tests.test_api_admin import MOCK_CONFIG
+    with patch("mirrordash_core.admin.load_config", return_value=MOCK_CONFIG):
+        assert TestClient(app).get("/admin/panels/system/notes/os").status_code == 401
