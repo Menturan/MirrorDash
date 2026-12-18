@@ -9,6 +9,8 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-18
+
 ### App
 
 - **Notes for MirrorDash and system updates**: like a module's update, a MirrorDash update and a system update under *Settings → Updates* have a *Notes* button that shows what changed in every version between yours and the new one.
