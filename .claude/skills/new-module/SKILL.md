@@ -77,6 +77,6 @@ gh repo create Menturan/mirrordash-<name> --public --source . --push --descripti
 ```
 
 The description is the About text mirrors show in their module list. Then make the first release with the
-`release` skill (module, version `1.0.0`): mirrors list only modules that have a GitHub Release.
+`release` skill (module, version `1.0.0`): it makes the GitHub Release mirrors install from and sets the `mirrordash-module` topic their list needs.
 
 Last, in this repo: add a row to the **Modules** table in `README.md` (link + what it shows), commit and push.
