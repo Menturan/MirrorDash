@@ -58,11 +58,7 @@ You never need a keyboard or a terminal, not even for updates.
 
 All in, about €75–215, depending on what you already have; most of it is the screen and the mirror.
 
-**Then**
-
-1. Download the newest image at [mirrordash.net/download](https://mirrordash.net/download).
-2. Flash it with [Raspberry Pi Imager](https://www.raspberrypi.com/software/) (*Choose OS* → *Use custom*).
-3. Start the mirror. On its first start it restarts once by itself, then shows the Wi-Fi setup. The [user guide](USER_GUIDE.md#1-first-start-wi-fi-setup) takes it from there, and its [quick start](USER_GUIDE.md#quick-start) has every step on one screen.
+With the parts in hand, download the newest image at [mirrordash.net/download](https://mirrordash.net/download) and follow the [quick start](USER_GUIDE.md#quick-start) of the user guide: it has every step on one screen.
 
 ## Modules
 
@@ -74,7 +70,7 @@ The clock comes with the mirror. Install the others in the admin page under **Mo
 | [Weather](https://github.com/Menturan/mirrordash-weather) | The weather now, the forecast and weather warnings where available |
 | [Calendar](https://github.com/Menturan/mirrordash-calendar) | Your upcoming events, list, week or month view |
 | [News](https://github.com/Menturan/mirrordash-news) | The latest headlines from built-in or your own sources |
-| [Photos](https://github.com/Menturan/mirrordash-photos) | A photo slideshow: your own photos, Immich, Unsplash, Pexels or a picture of the day, whole mirror or part of mirror |
+| [Photos](https://github.com/Menturan/mirrordash-photos) | A photo slideshow: your own photos, Immich, Unsplash, Pexels or a picture of the day, in a corner or behind everything |
 | [Now Playing on Spotify](https://github.com/Menturan/mirrordash-now-playing-spotify) | What's playing on your Spotify right now |
 | [Foreground Theme](https://github.com/Menturan/mirrordash-foreground-theme) | Seasonal decoration over the mirror: snow, Easter, Midsummer, Halloween, autumn leaves, birthdays and more, each theme with its own settings |
 | [Home Assistant](https://github.com/Menturan/mirrordash-homeassistant) | Sensors and todo lists from Home Assistant |
@@ -82,7 +78,7 @@ The clock comes with the mirror. Install the others in the admin page under **Mo
 | [Krisinformation](https://github.com/Menturan/mirrordash-krisinformation) | Swedish crisis information from Krisinformation.se |
 | [Namnsdag](https://github.com/Menturan/mirrordash-namnsdag) | The Swedish name day |
 | [Heads-up](https://github.com/Menturan/mirrordash-heads-up) | A short text in the centre of the mirror for a few seconds, sent by your home automation: someone at the door, the laundry is done |
-| [TV](https://github.com/Menturan/mirrordash-tv) | Live TV in a card: SVT's channels, played by the mirror in a window of its own |
+| [TV](https://github.com/Menturan/mirrordash-tv) | Live TV in a card: SVT's channels and your own sources, played by the mirror in a window of its own |
 | [Skolmatsedel](https://github.com/Menturan/mirrordash-skolmatsedel) | Swedish school lunch menus from Skolmaten.se and Mateo, several schools in one card |
 
 ### Make your own
@@ -91,12 +87,12 @@ The clock comes with the mirror. Install the others in the admin page under **Mo
 uvx mirrordash-sdk quickstart mirrordash-my-widget
 ```
 
-This creates a module with example data and starts a mirror on your computer that shows every change as you save. Put the module on GitHub as `mirrordash-<something>` and publish a GitHub Release: it then shows up under *Modules → Add modules* on every mirror. The [SDK](https://github.com/Menturan/mirrordash-sdk) and its [module guide](https://github.com/Menturan/mirrordash-sdk/blob/master/MODULE_GUIDE.md) have the details.
+This creates a module with example data and starts a mirror on your computer that shows every change as you save. Put the module on GitHub as `mirrordash-<something>` and run `uvx mirrordash-sdk release 1.0.0`: it makes the GitHub Release and adds the topic that lists the module under *Modules → Add modules* on every mirror. The [SDK](https://github.com/Menturan/mirrordash-sdk) and its [module guide](https://github.com/Menturan/mirrordash-sdk/blob/master/MODULE_GUIDE.md) have the details.
 
 ## Help and ideas
 
 * **Questions, ideas, or a photo of your mirror:** [Discussions](https://github.com/Menturan/MirrorDash/discussions).
-* **Something wrong:** an [issue](https://github.com/Menturan/MirrorDash/issues). *Logs → Diagnostics* in the admin page gathers what helps find the fault.
+* **Something wrong:** an [issue](https://github.com/Menturan/MirrorDash/issues). *Logs* → *Diagnostics* in the admin page gathers what helps find the fault.
 
 ## Under the hood
 
@@ -108,7 +104,6 @@ This creates a module with example data and starts a mirror on your computer tha
 ## Documentation
 
 * [User guide](USER_GUIDE.md) (also [on the website](https://mirrordash.net/guide.html)): setting up, wiring, the screen's rules, recovery, Matter, the API and Home Assistant.
-* The website is `docs/` (GitHub Pages, built by `.github/workflows/site.yml`): `index.html`, and `guide.html`, which `scripts/build_site.py` fills with USER_GUIDE.md.
 * [Changelog](CHANGELOG.md): what's new in each release.
 * [Contributing](CONTRIBUTING.md): run and change the core on your computer.
 * [Architecture](ARCHITECTURE.md) and [Design system](DESIGN.md): why it's built and looks the way it does.

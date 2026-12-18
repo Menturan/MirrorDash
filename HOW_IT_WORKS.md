@@ -95,14 +95,15 @@ flowchart TB
 
 1. **systemd** starts `mirrordash.service`, which runs `scripts/launch.sh`. It picks the active venv (the link `/storage/mirrordash/venv`), falls back to the image's own copy if that is broken (safe mode, #16) and starts `python -m mirrordash_core.main`.
 2. **`main.py`** sets up logging (`~/.mirrordash/logs/`) and starts uvicorn with the app from **`app.py`**.
-3. **`app.py`'s `lifespan`** applies the saved system settings (`features/settings/system_settings.py`: rotation, brightness, time zone, SSH) and starts the long-running parts, each on its own so one failure doesn't stop the rest:
+3. **`app.py`'s `lifespan`** makes `.local` names resolve (`local_names.py`, #70), applies the saved system settings (`features/settings/system_settings.py`: rotation, brightness, time zone, SSH) and starts the long-running parts, each on its own so one failure doesn't stop the rest:
    - `module_host.start_modules()` (`features/modules/client.py`) connects to the module host and asks it to start every enabled instance,
    - `display_power_manager` (`features/power/`) turns the screen on and off on schedule, and a TV with it over HDMI-CEC (`features/hardware/cec.py`); the cards fade in after the output is on and out before it goes off (`features/power/wake_fade.py`, #61),
    - `gpio_inputs` (`features/hardware/inputs.py`) listens for buttons and motion sensors,
    - `internet_monitor` (`features/kiosk/`) notices when the internet goes away,
-   - `mqtt_bridge` (`features/mqtt/`) connects to Home Assistant, if set up, and tells the bell when it dies or stays away for 10 minutes (#42),
-   - `matter_watch` (`features/matter/`) tells the bell when the Matter node stays down after systemd's restarts (#35),
-   - `notification_watch` (`features/notifications/`) tells the bell of versions that went up since the last start and, once a minute, of new saved logs (#57).
+   - `address_announcer` (`features/wifi/announce.py`) repeats the mirror's `.local` address on the network (#69),
+   - `mqtt_bridge` (`features/mqtt/`) connects to the broker, if set up (#42),
+   - `matter_watch` (`features/matter/`) watches the Matter node (#35),
+   - `notification_watch` (`features/notifications/`) feeds the bell with new versions and saved logs (#57).
 4. **mirrordash-screen** (`screen-kiosk.service`) shows `loading.html` until the server answers, then the mirror's page. `core.js` opens the WebSocket `/ws`, and the core sends it every card it already has (`screen.py` keeps the last one of each, #9).
 
 ## Flow 2: a module's card reaches the screen
@@ -137,7 +138,7 @@ sequenceDiagram
 4. **`screen.py` `manager.broadcast`** adds the placement and sends it to every open screen, and keeps it for a screen that connects later.
 5. **`core.js` `showModuleHtml`** puts the card in its area, inside a shadow root so the module's CSS can't touch the rest of the page, and runs its scripts only if the module is trusted (#21, #41).
 
-A video is the other thing a module can ask for (`async with self.video_window(url=...)`, #34). The module can't open the decoder or the screen's socket, so the core runs the player, as `pi`, and tells the module how it goes (it plays a public address, or a home-network one only if the owner typed that host in a `lan-url` setting of that module, checked in `features/video/command.py`):
+A video is the other thing a module can ask for (`async with self.video_window(url=...)`, #34). The module can't open the decoder or the screen's socket, so the core runs the player, as `pi`, checks what it may play (`features/video/command.py`, #34) and tells the module how it goes:
 
 ```mermaid
 %%{init: {"sequence": {"mirrorActors": false}}}%%
@@ -222,6 +223,12 @@ The biggest part of the core, in `features/modules/`:
 | `trial.py` | core | a module update on trial: put back when it fails soon after |
 | `lan.py` | core | which home-network addresses each instance may reach (and, for a video, which hosts it may play from) |
 | `routes.py`, `service.py` | core | the admin page's Modules tab; installing, updating and removing modules |
+| `schema.py` | core | a module's settings schema, read as a file, and `validate_config`, the check of every saved config |
+| `setting_rules.py` | core | the rules a schema sets on what the owner types (#49) |
+| `instances.py` | core | changes to the instances in `config.json` that more than the admin page makes |
+| `screen_map.py` | core | what the admin page's screen map draws: marks, carousel stacks, wide cards |
+| `releases.py` | core | which GitHub release of a module an update check offers |
+| `module_requirements.py` | core | the oldest MirrorDash a module release needs (#65) |
 | `discover.py` | core | the modules there are to install: the scan of PyPI and GitHub |
 | `installed.py` | core | the modules that are installed, and where each one reinstalls from |
 | `choice_field.py` | core | which list, search or fields setting the settings drawer asks the module about (#48, #63) |

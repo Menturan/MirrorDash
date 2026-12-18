@@ -51,8 +51,8 @@ minutes). Run it in the background and report when it ends. It ends with `vX.Y.Z
 `... is published as a test version` (3) or `... is released` (4); anything else ends in `Stopped: <reason>`,
 which says what to fix (see "When something fails" in `RELEASING.md`).
 
-Afterwards tell the user how to test it: on the test mirror **Settings → Test versions** on, then
-**Check for Updates** and install (for 3, the system update, or flash the downloaded image and go through the
+Afterwards tell the user how to test it: on the test mirror **Settings → Updates → Test versions** on, then
+**Check for updates** and install (for 3, the system update, or flash the downloaded image and go through the
 checklist in `RELEASING.md`). A bad OS test version: `gh release delete vX.Y.Z-osN` (keep the tag), fix, 3 again.
 
 ## A module
@@ -65,10 +65,10 @@ uv run --project "$SDK" mirrordash-sdk release X.Y.Z --dry-run
 echo y | uv run --project "$SDK" mirrordash-sdk release X.Y.Z       # after the user's yes
 ```
 
-It validates, runs the module's tests, sets the version, tags `vX.Y.Z`, pushes, makes the GitHub Release
-(notes generated from the commits) and puts the `mirrordash-module` topic on the repository, which mirrors need to list it. Mirrors offer it on the module's card. A new module starts at `1.0.0`.
-
-A version like `1.10.0rc1` becomes a GitHub pre-release: only mirrors that switched *Test versions* on for that module (its settings sheet) are offered it, also at night; everyone else keeps the newest stable release. A module on a test version stays there until a newer stable release is out, so release `1.10.0` after the test.
+It validates, runs the module's tests, sets the version, tags, pushes and makes the GitHub Release (notes from the
+commit subjects). A new module starts at `1.0.0`. A version like `1.10.0rc1` becomes a pre-release, offered only
+to mirrors with *Test versions* on for that module; release `1.10.0` after the test, or they stay on the rc.
+What else it does (the `mirrordash-module` topic, notes options): the SDK's README.
 
 For `mirrordash-clock`: the OS image installs its newest release by itself, so the new tag reaches mirrors
 with the next OS image; nothing to bump.

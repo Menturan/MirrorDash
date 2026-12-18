@@ -16,10 +16,10 @@ trigger: always_on
 | `mirrordash_sdk/MODULE_AGENTS.md` (in the `mirrordash-sdk` repo; `mirrordash-sdk guide` prints it) | Any new module-specific coding rules, constraints, or scaffolding conventions are established |
 | `README.md` of a module (its own repo, in `../mirrordash-modules/<name>/`) | A specific module's config keys, providers, API key instructions, or features change |
 | `USER_GUIDE.md` | Something a mirror owner needs isn't self-explanatory in the admin page: setup before the admin page is reachable, wiring, the screen's on/off rules, recovery, Home Assistant. Don't describe fields the page already explains. It starts with a quick start and follows the owner's path (SD card → Wi-Fi → admin page → modules → the rest); troubleshooting goes in *When something is wrong*. |
-| `AGENTS.md` | New coding rules, patterns, or constraints are established |
+| `AGENTS.md`, `.agents/rules/` | A new coding rule, pattern or constraint is established: the rule in `.agents/rules/`, `AGENTS.md` only for how to work and where things are |
 | `CHANGELOG.md` | A change a mirror owner would notice is committed — add a plain-language entry under `[Unreleased]` (`### OS image` for image-only changes). Hand-written; never generated from commits. |
-| `RELEASING.md` | The release workflow, OIDC configurations, or pre-release checklists change |
-| `.claude/skills/*/SKILL.md` | How a new module or a release is made changes |
+| `RELEASING.md` | The release workflow, `release.py`'s menu, a pinned version or the test checklist changes (`.claude/skills/release/SKILL.md` only drives it) |
+| `.claude/skills/*/SKILL.md` | The steps for making a new module or a release change |
 
 **Diagrams are Mermaid, never ASCII art** (GitHub draws them, in light and dark, and they stay editable text): a `flowchart` for how parts fit, a `sequenceDiagram` for a flow across processes. Keep the colours of `HOW_IT_WORKS.md`: the core blue (`fill:#ddf4ff,stroke:#0969da`), the module host yellow (`#fff8c5`, `#9a6700`), the screen and the admin page grey (`#f6f8fa`, `#57606a`). A file tree stays text.
 

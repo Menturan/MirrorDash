@@ -63,23 +63,17 @@ The OS image: `scripts/build_image.sh` builds it, `scripts/configure_image.sh` h
 | File | Contents |
 |------|----------|
 | `.agents/rules/coding_rules.md` | Python patterns, frontend constraints, git conventions |
-| `.agents/rules/general_rules.md` | Development environment, IoT simplicity, design standards |
+| `.agents/rules/general_rules.md` | Development environment, image-script philosophy, disk space, docs and code in sync |
 | `.agents/rules/architecture.md` | Core modification patterns, design system |
-| `.agents/rules/documentation.md` | Documentation file update reference table |
+| `.agents/rules/documentation.md` | Which doc owns which topic, the Mermaid rule, website pictures and videos |
 
 ## Run and Test
 
-```bash
-uv sync --extra dev --inexact                             # --inexact keeps modules installed with uv pip install -e ../mirrordash-modules/<module>
-MIRRORDASH_DEV=1 uv run python -m mirrordash_core.main   # mirror at http://localhost:8000, admin at /admin; reloads on save
-uv run pytest -q                                          # the whole suite, a few seconds
-uvx ruff check --fix                                      # lint (rules in pyproject.toml); CI runs it too
-uv run pytest tests/test_visual_admin.py                  # browser tests (once: uv run playwright install chromium webkit; Linux: --with-deps, needs sudo)
-```
+Commands to start the app, run the tests, lint and run the browser tests: [CONTRIBUTING.md](CONTRIBUTING.md#get-started) and [Tests](CONTRIBUTING.md#tests). Use `uv sync --extra dev --inexact`, never a plain `uv sync`: it removes the modules installed with `uv pip install -e`.
 
 ## Building a Test OS Image
 
-Use `python3 scripts/release.py`, option 3: GitHub Actions builds the image and the OS update bundle and publishes them as a test version (the GitHub pre-release `vX.Y.Z-osN`); the script waits, writes `build_workspace/test-image/run.json` (option 4 releases from it) and, if you answer yes, downloads and checks the image to flash a card. If you start or follow the build yourself, download the image with `download_image()` in `scripts/release.py`: it takes only the image and its checksum from the release (about 1 GB; the Actions artifact also holds the OS update bundle, twice the size, behind an address that runs out mid-download) over 16 parallel connections (aria2c), resumes a broken download, and shows progress. Then write `run.json` as `build_test_image()` does.
+`python3 scripts/release.py`, option 3 ([RELEASING.md](RELEASING.md#release-an-os-image)). If you start or follow the build yourself, download the image with `download_image()` in `scripts/release.py` (the Actions artifact also holds the OS update bundle, twice the size, behind an address that runs out mid-download) and write `build_workspace/test-image/run.json` as `build_test_image()` does, so option 4 can release it.
 
 ## Other Documents
 
@@ -89,8 +83,8 @@ Use `python3 scripts/release.py`, option 3: GitHub Actions builds the image and 
 | `ARCHITECTURE.md` | Why things are built the way they are: read before changing a pattern |
 | `MEASUREMENTS.md` | The measurements and checks behind those decisions |
 | `DESIGN.md` | The look and its rules (mirror and admin page) |
-| `CONTRIBUTING.md` | The same start for people |
-| `RELEASING.md` | The OS image and how releases are made |
+| `CONTRIBUTING.md` | Setup, run and test commands, where things are: the start for people and agents |
+| `RELEASING.md` | How releases are made (app, OS image), what is pinned, when something fails |
 | `USER_GUIDE.md` | What a mirror owner needs that the admin page can't say |
 | `CHANGELOG.md` | What changed, for mirror owners: an entry under `[Unreleased]` with every change they notice |
 | `.claude/skills/` | `new-module` (a new module with the local SDK) and `release` (app, OS image, module, SDK) |

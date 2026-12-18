@@ -8,36 +8,27 @@
 
 ## Python
 
-1. **No late-binding closures in loops.** Any nested function (`def`) defined inside a `for` loop that closes over a loop variable MUST use a factory function to capture the value immediately. This is a known bug pattern in this codebase.
+1. **No late-binding closures in loops.** A function defined inside a `for` loop that uses the loop variable sees the last value when it runs later. Capture the value with a factory function (in `features/modules/loader.py`: anything defined inside the `start_modules()` loop).
    ```python
-   # WRONG — all instances share the last value of `plugin_instance`
-   def translate(key): return plugin_instance.translations.get(key)
+   # WRONG: every callback sees the last `instance`
+   for instance in instances:
+       def translate(key): return instance.translations.get(key)
 
-   # CORRECT — each call captures its own bound instance
+   # CORRECT: the factory binds its own instance
    def make_translate(bound):
-       def translate(key, default=None): return bound.translations.get(key, default)
+       def translate(key): return bound.translations.get(key)
        return translate
-   plugin_instance.translate = make_translate(plugin_instance)
    ```
 
-2. **Never write files to arbitrary OS paths.** The OS root is read-only in production (OverlayFS). All persistent configuration and data MUST be written to `~/.mirrordash/data/` (which is mapped to a persistent partition). Use `self.data_dir` for persistent module files and `self.cache_dir` for files that can be downloaded again (also on `/storage`, kept across reboots, left out of backups). Writing to `/etc`, `/var`, or other root paths will result in data loss upon reboot.
+2. **Never write files to arbitrary OS paths.** The OS root is read-only in production (overlayroot). Everything that must stay goes under `~/.mirrordash/` (a link to `/storage` on a mirror, see `config.py`). Writing to `/etc`, `/var` or other root paths loses the data at reboot. The folders a module may write to are in the SDK's `MODULE_AGENTS.md`.
 
-3. **Strict Sudo Allow-List.** Debian Trixie disables passwordless sudo by default. All `sudo` subprocess calls made by the application are strictly regulated via an explicit allow-list in `/etc/sudoers.d/mirrordash` (the file `scripts/image/rootfs/etc/sudoers.d/mirrordash`). Never add a new `sudo` command to the codebase without also adding it there.
+3. **Strict sudo allow-list.** Debian Trixie has no passwordless sudo by default. Every `sudo` call the app makes is listed in `scripts/image/rootfs/etc/sudoers.d/` (`/etc/sudoers.d/` on the mirror). Never add a `sudo` command without adding it there.
 
-4. **Modules fetch with `self.fetch_json` / `self.fetch`,** never their own HTTP client (`mirrordash-sdk validate` warns about one). The rules for modules are in the SDK's `MODULE_AGENTS.md`.
-
-5. **Modules must handle `asyncio.CancelledError` cleanly.** Always re-raise `CancelledError` after cleanup to allow graceful shutdown.
-   ```python
-   except asyncio.CancelledError:
-       logger.info("Module stopped.")
-       raise
-   ```
-
-6. **Config fallback order:** Module-specific config → global config (`config.get("globals", {})`) → hardcoded default.
+Rules for module code (`self.fetch_json`, `CancelledError`, config fallback order) are in the SDK's `MODULE_AGENTS.md`, not here.
 
 ## Frontend
 
-7. **Conservative framework adoption.** The mirror frontend uses vanilla HTML, CSS, and JavaScript by default. Introducing frameworks (React, Vue, Alpine, HTMX, etc.) should be avoided unless there is a compelling justification that vanilla JS cannot solve. If a framework is deemed necessary, consult with the maintainers first and document the rationale in `ARCHITECTURE.md`.
+7. **No framework on the mirror's screen** (React, Vue, Alpine, …) unless vanilla JS can't do it; then record the reason in `ARCHITECTURE.md`. The admin page uses HTMX.
 
 8. **No browser alert popups.** Never use native browser dialogs like `alert()`, `confirm()`, or `prompt()` in the admin dashboard user interface. Use custom, sleek inline styling or custom overlays consistent with DESIGN.md instead. `hx-confirm` is fine: a global `htmx:confirm` handler routes it to `showConfirm()`.
 
@@ -49,22 +40,18 @@
 
 9. **All JSON received over WebSocket must be parsed with try/catch.** See the existing `socket.onmessage` handler in `static/js/kiosk/core.js`.
 
-10. **Vector Iconography.** On the mirror and in modules, Lucide outline icons via the `data-lucide` markup attribute (e.g., `<i data-lucide="sun"></i>`); in the admin page, the bundled Font Awesome (`<i class="fas fa-…">`), as `DESIGN.md` says. Never colored or multi-color emojis.
+10. **Icons** are in `DESIGN.md` (Lucide on the mirror, Font Awesome in the admin page). After injecting HTML with `data-lucide` icons from JS, call `lucide.createIcons()` so they draw.
 
-11. **Icon Re-Rendering.** When injecting HTML dynamically (e.g., updating modules via WebSockets or JS), you must trigger `lucide.createIcons()` after the DOM updates so the vector glyphs are rendered on the client side.
+11. **Panel routes never block.** A tab's route must return at once: no network or update check inside it. Load slow parts afterwards with `hx-get="…" hx-trigger="load"`.
 
-12. **Responsive Fluidity & Translation Safety.** All module templates/layouts must be designed to be as responsive and flexible as possible. Avoid hardcoded fixed-width columns (e.g. in lists or forecast rows) because localized strings in other languages (such as Swedish or German) can be significantly longer than their English counterparts. Use flexbox or CSS Grid with flexible sizing (`flex: 1`, `min-width`, `max-content`) and text truncation utilities (`text-overflow: ellipsis`) to handle arbitrary string lengths gracefully.
-
-13. **Asynchronous Non-Blocking Panel Rendering.** To maintain a smooth and dynamic user interface, never execute blocking operations (e.g., fetching network indices, querying external APIs, or resolving update checks) inside the main panel/page load route handlers. Main pages/tabs must load and return immediately (typically < 100ms). Use async HTMX triggers (`hx-get="..." hx-trigger="load" hx-swap="..."`) or background fetches to load slow or network-dependent sections dynamically after the initial page has rendered.
-
-14. **Browser tests in the right engine.** `tests/test_visual_admin.py` runs on demand (`uv run pytest tests/test_visual_admin.py`; once: `uv run playwright install chromium webkit`). Admin pages run in Chromium (the file's default). The mirror's own pages (kiosk, `loading.html`, modules) are marked `@pytest.mark.only_browser("webkit")`: WebKit is the mirror's engine (WPE WebKit). It still isn't the Pi (no GPU compositing), so check animations on the mirror too.
+12. **Browser tests in the right engine.** The `test_visual_*.py` files run on demand, not in `uv run pytest -q` (commands: [CONTRIBUTING.md](../../CONTRIBUTING.md#tests)). Admin pages run in Chromium (the file's default). The mirror's own pages (kiosk, `loading.html`, modules) are marked `@pytest.mark.only_browser("webkit")`: WebKit is the mirror's engine (WPE WebKit). It still isn't the Pi (no GPU compositing), so check animations on the mirror too.
 
 ## Git
 
-15. **Conventional commits:** `<type>(<scope>): <what changes for the mirror or the reader>`.
+13. **Conventional commits:** `<type>(<scope>): <what changes for the mirror or the reader>`.
     - **Types:** `feat`, `fix`, `refactor`, `perf`, `style`, `test`, `docs`, `build`, `ci`, `chore`.
     - **Scopes** say where the change is, so `git log` can be read by area:
-      - a feature folder: `api`, `auth`, `backup`, `dashboard`, `hardware`, `kiosk`, `logs`, `matter`, `modules`, `mqtt`, `notifications`, `power`, `settings`, `updates`, `video`, `wifi` (e.g., `fix(wifi): …`);
+      - a feature folder: `api`, `auth`, `backup`, `dashboard`, `github`, `hardware`, `homeassistant`, `kiosk`, `logs`, `matter`, `modules`, `mqtt`, `notifications`, `power`, `settings`, `updates`, `video`, `wifi` (e.g., `fix(wifi): …`);
       - the shared core and the pages: `core`, `config`, `admin` (the admin page), `mirror` (the mirror's own page), `design`;
       - the OS image and releasing: `image` (anything that ends up in the OS image), `release`, `ci`;
       - documentation: `docs(<file or area>)`, e.g. `docs(agents)`, `docs(changelog)`.

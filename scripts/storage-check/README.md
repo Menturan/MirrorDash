@@ -1,10 +1,8 @@
 # Storage check
 
-What protects a mirror's storage partition and boot partitions (ARCHITECTURE #12 and #58), and how it was checked. `run.sh` runs `check.sh` (the real hydrate and storage-rescue on a loop device) and `boot-writes.sh` (every state a power cut can leave while `cmdline.txt` or `config.txt` is written, through dm-log-writes; `replay.py` reads each back) under Debian, as CI does on every push.
+What protects a mirror's storage partition and boot partitions (ARCHITECTURE #12 and #58), and how it was checked. `run.sh` runs `check.sh` (the real hydrate and storage-rescue on a loop device) and `boot-writes.sh` (every state a power cut can leave while `cmdline.txt` or `config.txt` is written, through dm-log-writes; `replay.py` reads each back) under Debian, as CI does on every push (`.github/workflows/test.yml`). To run both yourself: `scripts/storage-check/run.sh`, which needs docker and, for the second, the kernel's dm-log-writes.
 
 ## What each check showed (2026-11-08 to 11)
-
-Until 2026-11-11 hydrate and storage-rescue looked for the config and the backups in `/storage/mirrordash/data/` instead of the app's `/storage/mirrordash/data/data/`, and so did these checks: the emulated starts below planted their backups where the scripts looked, not where the app keeps them.
 
 - **The built OS image in an emulated Raspberry Pi 3B** (QEMU 10's `raspi3b`, the image's own kernel, initramfs and device tree; on the side of a running mirror, so not in CI). Each start was cut off by killing the emulator, a power cut; between starts p7 was changed from outside through a loop device. With the image from 472932a: after a first start, backups planted and the first two superblocks zeroed, `e2fsck -y` took group 3's copy with stale group descriptors, cleared 121,200 inodes and left errors; p7 mounted and refused every write, hydrate stopped and the app never started. That image's fix, hydrate from cc14751 run on a copy of that very partition (real e2fsprogs 1.47.2), rescued both backups before `-y`, rebuilt it and put them back bit for bit, pi's and 0600, with the bell's mark; `e2fsck -fn` clean after. The image from cc14751, start after start:
 

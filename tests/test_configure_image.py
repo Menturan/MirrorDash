@@ -70,7 +70,7 @@ def test_swap_is_zram_only():
 
 
 def test_no_hobbyist_patterns_in_the_build():
-    """AGENTS rules (DevOps): no polling, no scraping human-readable output, no commands that don't
+    """general_rules.md 0b (DevOps): no polling, no scraping human-readable output, no commands that don't
     exist hidden behind `|| true`."""
     build = (ROOT / "scripts" / "build_image.sh").read_text()
     for script in (EVERYTHING, build):

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Privacy mode (ARCHITECTURE #45): only the modules the owner marked "Shown in Privacy Mode" stay on the
+"""Privacy mode (ARCHITECTURE #45): only the modules the owner marked "Show in privacy mode" stay on the
 screen (the clock, the weather, a guest album); with none marked, the MirrorDash monogram or nothing.
-Turned on and off from the Power tab, the mirror's button and Home Assistant (MQTT). Turning the screen off
+Turned on and off from the Settings tab, the mirror's button and Home Assistant (MQTT). Turning the screen off
 was already there and is the most neutral a mirror can be; this keeps what's harmless.
 
 What the screen shows of it comes in one message with the other screen-wide settings, {"type": "screen"}:

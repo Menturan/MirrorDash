@@ -36,21 +36,13 @@ the layout by hand.
 ## 3. Build it
 
 First delete the parts the module doesn't need, each with its settings, texts and tests (the table in the
-module's README), and the README sections for them. Then follow `MODULE_AGENTS.md`; the usual misses:
-
-- Fetch only with `self.fetch_json` / `self.fetch`, with `max_age=self.interval`; show `data` when there is any
-  and a `.module-message` when `error` is set. No render time in the HTML.
-- Markup from the component library (`http://localhost:8000/design`); no own background, no fixed widths,
-  Lucide icons, scripts query from `root`.
-- Settings in `config_schema.json`; keys get `"format": "password"`. Don't declare the core's own keys
-  (`enabled`, `position`, …).
-- `translations/en.json` and `sv.json`; nothing hardcoded that `globals` gives (language, timezone, units).
-- Dependencies in `pyproject.toml` only for what `plugin.py` imports that the mirror doesn't provide.
+module's README), and the README sections for them. Then build it by `MODULE_AGENTS.md` (fetching, markup, settings,
+translations, dependencies); step 4 checks some of it.
 
 ## 4. Check it
 
 ```bash
-cd "$MODULES/mirrordash-<name>" && uv run pytest -q && uv run --project "$SDK" mirrordash-sdk validate .
+cd "$MODULES/mirrordash-<name>" && uv run --project "$SDK" mirrordash-sdk check   # pytest, validate and ruff
 ```
 
 Extend the generated tests to cover the module's own logic (mock fetches with
@@ -66,8 +58,8 @@ MIRRORDASH_DEV=1 uv run python -m mirrordash_core.main   # admin: http://localho
 ```
 
 Check it at `http://localhost:8000/` in a narrow and a wide position, in Swedish and English, and with the
-network off (the error state). Save a `screenshot.png` of the module at the module's root (Playwright is in
-the dev dependencies). Stop the server afterwards.
+network off (the error state). With the server running, save the picture the README shows:
+`cd "$MODULES/mirrordash-<name>" && uv run --project "$SDK" mirrordash-sdk screenshot -o screenshot.png`; delete the `screenshot-screen.png` it writes beside it. Stop the server afterwards.
 
 ## 6. README
 
@@ -85,6 +77,6 @@ gh repo create Menturan/mirrordash-<name> --public --source . --push --descripti
 ```
 
 The description is the About text mirrors show in their module list. Then make the first release with the
-`release` skill (module, version `1.0.0`; mirrors only see modules that have a GitHub Release, the `mirrordash-module` topic and a name starting with `mirrordash-`; `release` sets the topic).
+`release` skill (module, version `1.0.0`): mirrors list only modules that have a GitHub Release.
 
 Last, in this repo: add a row to the **Modules** table in `README.md` (link + what it shows), commit and push.

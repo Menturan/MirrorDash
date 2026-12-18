@@ -87,7 +87,7 @@ built on. Three GLib ideas are enough to read it:
 
 WPE only exists for arm64 here, so the launcher can't run on a normal PC. To try a change:
 
-1. Push it to a branch of MirrorDash.
+1. Push it to GitHub (a branch is fine: the smoke test takes any ref).
 2. Run the smoke test with your branch's launcher against the newest WPE release:
    `gh workflow run smoke.yml -R Menturan/mirrordash-wpe -f tag=<newest release tag> -f mirrordash_ref=<your branch>`
    (the tag is on the [releases page](https://github.com/Menturan/mirrordash-wpe/releases)). It shows

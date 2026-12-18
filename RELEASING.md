@@ -6,7 +6,7 @@ There are two kinds of releases:
 | :--- | :--- | :--- |
 | **What** | The Python app (`mirrordash` on PyPI): server, mirror page, admin page. | A Raspberry Pi OS SD-card image with MirrorDash set up: system packages, kiosk, Wi-Fi setup, read-only system. |
 | **Version** | `vX.Y.Z` (test versions `vX.Y.ZrcN`) | `vX.Y.Z-osN`: the image with app `X.Y.Z` |
-| **Reaches mirrors** | **Settings → Check for Updates** in the admin page. Everything is kept. | **Settings → Check for Updates** too (an A/B OS update, everything is kept). Flashing only for a new mirror, or one from before A/B updates. |
+| **Reaches mirrors** | **Settings → Updates → Check for updates** in the admin page. Everything is kept. | **Settings → Updates → Check for updates** too (an A/B OS update, everything is kept). Flashing only for a new mirror, or one from before A/B updates. |
 
 Both are made with one script, `scripts/release.py`, and every real release is something you tested first.
 
@@ -19,7 +19,7 @@ Both are made with one script, `scripts/release.py`, and every real release is s
 | Both | First the app (**1** → **2**), then the image (**3** → **4**). |
 
 The SDK (`mirrordash-sdk`) and modules are released from their own repositories: the SDK with its own
-`scripts/release.py`, modules with a GitHub Release (see the SDK's MODULE_GUIDE). A module version like `1.10.0rc1` is a GitHub pre-release, offered only to mirrors that switched *Test versions* on for that module.
+`scripts/release.py`, modules with `mirrordash-sdk release` (see the SDK's [MODULE_GUIDE](https://github.com/Menturan/MirrorDash-sdk/blob/master/MODULE_GUIDE.md#11-sharing-your-module)). A module version like `1.10.0rc1` is a GitHub pre-release, offered only to mirrors that switched *Test versions* on for that module.
 
 ## Before your first release (once)
 
@@ -67,8 +67,8 @@ anything, the script checks that you're on `master`, that it's committed and the
 that the tests pass. Then it pushes, publishes, and waits for GitHub Actions to put the version on PyPI
 (a few minutes). It ends with `v0.5.0rc1 is on PyPI.`
 
-**2. Test it.** On your test mirror's admin page: **Settings → Test versions** on, then **Check for
-Updates**, and install. Only mirrors with Test versions on are offered it. If something is wrong, fix it
+**2. Test it.** On your test mirror's admin page: **Settings → Updates → Test versions** on, then **Check for
+updates**, and install. Only mirrors with Test versions on are offered it. If something is wrong, fix it
 on master and choose **1** again: it suggests the next test version (`0.5.0rc2`).
 
 **3. Release it for everyone.** Run the script again and choose **2**. It suggests the version without
@@ -83,7 +83,7 @@ The image contains the app version on master, so release the app first if it cha
 **1. Publish a test version.** Run the script and choose **3**. GitHub Actions runs the tests, builds the
 image and the signed update bundle (about 8 minutes) and publishes both as the test version
 `vX.Y.Z-osN`: a pre-release on GitHub. Mirrors with *Test versions* on are offered it under
-**Settings → Check for Updates**, in the *System* part, just like a test version of the app; nothing has
+**Settings → Updates → Check for updates**, as a system update, just like a test version of the app; nothing has
 to be copied to a mirror by hand. At the end the script asks whether to download the image as well, to
 flash a card: only the image and its checksum, from the release (over 16 connections at once, with `aria2c` if it's installed), into
 `build_workspace/test-image/<run>/`).
@@ -102,19 +102,19 @@ changed between two releases: `gh release download <tag> -p '*.packages.txt'` fo
    password is shown.
 3. **Mirror**: the page loads, the "Loading" placeholders turn into modules, the clock ticks.
 4. **Admin**: `http://mirrordash.local/admin` asks for a password to be set, then opens.
-5. **Hardware tab**: moving *Screen Brightness* dims the screen (on an HDMI monitor with DDC/CI;
+5. **Hardware tab**: moving *Brightness* dims the screen (on an HDMI monitor with DDC/CI;
    otherwise the tab says the screen can't take it). With two buttons connected, each one does what
    its own settings say.
 6. **System update** (when the OS changed): on a mirror running the previous OS release, turn on
-   **Settings → Developer → Developer logging** (a failure then leaves its whole log behind) and *Test
-   versions*, then **Check for Updates → Install System Update**. The mirror comes back with everything
+   **Settings → Developer → Developer logging** (a failure then leaves its whole log behind) and *Settings → Updates → Test
+   versions*, then **Check for updates → Install system update**. The mirror comes back with everything
    kept, and `rauc status` shows the other slot booted and good.
 7. **Root key** (when `sshd` or `update-p1` changed): with `mirrordash-root-key.pub` on p1 (see
    [Root on your own mirror](#root-on-your-own-mirror)) and SSH on, `ssh -i <key> root@mirrordash.local`
    logs in; without the file it is refused; and `pi`'s password login still works. After a system
    update the file is still on p1.
 
-Steps 1–5 need a freshly flashed card (the download at the end of step 3); for a change that only
+Steps 1–5 need a freshly flashed card (the download at the end of step 1); for a change that only
 reaches mirrors as a system update, step 6 is the test.
 
 **3. Release that same test version.** Run the script and choose **4**. The pre-release you tested
@@ -141,7 +141,7 @@ last release: `git log --oneline vX.Y.Z..HEAD`.
 
 ## Updating mirrors
 
-**App** (keeps everything): **Settings → Check for Updates** in the admin page. The new version is
+**App** (keeps everything): **Settings → Updates → Check for updates** in the admin page. The new version is
 installed next to the old one and the mirror restarts. If the new version crashes before it has run for a
 minute, the mirror goes back to the old one by itself. Over SSH, as a fallback:
 
@@ -150,14 +150,14 @@ sudo -u pi HOME=/home/pi /home/pi/.local/bin/uv pip install --python /storage/mi
 sudo reboot
 ```
 
-**OS** (keeps everything): **Settings → Check for Updates** offers an OS update when a newer bundle is
+**OS** (keeps everything): **Check for updates** offers an OS update when a newer bundle is
 released. The mirror downloads it, installs it next to the running system, and restarts into it on trial;
 if the network or the app doesn't come up, it goes back to the old system by itself and the admin page
 says so.
 
 **OS image** (erases the card; for mirrors from before A/B OS updates):
 
-1. **Backup → Create Backup** in the admin page with *Protect with a password* on, and download the
+1. **Backup → Create backup** in the admin page with *Protect with a password* on, and download the
    `.mirror` file. With the password it also holds the admin password and the Wi-Fi networks.
 2. Flash the new image.
 3. In the `MirrorDash-Setup` Wi-Fi setup (scan the QR code on the mirror, as in the checklist above), tap
@@ -180,8 +180,7 @@ What root changes in system files is gone at the next reboot (the root is read-o
 
 ### How it fits together
 
-Everything is committed straight to `master`: there are no branches, pull requests or Dependabot (it
-works through pull requests). GitHub Actions runs the tests on every push instead.
+Everything is committed straight to `master`: there are no branches or pull requests of our own. GitHub Actions runs the tests on every push. The only pull requests are Dependabot's weekly ones for the GitHub Actions the workflows use (`.github/dependabot.yml`): read the notes, merge.
 
 ```mermaid
 flowchart LR
@@ -224,7 +223,7 @@ flowchart LR
 
 | Workflow (`.github/workflows/`) | Started by | What it does | Result |
 | :--- | :--- | :--- | :--- |
-| `test.yml` (*Tests*) | Every push to `master`; also called by the two below. | `uv sync --frozen`, `pytest`, `ruff check`, a syntax and `shellcheck` check of `scripts/*.sh` and of the scripts the image installs, and `actionlint` on the workflows. | Green or red in the Actions tab. |
+| `test.yml` (*Tests*) | Every push to `master`; the *Tests* job is also called by the two below. | `uv sync --frozen`, `pytest`, `ruff check`, a syntax and `shellcheck` check of `scripts/*.sh` and of the scripts the image installs, and `actionlint` on the workflows. Two more jobs on an ARM runner: `scripts/sandbox-check` (the module sandbox under systemd) and `scripts/storage-check`. | Green or red in the Actions tab. |
 | `publish.yml` (*Publish to PyPI*) | A published GitHub release whose tag starts with `v` and has no `-os`. | Tests, checks the tag is `v` + the `pyproject.toml` version, builds, then publishes from a separate job. | `mirrordash` on PyPI. |
 | `build-os-image.yml` (*Build OS Image*) | `release.py` option 3 (or *Run workflow* in the Actions tab). | Tests, then `scripts/build_image.sh` on an ARM runner (about 8 min), and with a tag (option 3 gives one) the result becomes that test version, a pre-release. One build at a time. | Artifact `mirrordash-os-image`: `.img.xz` + `.sha256` + the signed `.raucb` update bundle. |
 | `check-security.yml` (*Check security*) | Every Tuesday (or *Run workflow*). | Four checks, all run: the newest `Menturan/mirrordash-wpe` release against the WPE WebKit in the newest OS build (test versions too); that build's Debian packages against Debian's security tracker (`scripts/security_check/debian.py`); `uv.lock` with `pip-audit`; `matter/package-lock.json` with `npm audit`. | Red when something is waiting: a WPE release or a Debian fix no OS build carries (option 3, try it on a test mirror, option 4), or a vulnerable Python/npm dependency (update the lock, release the app). Nothing is broken: the run's summary lists what and what to do. Raspberry Pi's own packages (kernel, firmware) are only listed, never red. |
@@ -252,7 +251,7 @@ break). What is pinned below is bumped on purpose, with a test image (option 3) 
 | Python dependencies (app and image) | `uv.lock` | Option 1 (test version) runs `uv lock --upgrade` before the tests and commits it, so it takes the newest (`pyproject.toml` only sets floors). The image installs these exact versions. |
 | Python of `base_venv` (Safe mode) | `--python 3.14` in `scripts/configure_image.sh` | Mirrors keep their own Python on `/storage` (ARCHITECTURE #16), so this only changes Safe mode. Not in the first image that moves the app's Python to `/storage`: that image copies this one. |
 | Python the app needs | `requires-python` in `pyproject.toml`, and `.python-version` (what the tests and CI run, so the same as the mirrors) | Raising the minor makes every mirror install that Python with the update and try each module with it first (ARCHITECTURE #16). Bump both together; try it on a test version first. |
-| Actions from outside GitHub | Commit SHA after `uses:`, version in the comment | `git ls-remote --tags https://github.com/<owner>/<action>.git`, take the commit of the newest tag. GitHub's own `actions/*` use version tags. |
+| Actions from outside GitHub | Commit SHA after `uses:`, version in the comment | Dependabot opens the pull request (`.github/dependabot.yml`); by hand: `git ls-remote --tags https://github.com/<owner>/<action>.git`, take the commit of the newest tag. GitHub's own `actions/*` use version tags. |
 
 ### Bumping the Raspberry Pi OS base image
 
