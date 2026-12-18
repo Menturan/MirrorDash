@@ -16,7 +16,7 @@ MODULES=$REPOS/mirrordash-modules  # one folder (and git repo) per module
 
 ## 1. Understand it first
 
-- Read `$SDK/MODULE_AGENTS.md` (the rules) before writing anything; look up details in `$SDK/MODULE_GUIDE.md`
+- Read `$SDK/mirrordash_sdk/MODULE_AGENTS.md` (the rules) before writing anything; look up details in `$SDK/MODULE_GUIDE.md`
   (fetching, settings, translations, testing, sharing).
 - Pin down with the user, if the request doesn't say: what it shows, where the data comes from, whether it
   needs an API key, what the user can set. Name: `mirrordash-<name>`, lowercase with hyphens.
@@ -27,7 +27,7 @@ MODULES=$REPOS/mirrordash-modules  # one folder (and git repo) per module
 ## 2. Scaffold
 
 ```bash
-cd "$MODULES" && uv run --project "$SDK" mirrordash-sdk create-module mirrordash-<name> -d "<one-line description>" -a Menturan
+cd "$MODULES" && uv run --project "$SDK" mirrordash-sdk create-module mirrordash-<name> -d "<one-line description>" -a Menturan --agents
 ```
 
 This makes the package, entry point, `config_schema.json`, `translations/`, tests and `git init`. Never build
