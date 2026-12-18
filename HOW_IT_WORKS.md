@@ -134,7 +134,7 @@ sequenceDiagram
 
 1. **In the module's own process** (`features/modules/instance.py`), the module returns HTML from `render()` (or calls its `broadcast_func`). `loader.py` started it and gave it its helpers: `self.fetch` (`module_fetch.py`), `self.render_template`, `self.translate` and more.
 2. **`HostLink.html`** sends `{"t": "html", "html": ...}` over the instance's connection. The protocol is listed at the top of `host.py`.
-3. **`client.py` `ModuleHost._handle`** gets it in the core. Everything an instance sends is checked like input from outside (log lines, events and GPIO requests in `from_instances.py`): its connection is who it is, so it can only fill its own card; a card over 512 kB isn't shown; at most two sends a second reach the screen (#30).
+3. **`client.py` `ModuleHost._handle`** gets it in the core. Everything an instance sends is checked like input from outside (log lines, events and GPIO requests in `from_instances.py`): its connection is who it is, so it can only fill its own card; a card over 512 kB isn't shown; at most two sends a second reach the screen (#41).
 4. **`screen.py` `manager.broadcast`** adds the placement and sends it to every open screen, and keeps it for a screen that connects later.
 5. **`core.js` `showModuleHtml`** puts the card in its area, inside a shadow root so the module's CSS can't touch the rest of the page, and runs its scripts only if the module is trusted (#21, #41).
 
