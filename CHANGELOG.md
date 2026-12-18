@@ -9,6 +9,10 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
+### App
+
+- **The clock keeps ticking after *Update All***: updating the clock that came with the image left it at "--:-- Loading...", because its new version lost the right to run its script on the screen. It keeps that right now.
+
 ### OS image
 - **Security updates**: the screen's web engine is WPE WebKit 2.54.5 (was 2.54.4), and the system has Debian's newest security fixes.
 
