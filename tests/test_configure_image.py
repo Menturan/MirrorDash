@@ -124,13 +124,14 @@ def test_a_crashed_renderer_ends_the_screen_so_systemd_starts_a_new_one():
 
 
 def test_the_screen_never_changes_site_on_its_own_and_stays_on_the_mirrors_page():
-    """WPE 2.54 aborts on a change of site while the screen is off (2026-11-06, 12 of 12 starts from
-    file://), and a module's script could send the page anywhere: the start page is shown as the
-    server's own, and navigations off it are refused."""
+    """A module's script could send the page anywhere: only the server and the loading page are allowed.
+    (A change of site while the screen is off aborted WPE 2.54.0-2.54.2; fixed in 2.54.3, so the loading
+    page is a plain file:// page again.)"""
     launcher = (ROOT / "scripts" / "screen" / "mirrordash-screen.c").read_text()
     assert 'ORIGIN = "http://localhost:8000/"' in launcher
-    assert "webkit_web_view_load_html(view, loading, ORIGIN)" in launcher
+    assert "webkit_web_view_load_uri(view, loading_uri ? loading_uri : ORIGIN)" in launcher and "load_html" not in launcher
     assert '"decide-policy"' in launcher and "g_str_has_prefix(uri, ORIGIN)" in launcher
+    assert "g_str_equal(uri, loading_uri)" in launcher
 
 
 def test_a_screen_started_while_it_is_off_waits_for_it_before_making_the_view():

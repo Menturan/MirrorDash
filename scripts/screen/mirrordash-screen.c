@@ -9,11 +9,11 @@
 
 // The only place the view may go: the mirror's own server (its page's links and scripts can't send it elsewhere)
 static const char *ORIGIN = "http://localhost:8000/";
-// Waits for the server and then goes to ORIGIN. Shown as if it came from ORIGIN, so going there is no
-// change of site: a change of site starts a new web process, and WPE 2.54 aborts the whole launcher when
-// that happens while the screen is off (WPEViewWayland.cpp:601, RELEASE_ASSERT(!priv->frameCallback);
-// like WebKit bug 298599). Measured on a Pi 3, 2026-11-06: 12 aborts in 12 starts from file://, none from ORIGIN.
+// Waits for the server and then goes to ORIGIN, the only other place the view may be. The change of site
+// from this file to ORIGIN while the screen is off aborted WPE 2.54.0-2.54.2 (WPEViewWayland.cpp:601,
+// RELEASE_ASSERT(!priv->frameCallback)); fixed in WPE 2.54.3 (WebKit 326491@main), no workaround needed.
 static const char *LOADING_PAGE = "/home/pi/mirrordash/loading.html";
+static char *loading_uri; // LOADING_PAGE as a file:// address, or NULL when the file is missing
 
 static void web_process_died(G_GNUC_UNUSED WebKitWebView *view, WebKitWebProcessTerminationReason reason, gpointer loop)
 {
@@ -28,7 +28,7 @@ static void view_closed(G_GNUC_UNUSED WebKitWebView *view, gpointer loop)
     g_main_loop_quit(loop);
 }
 
-// Navigations stay on ORIGIN; new windows (window.open, target=_blank) never open
+// Navigations stay on ORIGIN (or the loading page); new windows (window.open, target=_blank) never open
 static gboolean decide_policy(G_GNUC_UNUSED WebKitWebView *view, WebKitPolicyDecision *decision,
                               WebKitPolicyDecisionType type, G_GNUC_UNUSED gpointer data)
 {
@@ -36,7 +36,7 @@ static gboolean decide_policy(G_GNUC_UNUSED WebKitWebView *view, WebKitPolicyDec
         return FALSE; // WebKit's own choice: show the page, download nothing
     WebKitNavigationAction *action = webkit_navigation_policy_decision_get_navigation_action(WEBKIT_NAVIGATION_POLICY_DECISION(decision));
     const char *uri = webkit_uri_request_get_uri(webkit_navigation_action_get_request(action));
-    if (type == WEBKIT_POLICY_DECISION_TYPE_NAVIGATION_ACTION && g_str_has_prefix(uri, ORIGIN))
+    if (type == WEBKIT_POLICY_DECISION_TYPE_NAVIGATION_ACTION && (g_str_has_prefix(uri, ORIGIN) || (loading_uri && g_str_equal(uri, loading_uri))))
         return FALSE;
     fprintf(stderr, "Blocked a way off the mirror's page: %s\n", uri);
     webkit_policy_decision_ignore(decision);
@@ -72,11 +72,10 @@ int main(void)
     if (toplevel)
         wpe_toplevel_fullscreen(toplevel);
 
-    g_autofree char *loading = NULL;
-    if (g_file_get_contents(LOADING_PAGE, &loading, NULL, NULL))
-        webkit_web_view_load_html(view, loading, ORIGIN);
-    else
-        webkit_web_view_load_uri(view, ORIGIN); // black until the server answers; the app-watch restarts a silent page
+    if (g_file_test(LOADING_PAGE, G_FILE_TEST_IS_REGULAR))
+        loading_uri = g_filename_to_uri(LOADING_PAGE, NULL, NULL);
+    // Without the loading page: black until the server answers; the app-watch restarts a silent page
+    webkit_web_view_load_uri(view, loading_uri ? loading_uri : ORIGIN);
     g_main_loop_run(loop);
     return 1; // the loop only ends when the web process or the view has
 }
