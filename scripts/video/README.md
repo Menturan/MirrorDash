@@ -1,7 +1,7 @@
 # The concept videos
 
-`docs/video/loop.mp4`, `loop-hd.mp4`, `loop.jpg`, `intro.mp4` and `tour.mp4` on the start page are made from the real
-app, in four steps. Needs `uv`, Node 24 and ffmpeg.
+`docs/video/loop.mp4`, `loop-hd.mp4` and `loop.jpg` (on the start page) and `intro.mp4` and `tour.mp4` (published
+beside them, on no page) are made from the real app, in four steps. Needs `uv`, Node 24 and ffmpeg.
 
 | Step | Command | Result |
 |------|---------|--------|

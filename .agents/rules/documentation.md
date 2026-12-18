@@ -31,4 +31,4 @@ The module pictures on the start page (`docs/modules/<name>.webp`) are copies of
 
 The website is built and published by `.github/workflows/site.yml`; `docs/guide.html` is a template that `scripts/build_site.py` fills from `USER_GUIDE.md`. Preview it with `uv run python scripts/build_site.py` and `python3 -m http.server -d build_workspace/site`.
 
-The concept videos on the start page (`docs/video/*.mp4`, `loop.jpg`) are made by `scripts/video/`: record the real app, prep the media, render with HyperFrames, encode. The steps are in `scripts/video/README.md`; after the admin page changes visibly, make them again and re-check the scene times (the tap times in `taps.json`).
+The concept videos (`docs/video/`; the loop is on the start page) are made by `scripts/video/`: record the real app, prep the media, render with HyperFrames, encode. The steps are in `scripts/video/README.md`; after the admin page changes visibly, make them again and re-check the scene times (the tap times in `taps.json`).
