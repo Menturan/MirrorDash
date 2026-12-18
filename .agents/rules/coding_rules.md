@@ -51,7 +51,7 @@ Rules for module code (`self.fetch_json`, `CancelledError`, config fallback orde
 10. **Conventional commits:** `<type>(<scope>): <what changes for the mirror or the reader>`.
     - **Types:** `feat`, `fix`, `refactor`, `perf`, `style`, `test`, `docs`, `build`, `ci`, `chore`.
     - **Scopes** say where the change is, so `git log` can be read by area:
-      - a feature folder: `api`, `auth`, `backup`, `dashboard`, `github`, `hardware`, `homeassistant`, `kiosk`, `logs`, `matter`, `modules`, `mqtt`, `notifications`, `power`, `settings`, `updates`, `video`, `wifi` (e.g., `fix(wifi): …`);
+      - a feature folder: `api`, `auth`, `backup`, `dashboard`, `github`, `hardware`, `kiosk`, `logs`, `matter`, `modules`, `mqtt`, `notifications`, `power`, `settings`, `updates`, `video`, `wifi` (e.g., `fix(wifi): …`);
       - the shared core and the pages: `core`, `config`, `admin` (the admin page), `mirror` (the mirror's own page), `design`;
       - the OS image and releasing: `image` (anything that ends up in the OS image), `release`, `ci`;
       - documentation: `docs(<file or area>)`, e.g. `docs(agents)`, `docs(changelog)`.
