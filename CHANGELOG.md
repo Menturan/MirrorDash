@@ -9,6 +9,10 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
+### OS image
+
+- The screen's start is simpler again: a workaround for a web engine crash with the screen off is gone, now that the engine itself is fixed. Nothing you see changes.
+
 ## [0.23.1] - 2026-12-18
 
 ### App
