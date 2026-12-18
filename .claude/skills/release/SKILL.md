@@ -66,9 +66,8 @@ echo y | uv run --project "$SDK" mirrordash-sdk release X.Y.Z       # after the 
 ```
 
 It validates, runs the module's tests, sets the version, tags, pushes and makes the GitHub Release (notes from the
-commit subjects). A new module starts at `1.0.0`. A version like `1.10.0rc1` becomes a pre-release, offered only
-to mirrors with *Test versions* on for that module; release `1.10.0` after the test, or they stay on the rc.
-What else it does (the `mirrordash-module` topic, notes options): the SDK's README.
+commit subjects). A new module starts at `1.0.0`. `1.10.0rc1` is a test version: release `1.10.0` after
+the test, or mirrors stay on the rc. Topic, notes options and test versions: the SDK's MODULE_GUIDE, part 11.
 
 For `mirrordash-clock`: the OS image installs its newest release by itself, so the new tag reaches mirrors
 with the next OS image; nothing to bump.

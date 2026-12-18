@@ -78,8 +78,7 @@ The screen has nine areas: top, middle and bottom, each left, center and right. 
 The order of the map is the order on the mirror, one for the whole of top, middle or bottom. A wide module goes above or below a whole row of small ones, and modules that take turns in one place sit where the first of them is.
 
 *   A module can be added more than once, for example two clocks in different time zones, each with its own settings.
-*   **Taking turns (carousel):** give modules in the same area the same *Take turns with* name under *When it shows*, and they show one at a time.
-*   **Only at some times (schedule):** also under *When it shows*, such as the news on weekday mornings. A hidden module keeps updating, so it's current when it comes back. For two windows, add the module twice. A carousel skips the modules that are hidden.
+*   **Only at some times (schedule):** under *When it shows*, such as the news on weekday mornings. A hidden module keeps updating, so it's current when it comes back. For two windows, add the module twice. A carousel skips the modules that are hidden.
 *   **Privacy mode** (*Settings* tab) stays on through a restart.
 
 ---
@@ -283,7 +282,7 @@ A system version that didn't start properly, or a new version of MirrorDash or o
 *   **To find out why something went wrong:** *Logs → Saved logs* has the log of every update that failed, of Wi-Fi that stopped passing traffic, of a screen or app that froze and was restarted, and of a storage partition that was repaired or made anew (the newest 5).
 *   **"The storage partition was damaged beyond repair and was made anew" on the bell:** the mirror started as a new one, so join `MirrorDash-Setup` and set it up again (section 1), then restore the newest backup in the *Backup* tab: it brings back your settings, modules and passwords. A password-protected one asks for its password; if you've forgotten it, restore the automatic one. If this happens again, the SD card is wearing out: flash a new one and restore a downloaded backup. For a problem that keeps coming back, turn on *Settings → Developer → Developer logging* (it wears the SD card a little, so it turns itself off after 7 days).
 *   **"The screen crashed several times" on the mirror, or a red banner on the Dashboard:** the mirror's page kept crashing, so it paused modules, one more for each crash: first the one you changed last, then those in Background and Foreground and video, at last everything but the clock. It's usually a module asking for more graphics memory than the Raspberry Pi has. Lower its settings or update it, then press **Show them again** on the Dashboard (saving a paused module's settings brings that one back).
-*   **If an update doesn't start**, the mirror goes back to the version before by itself and shows *Update Undone*. If even that fails, it starts in *Safe Mode* with the version that came with the system, without your modules: use **Reinstall MirrorDash** in the admin page's banner to install it again; your modules come back with it. Either way, the log that shows why is under *Logs → Saved logs*.
+*   **If an update doesn't start**, the mirror goes back to the version before by itself and shows *Update undone*. If even that fails, it starts in *Safe mode* with the version that came with the system, without your modules: use **Reinstall MirrorDash** in the admin page's banner to install it again; your modules come back with it. Either way, the log that shows why is under *Logs → Saved logs*.
 
 ### When the Wi-Fi goes away
 

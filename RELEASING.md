@@ -271,7 +271,7 @@ that it starts and that `sudo reboot "0 tryboot"` still boots the other slot onc
 hand is never kept: the next restart is back on the slot that boots). Then, on
 a mirror running the previous release, install the new bundle (checklist step 6) and check that it
 comes back with everything kept. If a trial boot fails, the mirror goes back by itself and its log is
-under **Logs → Saved Logs**.
+under **Logs → Saved logs**.
 
 ### When something fails
 
