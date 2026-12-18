@@ -9,6 +9,8 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-18
+
 ### App
 
 - **Long explanations in the settings are short now**: the full text is behind the info button (ⓘ) next to the title, and the switches sit on the right.
