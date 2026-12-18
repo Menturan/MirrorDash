@@ -758,6 +758,8 @@ function renderNotesMarkdown() {
     const targetEl = document.getElementById('notes-rendered-content');
     if (sourceEl && targetEl && window.marked && window.DOMPurify) {
         targetEl.innerHTML = DOMPurify.sanitize(marked.parse(sourceEl.value));
+        // A link in the notes (GitHub's releases, a module's docs) opens beside the admin page, not instead of it
+        targetEl.querySelectorAll('a[href]').forEach((a) => { a.target = '_blank'; a.rel = 'noopener'; });
     } else if (sourceEl && targetEl) {
         // Without the Markdown libraries (no CDN): the author's text as plain text, never as HTML
         const pre = document.createElement('pre');
