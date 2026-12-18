@@ -30,4 +30,7 @@ code, pre { font-family: var(--mono); font-size: .85em; }
 .mark { width: 44px; height: 44px; display: block; }
 pre.cmd { margin: 0; padding: 16px 18px; border: 1px solid var(--line); border-radius: 4px; color: var(--white); overflow-x: auto; min-width: 0; }
 pre.cmd span { color: var(--gray); user-select: none; }
+pre.cmd.prompt { white-space: pre-wrap; }
+.cmds { display: grid; gap: 12px; min-width: 0; align-content: start; }
+.cmds p { margin: 8px 0 0; }
 .site-footer { border-top: 1px solid var(--line); padding-block: 28px 48px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; justify-content: center; }
