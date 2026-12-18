@@ -11,6 +11,7 @@ Raspberry Pi's own packages (kernel, firmware) are not Debian's: they are only l
 """
 import argparse
 import gzip
+import json
 import lzma
 import re
 import subprocess
@@ -165,7 +166,6 @@ def main(argv=None) -> int:
     ap.add_argument("--debian", nargs="+", required=True)
     ap.add_argument("--rpi", nargs="+", required=True)
     args = ap.parse_args(argv)
-    import json
     with open(args.packages) as f:
         pkgs = parse_packages(f.read())
     with open(args.tracker) as f:
