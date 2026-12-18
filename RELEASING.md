@@ -24,7 +24,7 @@ The SDK (`mirrordash-sdk`) and modules are released from their own repositories:
 ## Before your first release (once)
 
 1. Install the GitHub CLI (`sudo apt install gh`, or see https://cli.github.com) and log in: `gh auth login`.
-2. Set up the development environment in the repository: `uv sync --extra dev`. The script runs the tests
+2. Set up the development environment in the repository: `uv sync --extra dev --inexact`. The script runs the tests
    with it.
 3. Try the script without changing anything: `python3 scripts/release.py --dry-run`. It shows every
    change and command instead of making it.
@@ -160,9 +160,7 @@ says so.
 1. **Backup → Create backup** in the admin page with *Protect with a password* on, and download the
    `.mirror` file. With the password it also holds the admin password and the Wi-Fi networks.
 2. Flash the new image.
-3. In the `MirrorDash-Setup` Wi-Fi setup (scan the QR code on the mirror, as in the checklist above), tap
-   **Set up from a backup instead**, choose the file and type its password. The mirror joins a Wi-Fi
-   network saved in it and restores everything else by itself.
+3. Set the mirror up from that backup ([USER_GUIDE.md](USER_GUIDE.md#1-first-start-wi-fi-setup), *Set up a new card from a backup*).
 
 ## Root on your own mirror
 
@@ -249,7 +247,7 @@ break). What is pinned below is bumped on purpose, with a test image (option 3) 
 | Raspberry Pi OS base image and its SHA-256 | `TARGET_URL`, `TARGET_SHA256` in `scripts/build_image.sh` | `curl -sLI -o /dev/null -w '%{url_effective}' https://downloads.raspberrypi.org/raspios_lite_arm64_latest`; the checksum is that URL + `.sha256`. |
 | uv series in the image | `UV_SERIES` in `scripts/configure_image.sh` | The next minor (`0.14`), after reading its breaking changes. The build takes the newest patch of it. |
 | Python dependencies (app and image) | `uv.lock` | Option 1 (test version) runs `uv lock --upgrade` before the tests and commits it, so it takes the newest (`pyproject.toml` only sets floors). The image installs these exact versions. |
-| Python of `base_venv` (Safe mode) | `--python 3.14` in `scripts/configure_image.sh` | Mirrors keep their own Python on `/storage` (ARCHITECTURE #16), so this only changes Safe mode. Not in the first image that moves the app's Python to `/storage`: that image copies this one. |
+| Python of `base_venv` (Safe mode) | `--python 3.14` in `scripts/configure_image.sh` | Mirrors keep their own Python on `/storage` (ARCHITECTURE #16), so this only changes Safe mode. |
 | Python the app needs | `requires-python` in `pyproject.toml`, and `.python-version` (what the tests and CI run, so the same as the mirrors) | Raising the minor makes every mirror install that Python with the update and try each module with it first (ARCHITECTURE #16). Bump both together; try it on a test version first. |
 | Actions from outside GitHub | Commit SHA after `uses:`, version in the comment | Dependabot opens the pull request (`.github/dependabot.yml`); by hand: `git ls-remote --tags https://github.com/<owner>/<action>.git`, take the commit of the newest tag. GitHub's own `actions/*` use version tags. |
 

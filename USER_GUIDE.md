@@ -38,7 +38,7 @@ A new mirror (or one that can't find its Wi-Fi) starts its own network for the s
 <details>
 <summary>Set up a new card from a backup</summary>
 
-In step 3, tap **Set up from a backup instead**, choose a backup made with a password, and type that password. The mirror joins a Wi-Fi network saved in the backup and restores everything else by itself, then restarts (a few minutes: the modules are downloaded again). Log in with the admin password from the backup.
+In step 3, tap **Set up from a backup instead** and choose a backup made with a password; the page takes it from there. Log in afterwards with the admin password from the backup.
 
 </details>
 
@@ -109,8 +109,8 @@ Matter makes the mirror's screen a light in your home app. Turning it on wakes t
 
 Apple Home and Google Home need a home hub for Matter: a HomePod or Apple TV for Apple, a Nest speaker or display for Google.
 
-1. In the admin page, *Settings* → *Matter*, turn on **Show in home apps**. After a few seconds the card shows a QR code and an 11-digit code.
-2. In your home app, add a device (Apple Home: *+* → *Add Accessory*) and scan the QR code, or type the code. The phone has to be on the same network as the mirror; no Bluetooth is needed.
+1. In the admin page, *Settings* → *Matter*, turn on **Show in home apps**.
+2. In your home app, add a device (Apple Home: *+* → *Add Accessory*) and scan the card's QR code, or type its code. The phone has to be on the same network as the mirror; no Bluetooth is needed.
 
 <details>
 <summary>Google Home: one-time developer console setup</summary>
