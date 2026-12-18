@@ -9,6 +9,9 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
+### OS image
+- **Security updates**: the screen's web engine is WPE WebKit 2.54.5 (was 2.54.4), and the system has Debian's newest security fixes.
+
 ## [0.22.0] - 2026-12-18
 
 ### App
