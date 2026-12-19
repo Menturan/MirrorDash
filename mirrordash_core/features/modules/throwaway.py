@@ -6,18 +6,14 @@ removed afterwards."""
 
 import asyncio
 import contextlib
-import site
-import sys
 import tempfile
 
 from mirrordash_core.features.modules.loader import (
     _inject_module_helpers,
     _settings_for_instance,
 )
-from mirrordash_core.features.modules.module_files import (
-    load_translations,
-    module_folder,
-)
+from mirrordash_core.features.modules.module_files import load_translations
+from mirrordash_core.features.modules.plugin_class import load_plugin_class
 
 
 async def _not_here(*args, **kwargs):
@@ -46,9 +42,7 @@ def throwaway_instance(ep, pkg_dir, instance_id: str, module_cfg: dict, globals_
                        fixtures: dict[str, bytes] | None = None):
     """The plugin of the module ep (its package in pkg_dir), made from module_cfg. With fixtures (a preview)
     its fetch answers from them, else from the network."""
-    if (folder := module_folder(ep)) and folder not in sys.path:
-        site.addsitedir(folder)
-    plugin_class = ep.load()
+    plugin_class = load_plugin_class(ep)
     translations = load_translations(pkg_dir, globals_config.get("language", "en"))
     with tempfile.TemporaryDirectory(prefix="settings-") as scratch:  # on a mirror under its cache folder (TMPDIR)
         settings = _settings_for_instance(instance_id, module_cfg, globals_config, translations, scratch)

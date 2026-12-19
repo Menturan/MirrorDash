@@ -16,8 +16,6 @@ import importlib.util
 import inspect
 import logging
 import os
-import site
-import sys
 import time
 
 from jinja2 import (
@@ -36,9 +34,9 @@ from mirrordash_core.features.modules.module_files import (
     find_entry_point,
     load_translations,
     module_entry_points,
-    module_folder,
     package_dir,
 )
+from mirrordash_core.features.modules.plugin_class import load_plugin_class
 
 logger = logging.getLogger("mirrordash.core.modules")
 
@@ -217,11 +215,7 @@ class ModuleLoader:
     def _start_instance(self, instance_id: str, module_name: str, ep, module_cfg: dict, globals_config: dict) -> None:
         """Import the module, create its instance with its settings and helpers, and start its run_loop."""
         logger.info(f"Loading module: {module_name} (instance: {instance_id})")
-        # Only its own folder, after the core's packages: a module's copy of one (uv installs every
-        # dependency) never shadows them. addsitedir runs the folder's .pth files, so only here.
-        if (folder := module_folder(ep)) and folder not in sys.path:
-            site.addsitedir(folder)
-        plugin_class = ep.load()
+        plugin_class = load_plugin_class(ep)
         package_name = plugin_class.__module__.split(".")[0]
         translations = load_translations(package_dir(ep), globals_config.get("language", "en"))
         instance_settings = _settings_for_instance(instance_id, module_cfg, globals_config, translations)
