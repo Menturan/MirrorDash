@@ -79,6 +79,7 @@ The order of the map is the order on the mirror, one for the whole of top, middl
 
 *   A module can be added more than once, for example two clocks in different time zones, each with its own settings.
 *   **Only at some times (schedule):** under *When it shows*, such as the news on weekday mornings. A hidden module keeps updating, so it's current when it comes back. For two windows, add the module twice. A carousel skips the modules that are hidden.
+*   **Warnings in another module's place:** give both the same position and the same *Take turns with* name, and set *When it has something to show* to *Show only this one* for the warnings. The other one is hidden while there are any (*Take turns with the others* shows both in turn); the warnings' module must show nothing when it has none (Krisinformation: *Hide when no alerts*).
 *   **Privacy mode** (*Settings* tab) stays on through a restart.
 
 ---

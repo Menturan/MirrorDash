@@ -1765,6 +1765,24 @@ def test_a_card_with_nothing_to_show_takes_no_space_and_comes_back(page):
     send("s2", "two", position="top_right", order=10, carousel_group="g", carousel_interval=1)
     assert page.evaluate("document.querySelectorAll('.carousel-slide:not([hidden])').length") == 3
 
+    # a slide set to show only itself has the place to itself while it has something to show
+    alert = lambda html, mode="only": send("alert", html, position="bottom_center", order=21, carousel_group="n", carousel_mode=mode)
+    turning = lambda: page.evaluate("""() => {
+        const group = document.querySelector('#bottom_center .carousel-group-container');
+        return [group.querySelector('.carousel-active').dataset.module, shownSlides(group).length];
+    }""")
+    send("news", "news", position="bottom_center", order=20, carousel_group="n")
+    alert("")
+    assert turning() == ["news", 1]
+    alert("storm")
+    assert turning() == ["alert", 1]
+    send("news", "more news", position="bottom_center", order=20, carousel_group="n")  # an update takes nothing back
+    assert turning() == ["alert", 1]
+    alert("storm", "turns")  # the owner's other choice: they share the place
+    assert turning() == ["alert", 2]
+    alert("")
+    assert turning() == ["news", 1]
+
 
 def test_a_fields_setting_loads_its_boxes_follows_its_row_and_shows_the_modules_error(page, server_url):
     """fields.js (ARCHITECTURE #63) in the real admin page: the boxes the route answers are swapped in and set up,

@@ -364,7 +364,7 @@ def test_the_carousel_group_box_suggests_the_group_names_in_use(monkeypatch):
     modules = {"clock": {"carousel_group": "top"}, "clock-2": {"carousel_group": "alpha"}, "news": {"carousel_group": "top"},
                "photos": {"carousel_group": ""}, "weather": {}}
     html = _standard_forms("clock", {}, modules["clock"], "modules[clock]", modules)["when_form"]
-    assert html.index('<option value="alpha">') < html.index('<option value="top">') and html.count("<option value=") == 2
+    assert html.index('<option value="alpha">') < html.index('<option value="top">') and html.split("<datalist", 1)[1].split("</datalist>", 1)[0].count("<option value=") == 2
 
 
 def test_fields_with_a_default_carry_it_for_the_reset_link():
