@@ -11,6 +11,7 @@ There are two kinds of releases:
 
 ### App
 
+- **Cards load faster on a home network with IPv6**: a module could wait 10 seconds or more for every address it looked up before its card was shown. It now takes the way that works first.
 - **A turned screen stays turned after a restart at night**: a mirror that restarted while its screen was off by the schedule, as after an automatic system update, came on unturned in the morning. The rotation and resolution are now set each time the screen comes on.
 
 ## [0.23.1-os1] - 2026-12-18

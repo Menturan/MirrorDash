@@ -164,6 +164,16 @@ def test_other_lookups_pass_through_untouched(wrapper):
     assert queries == []
 
 
+def test_a_module_process_tries_ipv4_before_the_ipv6_its_sandbox_drops(monkeypatch):
+    v6, other_v6 = ((socket.AF_INET6, 1, 6, "", (ip, 443, 0, 0)) for ip in ("2606::1", "2606::2"))
+    v4, other_v4 = ((socket.AF_INET, 1, 6, "", (ip, 443)) for ip in ("104.16.0.1", "104.16.0.2"))
+    monkeypatch.setattr(ln, "_real_getaddrinfo", lambda *args: [v6, other_v6, v4, other_v4])
+    monkeypatch.setattr(ln, "_query_enabled", False)
+    assert ln._getaddrinfo("example.com", 443) == [v4, other_v4, v6, other_v6]
+    monkeypatch.setattr(ln, "_query_enabled", True)  # the core: the system's order
+    assert ln._getaddrinfo("example.com", 443) == [v6, other_v6, v4, other_v4]
+
+
 def test_known_names_are_answered_without_a_query(wrapper):
     calls, queries, _ = wrapper
     ln.set_known({"HA.local.": ["192.168.1.2", "192.168.1.3"], "empty.local": []})

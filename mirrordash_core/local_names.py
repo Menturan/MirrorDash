@@ -8,9 +8,11 @@ arrives. So the core asks that way first and falls back to the system's lookup.
 
 Module processes are sandboxed (#41): they can't send mDNS, and may reach only the addresses of their
 lan-url settings. So they get the core's answers for exactly those names (set_known) and never query.
+The sandbox drops IPv6 without a word, so there a name's IPv4 addresses come first: each IPv6 one tried
+before them costs the caller its whole timeout.
 
-install() wraps socket.getaddrinfo once per process; everything but an IPv4-capable `.local` lookup passes
-through unchanged. This file is shared code and imports no feature.
+install() wraps socket.getaddrinfo once per process; in the core everything but an IPv4-capable `.local`
+lookup passes through unchanged. This file is shared code and imports no feature.
 """
 
 import random
@@ -181,7 +183,9 @@ def _answer(addresses: list[str], port, type_, proto, flags) -> list:
 def _getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
     if (not isinstance(host, str) or family not in (socket.AF_UNSPEC, socket.AF_INET)
             or not _normal(host).endswith(".local")):
-        return _real_getaddrinfo(host, port, family, type, proto, flags)
+        found = _real_getaddrinfo(host, port, family, type, proto, flags)
+        # A module process. Sorted, not left out: a home-network IPv6 address the owner typed is open to it
+        return found if _query_enabled else sorted(found, key=lambda info: info[0] != socket.AF_INET)
     name = _normal(host)
     with _lock:
         known = list(_known.get(name, ()))
