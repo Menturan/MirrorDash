@@ -12,6 +12,8 @@ There are two kinds of releases:
 ### App
 
 - **Warnings can take the news' place**: for modules that take turns, *When it has something to show* chooses whether a module shares the place with the others or is the only one shown until it has nothing more to show.
+- **Cards load faster on a home network with IPv6**: a module could wait 10 seconds or more for every address it looked up before its card was shown. It now takes the way that works first.
+- **An updated clock is really the one that runs**: the clock comes with the OS image, and that version kept running after a newer one was installed, while the settings showed the new one's choices.
 - **A turned screen stays turned after a restart at night**: a mirror that restarted while its screen was off by the schedule, as after an automatic system update, came on unturned in the morning. The rotation and resolution are now set each time the screen comes on.
 
 ## [0.23.1-os1] - 2026-12-18

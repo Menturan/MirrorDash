@@ -190,6 +190,28 @@ def test_the_core_finds_a_modules_files_without_running_its_code(tmp_path, monke
     assert "md_untouched" not in sys.modules
 
 
+def test_an_installed_module_runs_instead_of_an_older_one_in_the_cores_venv(tmp_path):
+    """The image's clock lies in the core's venv: a newer one, installed in a folder of its own, is the one that
+    runs and the one an update checks, while its copy of a package the core has shadows nothing."""
+    import subprocess
+    import sys
+
+    from mirrordash_core.features.modules.host import CHECK
+    venv, folder = tmp_path / "venv", tmp_path / "folder"
+    for place, name in ((venv, "old"), (folder, "new")):
+        (place / "md_clocky").mkdir(parents=True)
+        (place / "md_clocky" / "__init__.py").write_text("")
+        (place / "md_clocky" / "plugin.py").write_text(f"import md_dep\nprint({name!r}, md_dep.WHOSE)\nclass Module: pass")
+        (place / "md_dep.py").write_text(f"WHOSE = {name!r}")
+        info = place / "md_clocky-1.0.dist-info"
+        info.mkdir()
+        (info / "METADATA").write_text("Metadata-Version: 2.1\nName: md_clocky\nVersion: 1.0\n")
+        (info / "entry_points.txt").write_text("[mirrordash.modules]\nmd_clocky = md_clocky.plugin:Module\n")
+    result = subprocess.run([sys.executable, "-c", f"import sys; sys.path.insert(0, {str(venv)!r}); {CHECK}",
+                             str(folder), "md_clocky"], capture_output=True, text=True, timeout=30)
+    assert result.stdout == "new old\n", result.stderr
+
+
 def test_admin_forms_escape_what_a_module_schema_says():
     """A module's schema is the module author's text: it lands escaped, and keys that would reach
     onclick/hx-vals JS are left out."""
@@ -528,7 +550,7 @@ async def test_a_module_with_only_render_is_shown_every_interval_and_when_change
     loader = ModuleLoader(FakeLink())
     entry_point = MagicMock()
     entry_point.load.return_value = RenderOnly
-    with patch("mirrordash_core.features.modules.loader.module_folder", return_value=None), \
+    with patch("mirrordash_core.features.modules.plugin_class.module_folder", return_value=None), \
          patch("mirrordash_core.features.modules.loader.package_dir", return_value=None), \
          patch("mirrordash_core.features.modules.loader.load_translations", return_value={}):
         loader._start_instance("only", "render_only", entry_point, {}, {})
