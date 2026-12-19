@@ -62,13 +62,19 @@ async def test_get_available_resolutions(mock_subproc):
     assert res[0] == "auto"
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("on, switch", [(True, "--on"), (False, "--off")])
-async def test_set_screen_power_runs_the_wlr_randr_switch_for_its_direction(on, switch):
+async def test_the_screen_comes_on_with_its_saved_rotation_and_resolution():
+    """A rotation set while the screen is off doesn't last, so every turn-on sets it again."""
     run = AsyncMock(return_value=(0, "", ""))
+    saved = {"system": {"rotation": "left", "resolution": "1920x1080"}}
     with patch("mirrordash_core.features.hardware.display._first_wayland_screen", AsyncMock(return_value="HDMI-A-1")), \
+         patch("mirrordash_core.features.hardware.display.load_config", return_value=saved), \
          patch("mirrordash_core.features.hardware.display.run_command", run):
-        assert await set_screen_power(on) is True
-    run.assert_awaited_once_with("wlr-randr", "--output", "HDMI-A-1", switch)
+        assert await set_screen_power(True) is True
+        screen = ("wlr-randr", "--output", "HDMI-A-1")
+        assert [c.args for c in run.await_args_list] == [(*screen, "--on"), (*screen, "--transform", "90", "--mode", "1920x1080")]
+        run.reset_mock()
+        assert await set_screen_power(False) is True
+        run.assert_awaited_once_with(*screen, "--off")
 
 @pytest.mark.asyncio
 @patch("asyncio.create_subprocess_exec")
