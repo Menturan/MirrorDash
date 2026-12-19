@@ -64,8 +64,8 @@ CRASH_WINDOW = 300
 CRASH_LIMIT = 3
 RESTART_DELAY = 5
 # Its place on the screen: changing one moves the card without restarting the module
-PLACEMENT_KEYS = {"position", "carousel_group", "carousel_interval", "width_percent", "height_percent", "opacity_percent",
-                  "overflow", "show_in_privacy", "schedule"}
+PLACEMENT_KEYS = {"position", "carousel_group", "carousel_interval", "carousel_mode", "width_percent",
+                  "height_percent", "opacity_percent", "overflow", "show_in_privacy", "schedule"}
 
 
 PREFERRED_WIDTH = re.compile(r"^(?:\d+(?:\.\d+)?|\.\d+)rem$")
@@ -91,6 +91,7 @@ def placement(module_cfg: dict, instance_id: str, module_schema: dict | None = N
         "module": instance_id,
         "carousel_group": module_cfg.get("carousel_group"),
         "carousel_interval": value("carousel_interval"),
+        "carousel_mode": value("carousel_mode"),
         "width_percent": value("width_percent"),
         "height_percent": value("height_percent"),
         "opacity_percent": value("opacity_percent"),

@@ -9,6 +9,10 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
+### App
+
+- **Warnings can take the news' place**: for modules that take turns, *When it has something to show* chooses whether a module shares the place with the others or is the only one shown until it has nothing more to show.
+
 ## [0.23.1-os1] - 2026-12-18
 
 OS image with MirrorDash 0.23.1.
