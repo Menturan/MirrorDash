@@ -63,18 +63,32 @@ async def test_get_available_resolutions(mock_subproc):
 
 @pytest.mark.asyncio
 async def test_the_screen_comes_on_with_its_saved_rotation_and_resolution():
-    """A rotation set while the screen is off doesn't last, so every turn-on sets it again."""
-    run = AsyncMock(return_value=(0, "", ""))
+    """A rotation set while the screen is off doesn't last, so a turn-on sets it again, but only when the
+    screen shows something else: setting it again can make it flicker."""
+    randr = lambda transform: (0, "HDMI-A-1 \"Samsung S24D300\"\n  Enabled: yes\n  Modes:\n"
+                                  "    1920x1080 px, 60.000000 Hz (preferred, current)\n"
+                                  "    1280x720 px, 60.000000 Hz\n"
+                                  f"  Transform: {transform}\nDP-1 \"Other\"\n  Transform: 90\n", "")
     saved = {"system": {"rotation": "left", "resolution": "1920x1080"}}
-    with patch("mirrordash_core.features.hardware.display._first_wayland_screen", AsyncMock(return_value="HDMI-A-1")), \
-         patch("mirrordash_core.features.hardware.display.load_config", return_value=saved), \
-         patch("mirrordash_core.features.hardware.display.run_command", run):
-        assert await set_screen_power(True) is True
-        screen = ("wlr-randr", "--output", "HDMI-A-1")
-        assert [c.args for c in run.await_args_list] == [(*screen, "--on"), (*screen, "--transform", "90", "--mode", "1920x1080")]
-        run.reset_mock()
-        assert await set_screen_power(False) is True
-        run.assert_awaited_once_with(*screen, "--off")
+    screen = ("wlr-randr", "--output", "HDMI-A-1")
+    for shown, sent in (("normal", [(*screen, "--transform", "90", "--mode", "1920x1080")]), ("90", [])):
+        run = AsyncMock(side_effect=lambda *args, shown=shown: randr(shown) if args == ("wlr-randr",) else (0, "", ""))
+        with patch("mirrordash_core.features.hardware.display._first_wayland_screen", AsyncMock(return_value="HDMI-A-1")), \
+             patch("mirrordash_core.features.hardware.display.load_config", return_value=saved), \
+             patch("mirrordash_core.features.hardware.display.run_command", run):
+            assert await set_screen_power(True) is True
+            assert [c.args for c in run.await_args_list] == [(*screen, "--on"), ("wlr-randr",), *sent], shown
+            run.reset_mock()
+            assert await set_screen_power(False) is True
+            run.assert_awaited_once_with(*screen, "--off")
+
+
+def test_a_screen_is_as_saved_only_with_its_rotation_and_any_mode_for_auto():
+    from mirrordash_core.features.hardware.display import _wayland_screen_is
+    block = "HDMI-A-1\n  Modes:\n    1280x720 px, 60.000000 Hz (current)\n  Transform: 270"
+    assert _wayland_screen_is(block, "right", "auto") and _wayland_screen_is(block, "right", "1280x720")
+    assert not _wayland_screen_is(block, "right", "1920x1080") and not _wayland_screen_is(block, "normal", "auto")
+    assert not _wayland_screen_is("", "normal", "auto")
 
 @pytest.mark.asyncio
 @patch("asyncio.create_subprocess_exec")

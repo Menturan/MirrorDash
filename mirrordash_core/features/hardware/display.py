@@ -137,6 +137,19 @@ async def _first_wayland_screen() -> str | None:
     return screens[0] if screens else None
 
 
+def _first_block(randr: str) -> str:
+    """wlr-randr's lines for its first output."""
+    return re.split(r"\n(?=\S)", randr.strip(), maxsplit=1)[0] if randr.strip() else ""
+
+
+def _wayland_screen_is(block: str, rotation: str, resolution: str) -> bool:
+    """Whether an output's wlr-randr lines already show the rotation and resolution ("auto": any mode)."""
+    transform = re.search(r"^\s+Transform: (\S+)", block, re.MULTILINE)
+    mode = re.search(r"^\s+(\d+x\d+) px,.*current", block, re.MULTILINE)
+    return (bool(transform) and transform[1] == WAYLAND_TRANSFORM_FOR_ROTATION.get(rotation, "normal")
+            and (not _mode_arguments(resolution) or (bool(mode) and mode[1] == resolution)))
+
+
 async def _apply_x11_rotation_and_resolution(rotation: str, resolution: str) -> None:
     screen = await _first_x11_screen()
     if not screen:
@@ -181,7 +194,10 @@ async def set_screen_power(on: bool) -> bool:
         logger.info(f"Set wlr-randr output {wayland_screen} to {switch}")
         if on:  # a screen that was off when the app started (a restart at night) didn't take them
             system = load_config().get("system", {})
-            await _configure_wayland_screen(wayland_screen, system.get("rotation", "normal"), system.get("resolution", "auto"))
+            rotation, resolution = system.get("rotation", "normal"), system.get("resolution", "auto")
+            # Only when the screen differs: setting it again can make it flicker (system_settings.py)
+            if not _wayland_screen_is(_first_block((await run_command("wlr-randr"))[1]), rotation, resolution):
+                await _configure_wayland_screen(wayland_screen, rotation, resolution)
         return True
 
     if (await run_command("xset", "dpms", "force", "on" if on else "off"))[0] == 0:
