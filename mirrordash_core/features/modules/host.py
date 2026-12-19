@@ -98,8 +98,10 @@ UV_TIMEOUT = 600  # one uv pip run, unless the core asks for another
 SITE_STEP_TIMEOUT = 200  # the other steps
 PROBE_TIMEOUT = 60
 # The check of a changed site (service.py update_modules): these modules must import from it
-CHECK = ("import site, sys; site.addsitedir(sys.argv[1]); from importlib.metadata import entry_points; "
-         "[ep.load() for ep in entry_points(group='mirrordash.modules') if ep.name in sys.argv[2:]]")
+CHECK = ("import sys; from importlib.metadata import distributions; "
+         "from mirrordash_core.features.modules.plugin_class import load_plugin_class; "
+         "[load_plugin_class(ep) for dist in distributions(path=[sys.argv[1]]) "
+         "for ep in dist.entry_points.select(group='mirrordash.modules') if ep.name in sys.argv[2:]]")
 
 
 
