@@ -9,6 +9,7 @@ import glob
 import logging
 import re
 
+from mirrordash_core.config import load_config
 from mirrordash_core.host import run_command
 
 logger = logging.getLogger("mirrordash.core.hardware")
@@ -144,13 +145,21 @@ async def _apply_x11_rotation_and_resolution(rotation: str, resolution: str) -> 
     logger.info(f"Applied xrandr display configuration for {screen}: rotate={rotation}, resolution={resolution}")
 
 
-async def _apply_wayland_rotation_and_resolution(rotation: str, resolution: str) -> None:
+async def _configure_wayland_screen(screen: str, rotation: str, resolution: str) -> None:
     transform = WAYLAND_TRANSFORM_FOR_ROTATION.get(rotation, "normal")
+    exit_code, _, error_output = await run_command(
+        "wlr-randr", "--output", screen, "--transform", transform, *_mode_arguments(resolution))
+    if exit_code != 0:
+        logger.warning(f"wlr-randr couldn't set {screen} to transform={transform}, resolution={resolution}: {error_output.strip()}")
+        return
+    logger.info(f"Applied wlr-randr display configuration for {screen}: transform={transform}, resolution={resolution}")
+
+
+async def _apply_wayland_rotation_and_resolution(rotation: str, resolution: str) -> None:
     for attempt in range(1, SECONDS_TO_WAIT_FOR_WAYLAND + 1):
         screen = await _first_wayland_screen()
         if screen:
-            await run_command("wlr-randr", "--output", screen, "--transform", transform, *_mode_arguments(resolution))
-            logger.info(f"Applied wlr-randr display configuration for {screen}: transform={transform}, resolution={resolution}")
+            await _configure_wayland_screen(screen, rotation, resolution)
             return
         logger.debug(f"No Wayland screen yet, attempt {attempt}/{SECONDS_TO_WAIT_FOR_WAYLAND} (the compositor may still be starting)")
         if attempt < SECONDS_TO_WAIT_FOR_WAYLAND:
@@ -170,6 +179,9 @@ async def set_screen_power(on: bool) -> bool:
             logger.warning(f"wlr-randr couldn't set {wayland_screen} {switch}: {error_output.strip()}")
             return False
         logger.info(f"Set wlr-randr output {wayland_screen} to {switch}")
+        if on:  # a screen that was off when the app started (a restart at night) didn't take them
+            system = load_config().get("system", {})
+            await _configure_wayland_screen(wayland_screen, system.get("rotation", "normal"), system.get("resolution", "auto"))
         return True
 
     if (await run_command("xset", "dpms", "force", "on" if on else "off"))[0] == 0:
