@@ -41,9 +41,12 @@ function setStatus(state) {
 }
 
 // The slides a carousel turns through: not those privacy mode or a schedule hides (display: none, so no
-// box; the other slides are only invisible)
+// box; the other slides are only invisible). While one set to show only itself (carousel_mode "only") is
+// among them, only such ones.
 function shownSlides(groupContainer) {
-    return Array.from(groupContainer.querySelectorAll('.carousel-slide')).filter(slide => slide.getClientRects().length > 0);
+    const slides = Array.from(groupContainer.querySelectorAll('.carousel-slide')).filter(slide => slide.getClientRects().length > 0);
+    const alone = slides.filter(slide => slide.hasAttribute('data-carousel-only'));
+    return alone.length > 0 ? alone : slides;
 }
 
 // A group's place among the area's cards is that of its first slide
@@ -217,6 +220,7 @@ function showModuleHtml(data) {
     // toggle, not className=: a redraw keeps the slide that is showing and its entrance animation
     card.classList.toggle('carousel-slide', !!data.carousel_group);
     if (!data.carousel_group) card.classList.remove('carousel-active');
+    card.toggleAttribute('data-carousel-only', data.carousel_mode === 'only');  // shownSlides
 
     // Size and opacity (style.css "Card size"): 0 % is Auto, the cap style.css gives every card
     const share = (percent, usable) => (percent > 0 ? `calc(var(${usable}) * ${percent / 100})` : '');
