@@ -25,7 +25,7 @@
 
 You never need a keyboard or a terminal, not even for updates.
 
-> **Status: beta.** Developed and tested on a Raspberry Pi 3 B+. The image carries what a Pi 4 and a Pi 5 need, but hasn't been tried on them yet: see [which hardware is tested](https://mirrordash.net/hardware) and tell us how yours goes.
+> **Status: beta.** Developed and tested on a Raspberry Pi 3 B+. A tester reports it works on a Pi 4; a Pi 5 hasn't been tried yet: see [which hardware is tested](https://mirrordash.net/hardware) and tell us how yours goes.
 
 ## Why it's different from the smart mirror you built last time
 
@@ -48,7 +48,7 @@ You never need a keyboard or a terminal, not even for updates.
 
 | Part | About | Notes |
 |---|---|---|
-| Raspberry Pi 3 B or newer | €45–60 | Developed on a Pi 3B+; a Pi 4 or 5 should work too. |
+| Raspberry Pi 3 B or newer | €45–60 | Developed on a Pi 3B+; reported working on a Pi 4, a Pi 5 should work too. |
 | SD card, 8 GB or more | €0–10 | An old phone's card will do; a new one should be class A1 (Pi 3 and 4) or A2 (Pi 5). |
 | The official power supply | €0–10 | 5.1 V, 2.5 A for a Pi 3. A weaker one makes the mirror slow, and it warns you. |
 | A screen with HDMI | €0–100 | An old computer monitor is ideal: many let the mirror set their brightness over DDC/CI, but not all, and TVs mostly don't. The official 7" touchscreen and other DSI screens use their backlight. Take it out of its case for a slim build. |
