@@ -9,6 +9,8 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-20
+
 ### App
 
 - **Changelog on the admin page**: every module from GitHub, MirrorDash and the system have a *Changelog* link showing the 5 newest releases, the installed one marked. An update in the bell has a *What's new* link with what came in it. Both read one cached list per repository, so they use few of GitHub's 60 requests an hour.
