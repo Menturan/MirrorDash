@@ -10,7 +10,9 @@
     <i class="fas {{ icons[item.level] }}" aria-label="{{ item.level | capitalize }}"></i>
     <div class="notif-body">
         <div class="notif-text">{{ item.text }}</div>
-        <div class="notif-meta"><span>{{ item.when }}</span>{% if item.log %}<a href="/admin/logs/saved/{{ item.log | urlencode }}">Download log</a>{% endif %}</div>
+        <div class="notif-meta"><span>{{ item.when }}</span>{% if item.log %}<a href="/admin/logs/saved/{{ item.log | urlencode }}">Download log</a>{% endif %}
+            {% if item.changes %}<button type="button" class="meta-link" hx-get="/admin/notifications/{{ item.id | urlencode }}/whats-new" hx-target="#notes-modal-content-container"
+                    onclick="document.getElementById('notes-modal').style.display='flex'; document.getElementById('notes-modal').classList.add('open');">What's new</button>{% endif %}</div>
     </div>
     {% if not item.read %}
     <button type="button" class="notif-read" title="Mark read" aria-label="Mark read"

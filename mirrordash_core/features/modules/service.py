@@ -71,7 +71,7 @@ def github_screenshot(repo: str | None) -> str | None:
     return repo and repo.replace("https://github.com/", "https://raw.githubusercontent.com/", 1) + "/HEAD/screenshot.png"
 
 
-def _installed_repo(dist) -> str | None:
+def installed_repo(dist) -> str | None:
     """The GitHub repository an installed module came from: its git URL (PEP 610) or a Project-URL."""
     try:
         urls = [json.loads(dist.read_text("direct_url.json") or "{}").get("url", "")]
@@ -557,7 +557,7 @@ async def list_modules() -> dict:
             "package_name": ep.dist.name if ep.dist else name,
             "version": ep.dist.version if ep.dist else "0.0.0",
             "summary": ep.dist.metadata["Summary"] if ep.dist else None,  # fallback when the schema has no description
-            "repo": (repo := _installed_repo(ep.dist) if ep.dist else None),
+            "repo": (repo := installed_repo(ep.dist) if ep.dist else None),
             "screenshot": github_screenshot(repo),
             "schema": schema,
             "icon": module_icon(name, schema),

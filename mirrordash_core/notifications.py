@@ -57,9 +57,11 @@ def has_unread_error(data: dict | None = None) -> bool:
     return any(item.get("level") == "error" and not item.get("read") for item in (data or _load())["items"])
 
 
-def add(level: str, text: str, log: str | None = None, time: datetime | None = None, once: bool = False) -> None:
+def add(level: str, text: str, log: str | None = None, time: datetime | None = None, once: bool = False,
+        changes: dict | None = None) -> None:
     """A new notification; log is the name of a saved log that tells more (features/logs/saved.py). once: not
     when one with the same text is still kept (what the nightly update says every night it waits).
+    changes: what an update changed ({"kind", "module", "from", "to"}), for the bell's "What's new" link.
     ponytail: "once" lasts while that notification is among the KEEP newest."""
     if level not in LEVELS:
         level = "info"
@@ -68,7 +70,8 @@ def add(level: str, text: str, log: str | None = None, time: datetime | None = N
         return
     error_before = has_unread_error(data)
     data["items"].insert(0, {"id": uuid.uuid4().hex[:12], "time": (time or datetime.now(UTC)).isoformat(timespec="seconds"),
-                             "level": level, "text": text, "log": log, "read": False})
+                             "level": level, "text": text, "log": log, "read": False,
+                             **({"changes": changes} if changes else {})})
     data["items"].sort(key=lambda item: item["time"], reverse=True)  # a saved log's own time may be older
     del data["items"][KEEP:]
     _save(data)

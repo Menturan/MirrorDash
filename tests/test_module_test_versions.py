@@ -15,7 +15,7 @@ from mirrordash_core.features.modules import service as modules
 
 LOGIN = {"admin_auth": {"hash": hash_password("secret", "0123456789abcdef"), "salt": "0123456789abcdef"}}
 REPO = "https://github.com/user1/mirrordash-widget"
-LATEST = "https://api.github.com/repos/user1/mirrordash-widget/releases/latest"
+LATEST = "https://api.github.com/repos/user1/mirrordash-widget/releases/latest"  # only a Discover install asks it
 LIST = "https://api.github.com/repos/user1/mirrordash-widget/releases?per_page=20"
 LIST_OF_RELEASES = [
     {"tag_name": "v1.9.0", "prerelease": False},
@@ -39,12 +39,12 @@ def entry_point(version: str, tag: str):
 
 def check(installed: str, tag: str, switch: bool, releases_list=LIST_OF_RELEASES, stable="v1.9.0"):
     """check_module_update's answer for a module installed from `tag`, with GitHub answering `releases_list`
-    (the list) and `stable` (the latest release); also the URLs asked."""
+    (the list; `stable` is added to it as a stable release); also the URLs asked."""
     asked = []
 
     async def answer(url, headers=None, max_age=0):
         asked.append(url)
-        return {"tag_name": stable, "prerelease": False} if url == LATEST else releases_list
+        return releases_list if releases_list is None else [*releases_list, {"tag_name": stable, "prerelease": False}]
 
     config = {"module_test_versions": ["mirrordash-widget"] if switch else []}
     with patch.object(modules, "find_entry_point", return_value=entry_point(installed, tag)), \
@@ -63,7 +63,7 @@ def test_switch_on_offers_the_highest_version_pre_releases_included_and_skips_dr
 
 def test_switch_off_offers_only_the_newest_stable_release():
     result, asked = check("1.8.0", "v1.8.0", switch=False)
-    assert asked == [LATEST]
+    assert asked == [LIST]  # the same one request, pre-releases left out
     assert result["latest_version"] == "1.9.0" and result["prerelease"] is False
 
 
@@ -96,7 +96,7 @@ def test_the_badge_marks_a_test_version_only():
                 "notes": False, "needs": None, "prerelease": False}
         with patch.object(routes, "check_module_update", AsyncMock(return_value={**base, **update})):
             return asyncio.run(routes.check_module_update_route("w")).body.decode()
-    assert ">Test<" in badge(prerelease=True) and "Update v2" in badge(prerelease=True)
+    assert ">Test<" in badge(prerelease=True) and "Update to v2" in badge(prerelease=True)
     assert ">Test<" not in badge()
 
 

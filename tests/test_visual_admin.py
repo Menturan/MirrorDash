@@ -506,20 +506,22 @@ def test_module_upgrade_shows_progress(page, server_url):
                                               "vcs_info": {"vcs": "git", "commit_id": "abc", "requested_revision": "v1.0.0"}})
     ep = MagicMock(dist=dist)
     with patch("mirrordash_core.features.modules.service.find_entry_point", return_value=ep), \
+         patch("mirrordash_core.features.modules.routes.find_entry_point", return_value=ep), \
          patch("mirrordash_core.features.modules.releases.fetch_json_cached", new_callable=AsyncMock,
-               return_value={"tag_name": "v1.0.1", "body": "Fixes"}), \
+               return_value=[{"tag_name": "v1.0.1", "body": "Fixes"}]), \
+         patch("mirrordash_core.features.modules.routes.fetch_json_cached", new_callable=AsyncMock,
+               return_value=[{"tag_name": "v1.0.1", "body": "Fixes"}]), \
          patch("mirrordash_core.features.modules.routes.update_modules", new_callable=AsyncMock):
         navigate_authenticated(page, server_url)
         page.wait_for_selector("h1")
         # The card's placeholders, filled by the update check exactly as on the Modules tab
         page.evaluate("""() => {
             document.body.insertAdjacentHTML('beforeend',
-                '<div id="update-badge-clock"></div><div id="update-actions-clock"></div>');
+                '<div id="update-badge-clock"></div>');
             htmx.ajax('GET', '/admin/panels/modules/check-update/clock', {target: '#update-badge-clock', swap: 'none'});
         }""")
-        upgrade = page.locator("#update-actions-clock button", has_text="Update")
-        upgrade.wait_for(state="visible")
-        upgrade.click()
+        page.locator("#update-badge-clock button", has_text="Update to v1.0.1").click()  # opens what's new
+        page.click("#modal-update-btn")
         page.click("#confirm-ok-btn")
         page.wait_for_selector("#restart-overlay", state="visible", timeout=5000)
         assert "Updating" in page.locator("#restart-overlay-title").text_content()

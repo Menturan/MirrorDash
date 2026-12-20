@@ -50,11 +50,12 @@
                                         {%- if meta.instances|length > on|length %}, {{ meta.instances|length - on|length }} off{% endif %}
                                     {%- endif -%}
                                 </span>
-                                <span id="update-badge-{{ name }}"></span>
+                                {% if meta.repo %}<button type="button" class="meta-link" hx-get="/admin/panels/modules/changelog/{{ name }}"
+                                    hx-target="#notes-modal-content-container"
+                                    onclick="document.getElementById('notes-modal').style.display='flex'; document.getElementById('notes-modal').classList.add('open');">Changelog</button>{% endif %}
                             </div>
                         </div>
                         <div class="module-row-actions">
-                            <span id="update-actions-{{ name }}"></span>
                             {% set first_id = meta.instances[0].id if meta.instances else '' %}
                             <button class="btn secondary btn-sm" id="config-btn-{{ name }}"
                                     hx-get="/admin/panels/modules/config/{{ name }}{% if first_id %}?instance_id={{ first_id }}{% endif %}"
@@ -63,6 +64,8 @@
                                 {% if meta.instances %}Settings{% else %}Add to mirror{% endif %}
                             </button>
                         </div>
+                        <!-- An update waiting: its own line under the whole row (module_update.html swaps it in) -->
+                        <span id="update-badge-{{ name }}" hidden></span>
                         <div hidden hx-get="/admin/panels/modules/check-update/{{ name }}" hx-trigger="load"></div>
                     </div>
                 {% else %}

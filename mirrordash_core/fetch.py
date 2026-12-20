@@ -40,7 +40,8 @@ def _reset_time(error: urllib.error.HTTPError) -> float | None:
 async def fetch_json_cached(url: str, headers: dict | None = None, max_age: float = REMOTE_JSON_TTL) -> object | None:
     """GET a JSON document (PyPI/GitHub update checks), cached for max_age seconds. None on error."""
     hit = _remote_json_cache.get(url)
-    if hit and time.monotonic() - hit[0] < max_age:
+    # A failure (None) is reused for REMOTE_JSON_TTL at most, whatever max_age says
+    if hit and time.monotonic() - hit[0] < (max_age if hit[1] is not None else min(max_age, REMOTE_JSON_TTL)):
         return hit[1]
 
     def _get():

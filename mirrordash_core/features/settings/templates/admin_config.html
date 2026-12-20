@@ -52,6 +52,9 @@
             <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 2px 0 6px 0;">Screen, modules and this admin page. Restarts MirrorDash.</p>
             <span style="font-size: 0.8rem; color: var(--text-muted);">Installed: </span>
             <span id="core-current-version" style="font-weight: 600; color: white;">{{ current_version }}</span>
+            <button type="button" class="meta-link" style="font-size: 0.8rem; margin-left: 10px;" hx-get="/admin/panels/system/changelog/app"
+                                    hx-target="#notes-modal-content-container"
+                                    onclick="document.getElementById('notes-modal').style.display='flex'; document.getElementById('notes-modal').classList.add('open');">Changelog</button>
             <!-- Shows the last check at once (features/updates/known.py); Check for updates makes a new one -->
             <div id="core-update-result" hx-get="/admin/panels/system/update-check" hx-trigger="load" hx-swap="innerHTML"></div>
         </div>
@@ -69,6 +72,9 @@
             <p class="field-description" style="font-size: 0.75rem; color: var(--text-muted); margin: 2px 0 6px 0;">Linux and drivers under MirrorDash. Takes 10–30 minutes.</p>
             <span style="font-size: 0.8rem; color: var(--text-muted);">Installed: </span>
             <span id="os-current-build" style="font-weight: 600; color: white;">{% if os_version %}{{ os_version }} (build {{ os_build }}){% else %}build {{ os_build }}{% endif %}</span>
+            <button type="button" class="meta-link" style="font-size: 0.8rem; margin-left: 10px;" hx-get="/admin/panels/system/changelog/os"
+                                    hx-target="#notes-modal-content-container"
+                                    onclick="document.getElementById('notes-modal').style.display='flex'; document.getElementById('notes-modal').classList.add('open');">Changelog</button>
             <div id="os-update-result"><!-- filled by the check --></div>
         </div>
         {% endif %}

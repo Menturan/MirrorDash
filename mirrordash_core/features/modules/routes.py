@@ -26,6 +26,8 @@ from mirrordash_core.config import (
 from mirrordash_core.event_bus import event_bus
 from mirrordash_core.features.modules import discover, guard
 from mirrordash_core.features.modules import service as modules_service
+from mirrordash_core.features.modules.changelog import changelog, module_source
+from mirrordash_core.features.modules.changelog import html as changelog_html
 from mirrordash_core.features.modules.choice_field import choice_request, locate_field
 from mirrordash_core.features.modules.client import module_host, placement
 from mirrordash_core.features.modules.instances import set_instances_enabled
@@ -35,7 +37,11 @@ from mirrordash_core.features.modules.module_files import (
     scripts_allowed,
     site_name,
 )
-from mirrordash_core.features.modules.releases import API, HEADERS, release_notes
+from mirrordash_core.features.modules.releases import (
+    HEADERS,
+    release_notes,
+    releases_url,
+)
 from mirrordash_core.features.modules.schema import get_module_schema
 from mirrordash_core.features.modules.screen_map import WIDE, band_rows, step_past
 from mirrordash_core.features.modules.service import (
@@ -447,6 +453,12 @@ async def check_module_update_route(module_name: str):
     return HTMLResponse(content=templates.get_template("module_update.html").render(**update, title=module_title(update["package_name"])))
 
 
+@router.get("/panels/modules/changelog/{module_name}", dependencies=[Depends(require_api_key)])
+async def get_module_changelog(module_name: str):
+    """The newest releases of a module installed from GitHub, the installed one marked (always there, unlike the update's notes)."""
+    return changelog_html(await changelog(module_source(module_name)))
+
+
 @router.get("/panels/modules/notes/{module_name}", dependencies=[Depends(require_api_key)])
 async def get_module_notes(module_name: str):
     """What changed in the update the module is offered: the notes of its GitHub releases since the installed
@@ -461,7 +473,7 @@ async def get_module_notes(module_name: str):
     if owner_repo:
         if not update["latest_version"]:
             return HTMLResponse(content="No update to show notes for.")
-        releases = await fetch_json_cached(f"{API}/{owner_repo[0]}/{owner_repo[1]}/releases?per_page=30", headers=HEADERS)
+        releases = await fetch_json_cached(releases_url(*owner_repo), headers=HEADERS)
         description = release_notes(releases, update["installed"], update["latest_version"], update["prerelease"])
         if description is None:
             return HTMLResponse(content="Couldn't fetch the release notes from GitHub. Try again later.")

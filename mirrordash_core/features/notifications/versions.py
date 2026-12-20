@@ -22,6 +22,13 @@ def running_versions() -> dict[str, str]:
     return versions
 
 
+def module_names() -> dict[str, str]:
+    """{"Weather": "mirrordash_weather"}: a module's title, as running_versions names it, and its entry point name."""
+    from mirrordash_core.features.modules.installed import installed_modules
+    from mirrordash_core.features.modules.service import module_title
+    return {module_title(module["package_name"]): module["name"] for module in installed_modules()}
+
+
 def newer(name: str, version: str, before: str) -> bool:
     if name == "System":
         return version > before  # a build stamp, YYYYMMDD-HHMM
@@ -35,12 +42,19 @@ def note_new_versions(now: dict[str, str] | None = None) -> None:
     from mirrordash_core.host import installed_os_version
     now = running_versions() if now is None else now
     before = notifications.last_versions()
+    names: dict[str, str] | None = None  # looked up once, and only when a module went up
     if before is not None:
         for name, version in now.items():
             if name in before and newer(name, version, before[name]):
                 # ponytail: an OS on trial counts as updated already; when its trial fails, the os-trial
                 # saved log says so right after
                 shown = (installed_os_version() or format_build(version)) if name == "System" else version
-                notifications.add("info", f"{name.removeprefix('module:')} updated to {shown}")
+                kind = "os" if name == "System" else "module" if name.startswith("module:") else "app"
+                if kind == "module" and names is None:
+                    names = module_names()
+                module = names.get(name.removeprefix("module:")) if kind == "module" else None
+                changes = {"kind": kind, "from": before[name], "to": version, **({"module": module} if module else {})}
+                notifications.add("info", f"{name.removeprefix('module:')} updated to {shown}",
+                                  changes=None if kind == "module" and not module else changes)
     if now != before:
         notifications.set_last_versions(now)

@@ -1046,24 +1046,23 @@ def test_check_module_update_github(mock_entry_points, mock_urlopen, client):
     # Case 1: Newer release exists (v1.1.0)
     mock_resp_new = MagicMock()
     mock_resp_new.__enter__.return_value = mock_resp_new
-    mock_resp_new.read.return_value = json.dumps({"tag_name": "v1.1.0"}).encode("utf-8")
+    mock_resp_new.read.return_value = json.dumps([{"tag_name": "v1.1.0"}]).encode("utf-8")
     mock_urlopen.return_value = mock_resp_new
     
     r1 = client.get("/admin/panels/modules/check-update/mirrordash-widget-ok", headers=headers)
     assert r1.status_code == 200
-    assert "Update v1.1.0" in r1.text
-    assert "git+https://github.com/user1/mirrordash-widget-ok@v1.1.0" in r1.text
+    assert "Update to v1.1.0" in r1.text
     
     # Case 2: No newer release (v1.0.0)
     mock_resp_same = MagicMock()
     mock_resp_same.__enter__.return_value = mock_resp_same
-    mock_resp_same.read.return_value = json.dumps({"tag_name": "v1.0.0"}).encode("utf-8")
+    mock_resp_same.read.return_value = json.dumps([{"tag_name": "v1.0.0"}]).encode("utf-8")
     mock_urlopen.return_value = mock_resp_same
 
     # Within the cache TTL the earlier GitHub answer is reused (no new request per page view)
     calls = mock_urlopen.call_count
     r_cached = client.get("/admin/panels/modules/check-update/mirrordash-widget-ok", headers=headers)
-    assert "Update v1.1.0" in r_cached.text
+    assert "Update to v1.1.0" in r_cached.text
     assert mock_urlopen.call_count == calls
 
     from mirrordash_core import fetch
@@ -1858,7 +1857,7 @@ def test_a_packages_own_text_is_never_markup_in_the_admin_page():
         assert "<script>" not in page and "</textarea><" not in page
     assert notes.count("&lt;script&gt;") == 2  # the title (summary) and the notes themselves
     assert "renderNotesMarkdown" not in notes  # rendered by admin.js after the swap, not by a <script> (coding rule 5c)
-    assert 'hx-vals=\'{"package_name": "mirrordash-x"}\'' in badge and "Notes" in badge
+    assert 'hx-vals=\'{"package_name": "mirrordash-x"}\'' in notes and "Update to v9.9.9" in badge  # Update is in the modal's footer
 
 
 @pytest.mark.parametrize("case", ["off", "busy", "system first", "skipped build", "newer than skipped", "mirrordash",

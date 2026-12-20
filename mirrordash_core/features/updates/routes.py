@@ -18,8 +18,10 @@ from mirrordash_core.admin import (
     templates,
 )
 from mirrordash_core.features.backup.automatic import automatic_backup
+from mirrordash_core.features.modules.changelog import html as changelog_html
 from mirrordash_core.features.modules.service import module_title
 from mirrordash_core.features.updates.catch_up import note_round
+from mirrordash_core.features.updates.changelog import system_changelog
 from mirrordash_core.features.updates.known import known_updates
 from mirrordash_core.features.updates.notes import app_notes, os_notes
 from mirrordash_core.features.updates.service import (
@@ -68,6 +70,14 @@ async def get_system_update_check(force: bool = False):
     content += f'<div id="modules-update-result" hx-swap-oob="innerHTML">{modules_html}</div>'
     content += f'<span id="update-checked-at" hx-swap-oob="innerHTML">Last checked {_clock(checked)}</span>'
     return HTMLResponse(content=content)
+
+
+@router.get("/panels/system/changelog/{kind}", dependencies=[Depends(require_api_key)])
+async def get_system_changelog(kind: str):
+    """The newest releases of MirrorDash (kind: app) or the system (os), the installed one marked."""
+    if kind not in ("app", "os"):
+        raise HTTPException(status_code=404, detail="Unknown kind of update")
+    return changelog_html(await system_changelog(kind))
 
 
 @router.get("/panels/system/notes/{kind}", dependencies=[Depends(require_api_key)])

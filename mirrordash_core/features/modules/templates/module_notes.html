@@ -1,10 +1,11 @@
-{# (No package_name: MirrorDash's or the system's notes, with only Close, see updates/routes.py.)
+{# (No package_name: MirrorDash's or the system's notes, with only Close, see updates/routes.py. With a heading, subtitle and
+   footer_link: the Changelog and What's new, see updates/changelog.py; footer_link has text and either a url or a load (an address).)
    A module's release notes from its GitHub releases (or PyPI's description), in the notes modal (routes.get_module_notes). The text is the
    module author's, so it goes in as text; admin.js renders it as sanitised Markdown after the swap. #}
 <header class="modal-header">
     <div>
-        <h2 id="modal-title"><i class="fas fa-file-alt"></i> {{ summary }} release notes</h2>
-        <span id="modal-subtitle" class="modal-subtitle">What's new up to v{{ latest_version }}</span>
+        <h2 id="modal-title"><i class="fas fa-file-alt"></i> {{ heading or summary ~ " release notes" }}</h2>
+        <span id="modal-subtitle" class="modal-subtitle">{{ subtitle or "What's new up to v" ~ latest_version }}</span>
     </div>
     <button id="modal-close-btn" class="modal-close-btn" aria-label="Close modal" onclick="closeReleaseNotesModal()">
         <i class="fas fa-times"></i>
@@ -15,6 +16,11 @@
     <div id="notes-rendered-content">Rendering…</div>
 </div>
 <footer class="modal-footer">
+    {% if footer_link and footer_link.url %}
+    <a class="meta-link" href="{{ footer_link.url }}" target="_blank" rel="noopener">{{ footer_link.text }} <i class="fas fa-arrow-up-right-from-square"></i></a>
+    {% elif footer_link %}
+    <button type="button" class="meta-link" hx-get="{{ footer_link.load }}" hx-target="#notes-modal-content-container">{{ footer_link.text }}</button>
+    {% endif %}
     {% if package_name %}
     <button id="modal-update-btn" class="btn primary"
             hx-post="/admin/panels/modules/upgrade"

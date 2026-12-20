@@ -2032,6 +2032,14 @@ header {
 .notif-meta a { position: relative; color: var(--text-secondary); text-decoration: underline; }
 .notif-meta a::after { inset: -13px -6px; }
 .notif-read::after { inset: -8px; }
+/* A text link that is always there (Changelog, What's new): looks like .notif-meta a, a finger's size via ::after */
+.meta-link { position: relative; background: none; border: 0; padding: 0; font: inherit; color: var(--text-secondary); text-decoration: underline; cursor: pointer; }
+.meta-link::after { content: ""; position: absolute; inset: -13px -6px; }
+.meta-link:hover { color: white; }
+.modal-footer .meta-link { margin-right: auto; font-size: .85rem; }
+.modal-footer .meta-link i { font-size: .7rem; }
+/* "Installed" beside a release's heading in the Changelog and What's new */
+.rel-installed { display: inline-block; margin-left: 8px; padding: 1px 8px; border: 1px solid var(--border-hover); border-radius: 10px; font-size: .7rem; font-weight: 500; color: white; vertical-align: middle; }
 .notif-read { position: relative; background: none; border: 1px solid var(--border-color); border-radius: 50%; width: 28px; height: 28px; color: var(--text-secondary); font-size: .75rem; flex: none; cursor: pointer; }
 .notif-read:hover { color: white; border-color: var(--border-hover); }
 .notif-empty { color: var(--text-secondary); font-size: .85rem; padding: 16px; margin: 0; }
@@ -2440,7 +2448,7 @@ button.mirror-tile-name:focus-visible::after { outline: 2px solid var(--primary)
 .module-search { flex: 0 1 260px; min-width: 0; }
 .module-list > * + * { border-top: 1px solid var(--border-color); }
 .module-list-empty { margin: 0; padding: 14px 0; color: var(--text-muted); }
-.module-row { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 14px 0; }
+.module-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; min-width: 0; padding: 14px 0; }
 .module-row-icon {
     flex: none;
     display: flex;
@@ -2463,6 +2471,9 @@ button.mirror-tile-name:focus-visible::after { outline: 2px solid var(--primary)
     text-overflow: ellipsis;
 }
 .module-row-version { margin-left: 4px; color: var(--text-muted); font-size: 0.78rem; font-weight: 400; }
+/* An update waiting: a line of its own under the whole row (so a wide button never runs under Settings), lined up with
+   the name (icon 36px + gap 14px); the row's 14px gap plus 4px keep it clear of the Changelog link's 13px finger area */
+.module-update { flex-basis: 100%; margin-top: 4px; padding-left: 50px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .module-row-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--text-secondary); font-size: 0.82rem; }
 .module-row.off .module-row-title, .module-row.off .module-row-icon { color: var(--text-muted); }
 .module-row-actions { flex: none; display: flex; align-items: center; gap: 8px; }

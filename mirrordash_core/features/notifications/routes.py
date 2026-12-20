@@ -4,11 +4,13 @@ and marking them read. Every change fires md-notifications, so the count follows
 
 from datetime import datetime, timedelta
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from mirrordash_core import notifications
 from mirrordash_core.admin import events_header, require_api_key, templates
 from mirrordash_core.features.logs.saved import saved_logs
+from mirrordash_core.features.modules.changelog import html
+from mirrordash_core.features.updates.changelog import notification_whats_new
 
 router = APIRouter(prefix="/admin/notifications", dependencies=[Depends(require_api_key)])
 
@@ -53,3 +55,12 @@ async def read_all(request: Request):
 async def read_one(request: Request, notification_id: str):
     notifications.mark_read(notification_id)
     return _list(request, **events_header(**{"md-notifications": True}))
+
+
+@router.get("/{notification_id}/whats-new")
+async def get_whats_new(notification_id: str):
+    """What the update a notification tells about brought, in the notes modal (the notification's `changes`)."""
+    changes = next((item.get("changes") for item in notifications.items() if item.get("id") == notification_id), None)
+    if not changes:
+        raise HTTPException(status_code=404, detail="No update notes for this notification")
+    return html(await notification_whats_new(changes))

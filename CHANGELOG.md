@@ -9,6 +9,11 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
+### App
+
+- **Changelog on the admin page**: every module from GitHub, MirrorDash and the system have a *Changelog* link showing the 5 newest releases, the installed one marked. An update in the bell has a *What's new* link with what came in it. Both read one cached list per repository, so they use few of GitHub's 60 requests an hour.
+- **One button for a module update**: a module with a newer version shows one *Update to vX* button under its row instead of a badge and two buttons, which ran off the screen on a phone. It opens what's new, with *Update* at the bottom.
+
 ## [0.24.0] - 2026-12-19
 
 ### App
