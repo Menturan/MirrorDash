@@ -150,7 +150,8 @@ Behind ARCHITECTURE #56.
 | The variable font put back | 253 298 236 297 263 322 MB | up 63 MB, twice the level |
 
 - With the leak the memory jumps up and down once it is short, since WebKit frees some of it. The lowest values didn't rise steadily and a first version of the test passed it; the median slope finds it.
-- **One open file more each time the screen goes off and on**, also in 0.25.1: `mirrordash-screen` keeps another `/dev/dri/card0` (16 to 25 in 8 times). Its limit is 1024. The cause isn't found yet.
+- **One open file more each time the screen goes off and on**, also in 0.25.1: `mirrordash-screen` keeps another `/dev/dri/card0` (16 to 25 in 8 times). Its limit is 1024.
+  The cause is in WebKit, also in its main branch on 2026-12-22: labwc gives the output a new id each time it comes back, WebKit makes a `DisplayLink` for every id and never removes one (`DisplayLinkCollection`, "FIXME: Remove unused display links?"), and each holds the display open for its vblank. Six times off and on: 1 to 7 as it is, 0 to 0 with `WEBKIT_FORCE_VBLANK_TIMER=1`, which skips that code.
 
 ## MQTT against a broker
 
