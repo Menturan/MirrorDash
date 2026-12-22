@@ -193,6 +193,9 @@ unhealthy app. It takes about 10 minutes, and leaves the screen on or off as it 
 is saved in `build_workspace/stress/`, and choices **2** and **4** say whether the version you release passed;
 they warn, they never stop you.
 
+One leak is known and only mentioned: WebKit keeps about one more file open each time the screen goes off and on
+(MEASUREMENTS.md, *The stress test*).
+
 It only finds what it repeats: nothing that needs days, module updates, settings changes, video or a lost network.
 
 ---

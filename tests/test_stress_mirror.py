@@ -43,14 +43,22 @@ def test_a_leak_that_jumps_up_and_down_is_a_fault():
     assert stress.verdict(cycles([215, 278, 214, 253, 298, 236, 297, 263, 322])) == ["screen: screen grew by 62 MB of memory in 6 cycles"]
 
 
-def test_one_more_open_file_each_cycle_is_a_fault():
+def test_more_open_files_each_cycle():
+    """One more of the screen's each time it goes off and on is WebKit's, and known; anything else is a fault."""
     rows = cycles([100] * 11)
     for i, row in enumerate(rows):
-        row["units"]["screen"]["fds"] = 150 + i
-    assert stress.verdict(rows) == ["screen: screen grew by 7 open files in 8 cycles"]
+        row["units"]["screen"]["fds"] = 150 + 2 * i
+    assert stress.verdict(rows) == ["screen: screen keeps 2.0 more files open after each cycle"]
+    assert stress.known(rows) is None
+    for i, row in enumerate(rows):
+        row["units"] = {"screen": {"mem": 100, "fds": 150, "run": "a"}, "core": {"mem": 60, "fds": 45 + i, "run": "a"}}
+    assert stress.verdict(rows) == ["screen: core keeps 1.0 more files open after each cycle"]
+    reloads = [{**row, "scenario": "reload", "units": {"screen": {"mem": 100, "fds": 150 + i, "run": "a"}}} for i, row in enumerate(rows)]
+    assert stress.verdict(reloads) == ["reload: screen keeps 1.0 more files open after each cycle"]
+    rows = cycles([100] * 11)
     for row, fds in zip(rows[:9], (72, 149, 150, 152, 153, 154, 155, 154, 155), strict=True):  # a Pi 3, 2026-12-22
         row["units"]["screen"]["fds"] = fds
-    assert "open files" in stress.verdict(rows[:9])[0]
+    assert stress.verdict(rows[:9]) == [] and "0.6 more files" in stress.known(rows[:9])
 
 
 def test_more_memory_than_the_version_before_is_a_fault():

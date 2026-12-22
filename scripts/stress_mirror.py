@@ -36,6 +36,9 @@ MIN_CYCLES = 8      # trend() needs a few samples after the warm-up
 WARM_UP = 2         # cycles that don't count: caches fill
 LIMIT_MB = 15       # a unit rising more than this is a fault (a sound 0.25.1 on a Pi 3: at most 4)
 FDS_A_CYCLE = 0.5   # open files more for each cycle: they don't come and go like memory, one each time is a leak
+# WebKit keeps one more /dev/dri/card0 open each time the screen goes off and on, and does no harm (MEASUREMENTS.md, "The
+# stress test"): said, not a fault. Take KNOWN_FDS away when WebKit removes its unused display links.
+KNOWN_FDS = 1.5     # open files a cycle, only the screen's own and only when it goes off and on
 WORSE_SHARE = 0.6   # this much above the version before is a fault: the same screen has 95 MB fresh, 138 MB after hours
 SLOWER_WAKE = 2     # seconds: a wake takes about half a second, where doubling is only noise
 SETTLE = 5          # seconds after the screen changed, before the sample
@@ -129,6 +132,21 @@ def before(app: str, os_build: str) -> dict | None:
     return max((r for r in results if (r["app"], r["os"]) != (app, os_build)), key=lambda r: r["finished"], default=None)
 
 
+def fds_a_cycle(samples: list[dict], scenario: str, unit: str) -> float:
+    """How many more files a unit has open after each cycle, after the warm-up."""
+    values = [s["units"][unit]["fds"] for s in samples if s["scenario"] == scenario and s["cycle"] > WARM_UP
+              and s["units"].get(unit, {}).get("fds") is not None]
+    return trend(values) / (len(values) - 1) if len(values) > 1 else 0.0
+
+
+def known(samples: list[dict]) -> str | None:
+    """The leak we know of and live with, when it shows."""
+    rise = fds_a_cycle(samples, "screen", "screen")
+    if FDS_A_CYCLE < rise <= KNOWN_FDS:
+        return f"the screen keeps about {rise:.1f} more files open each time it goes off and on (WebKit's display links)"
+    return None
+
+
 def verdict(samples: list[dict], earlier: dict | None = None) -> list[str]:
     """The faults in a test's samples. Each sample has its "scenario" and "cycle" (0: the baseline).
     earlier: another version's result; clearly more memory than it had is a fault too."""
@@ -145,11 +163,12 @@ def verdict(samples: list[dict], earlier: dict | None = None) -> list[str]:
                 faults.append(f"{scenario}: {unit} restarted (or stopped) during the test")
         counted = [s for s in rows if s["cycle"] > WARM_UP]
         for unit in sorted({u for s in counted for u in s["units"]}):
-            for key, limit, what in (("mem", LIMIT_MB, "MB of memory"), ("fds", None, "open files")):
-                values = [s["units"][unit][key] for s in counted if s["units"].get(unit, {}).get(key) is not None]
-                rise = trend(values)
-                if rise > (FDS_A_CYCLE * (len(values) - 1) if limit is None else limit):
-                    faults.append(f"{scenario}: {unit} grew by {rise:.0f} {what} in {len(values)} cycles")
+            values = [s["units"][unit]["mem"] for s in counted if s["units"].get(unit, {}).get("mem") is not None]
+            if (rise := trend(values)) > LIMIT_MB:
+                faults.append(f"{scenario}: {unit} grew by {rise:.0f} MB of memory in {len(values)} cycles")
+            files = fds_a_cycle(samples, scenario, unit)
+            if files > (KNOWN_FDS if (scenario, unit) == ("screen", "screen") else FDS_A_CYCLE):
+                faults.append(f"{scenario}: {unit} keeps {files:.1f} more files open after each cycle")
             now, old = level(samples, scenario, unit), level(earlier["samples"], scenario, unit) if earlier else None
             if now and old and now > (1 + WORSE_SHARE) * old:
                 faults.append(f"{scenario}: {unit} uses {now:.0f} MB, against {old:.0f} MB with {earlier['app']} (OS {earlier['os']})")
@@ -227,6 +246,8 @@ def test(mirror: Mirror, scenarios: tuple[str, ...], cycles: int) -> int:
     path = STRESS_DIR / (re.sub(r"[^\w.+-]", "-", f"{app}_{os_build}") + ".json")
     path.write_text(json.dumps({"app": app, "os": os_build, "finished": datetime.now().astimezone().isoformat(),
                                 "scenarios": scenarios, "cycles": cycles, "faults": faults, "samples": samples}, indent=1))
+    if note := known(samples):
+        print(f"\nKnown, not a fault: {note}")
     print("\n" + ("Faults:\n" + "\n".join(f"  {f}" for f in faults) if faults else "Passed.") + f"\nSaved in {path}")
     return 1 if faults else 0
 
