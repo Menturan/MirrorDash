@@ -9,6 +9,10 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
+### App
+
+- **Measure this mirror** (off unless you turn it on, under *Settings → Developer*): for trying test versions and finding what gets worse over days. It notes memory, temperature and restarts every 5 minutes, shows them under *Logs → Diagnostics* and in the diagnostics download, and warns in the bell about memory that keeps growing, more memory than the version before and a screen that restarted. It turns itself off after 20 days.
+
 ## [0.25.1] - 2026-12-22
 
 ### App

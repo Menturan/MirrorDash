@@ -204,6 +204,7 @@
             </div>
         </form>
         {% include "admin_dev_logging.html" %}
+        {% include "admin_measure.html" %}
         <!-- GitHub token: loaded on its own (it asks GitHub) -->
         <div hx-get="/admin/panels/system/github" hx-trigger="load" hx-swap="outerHTML"></div>
     </section>

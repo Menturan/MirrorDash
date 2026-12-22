@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""An optional measuring over days, to find a slow leak before the owner does. Off unless
-config["system"]["measure"] is true (read every round, so switching needs no restart).
+"""An optional measuring over days, to find a slow leak before the owner does. On until the time in
+config["system"]["measure_until"], set 20 days ahead when switched on (read every round, so switching needs no
+restart).
 
 While on, a sample (sample.py) every 5 minutes, one JSON line in <data>/measure/<app version>_<OS build>.jsonl.
 The newest other version's file is the baseline (analysis.py says what is found). What was already told
@@ -11,6 +12,7 @@ import json
 import logging
 import os
 import re
+import time
 from pathlib import Path
 
 from mirrordash_core import notifications
@@ -26,10 +28,21 @@ from mirrordash_core.host import installed_os_build
 logger = logging.getLogger("mirrordash.core.measure")
 
 INTERVAL = 5 * 60  # seconds between samples
-LOOK_EVERY = 12  # samples between two looks for findings: reading two weeks of lines is work for a Pi 3
-KEEP = 14 * analysis.DAY  # the most a file holds
-TRIM_TO = 13 * analysis.DAY  # a trim leaves this much: rewritten once a day, not every round
+LOOK_EVERY = 12  # samples between two looks for findings: reading three weeks of lines is work for a Pi 3
+DURATION = 20 * analysis.DAY  # how long it stays on once switched on
+KEEP = 21 * analysis.DAY  # the most a file holds
+TRIM_TO = 20 * analysis.DAY  # a trim leaves this much: rewritten once a day, not every round
 BASELINES = 2  # other versions' files kept beside the running one
+
+
+def on_until(config: dict) -> float | None:
+    """When the measuring turns itself off, or None when it is off: run out, never on, or a broken value
+    (not a number, or further ahead than switching it on could have set)."""
+    until = config.get("system", {}).get("measure_until")
+    if type(until) not in (int, float):
+        return None
+    now = time.time()
+    return until if now < until <= now + 2 * DURATION else None
 
 
 def _folder() -> Path:
@@ -90,7 +103,8 @@ def _others(current: Path) -> list[Path]:
 
 
 def result() -> dict:
-    """What the admin page shows. Reads the files: call it in a thread."""
+    """What the admin page shows: "now" is the newest sample's figures, "before" the baseline's medians.
+    Reads the files: call it in a thread."""
     path = _path()
     samples = [value for value in _read(path) if "told" not in value]
     others = _others(path)
@@ -99,6 +113,8 @@ def result() -> dict:
             "since": samples[0]["t"] if samples else None,
             "samples": len(samples),
             "latest": samples[-1] if samples else None,
+            "now": analysis.figures(samples[-1]) if samples else {},
+            "before": analysis.medians(baseline or []),
             "baseline": others[0].stem if others else None,
             "findings": analysis.findings(samples, baseline),
             "ready": analysis.ready(samples)}
@@ -127,7 +143,7 @@ async def check() -> None:
     """One round, when the measuring is on."""
     global _failed, _rounds
     try:
-        if load_config().get("system", {}).get("measure") is not True:
+        if on_until(load_config()) is None:
             return
         _rounds += 1
         path, new = await asyncio.to_thread(_measure, _rounds % LOOK_EVERY == 0)

@@ -40,6 +40,11 @@ def test_a_leak_of_60_mb_a_day_is_found():
     assert text.startswith("The screen's memory grew from 135 to ")
 
 
+def test_one_leak_is_told_once():
+    samples = series(3.5, lambda s: 130 + 100 * s / DAY)
+    assert keys(samples, series(1.1, lambda s: 100)) == ["growth:screen:mem"]
+
+
 def test_a_daily_saw_tooth_is_no_leak():
     samples = series(6, lambda s: 130 + 80 * (s % DAY) / DAY)
     assert keys(samples) == []
@@ -86,11 +91,12 @@ def test_a_screen_restart_is_a_finding_and_a_module_restart_is_not():
 @pytest.fixture
 def mirror(monkeypatch, tmp_path):
     """The watch on a made-up mirror: its own folder, switched on, and samples the test sets."""
-    state = {"on": True, "sample": make(T0)}
+    state = {"until": T0 + DAY, "sample": make(T0)}
     monkeypatch.setattr(watch, "get_base_dir", lambda: tmp_path)
     monkeypatch.setattr(watch, "get_core_version", lambda: "1.0.0")
     monkeypatch.setattr(watch, "installed_os_build", lambda: None)
-    monkeypatch.setattr(watch, "load_config", lambda: {"system": {"measure": state["on"]}})
+    monkeypatch.setattr(watch, "load_config", lambda: {"system": {"measure_until": state["until"]}})
+    monkeypatch.setattr(watch.time, "time", lambda: T0)
     monkeypatch.setattr(watch.sample, "take", lambda: state["sample"])
     monkeypatch.setattr(watch, "_told", set())
     monkeypatch.setattr(watch, "_failed", False)
@@ -100,10 +106,21 @@ def mirror(monkeypatch, tmp_path):
     return state
 
 
-def test_off_writes_nothing(mirror):
-    mirror["on"] = False
+@pytest.mark.parametrize("until", [None, T0 - 1, "soon", True, float("nan"), float("inf"), 10 * T0])
+def test_off_writes_nothing(mirror, until):
+    mirror["until"] = until
     asyncio.run(watch.check())
     assert not mirror["file"].parent.exists()
+
+
+def test_it_turns_itself_off_at_its_time(mirror, monkeypatch):
+    mirror["until"] = T0 + watch.DURATION
+    monkeypatch.setattr(watch.time, "time", lambda: T0 + watch.DURATION - 1)
+    asyncio.run(watch.check())
+    monkeypatch.setattr(watch.time, "time", lambda: T0 + watch.DURATION + 1)
+    mirror["sample"] = make(T0 + 300)
+    asyncio.run(watch.check())
+    assert watch.result()["samples"] == 1
 
 
 def test_a_broken_last_line_is_skipped_and_the_next_one_kept(mirror):
@@ -123,9 +140,9 @@ def test_old_lines_are_trimmed_and_old_versions_dropped(mirror):
         other = mirror["file"].parent / f"{name}_dev.jsonl"
         other.write_text(json.dumps(make(T0)) + "\n")
         os.utime(other, (T0 - age, T0 - age))
-    mirror["file"].write_text("".join(json.dumps(make(T0 - d * DAY)) + "\n" for d in (15, 14, 12, 1)))
+    mirror["file"].write_text("".join(json.dumps(make(T0 - d * DAY)) + "\n" for d in (22, 21, 19, 1)))
     asyncio.run(watch.check())
-    assert [s["t"] for s in watch._read(mirror["file"])] == [T0 - 12 * DAY, T0 - DAY, T0]
+    assert [s["t"] for s in watch._read(mirror["file"])] == [T0 - 19 * DAY, T0 - DAY, T0]
     assert sorted(p.name for p in mirror["file"].parent.iterdir()) == ["0.8_dev.jsonl", "0.9_dev.jsonl", "1.0.0_dev.jsonl"]
     assert watch.result()["baseline"] == "0.9_dev"
 
@@ -189,3 +206,12 @@ def test_take_on_a_made_up_mirror(monkeypatch, tmp_path):
     assert sample.take(tmp_path) == {
         "t": T0, "boot": "boot-1", "available": 173, "swap": 219, "cma_free": 24, "temp": 51.2,
         "units": {"screen": {"mem": 101.0, "cpu": 621.4, "restarts": 2, "run": "abc", "fds": 3}}}
+
+
+def test_the_figures_and_their_medians():
+    samples = [make(T0, mem=100.0), make(T0 + 300, mem=300.0), make(T0 + 600, mem=110.0)]
+    samples[0]["temp"] = 50.0
+    assert analysis.figures(samples[0]) == {"screen": 100.0, "core": None, "modules": None, "matter": None,
+                                            "available": None, "temp": 50.0}
+    assert analysis.medians(samples)["screen"] == 110.0 and analysis.medians(samples)["temp"] == 50.0
+    assert analysis.medians(samples)["core"] is None and analysis.medians([]) == {}

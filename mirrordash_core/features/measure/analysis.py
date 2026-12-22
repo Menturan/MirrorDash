@@ -20,7 +20,7 @@ WORSE_SHARE = 0.25  # median memory this much above the baseline's...
 WORSE_MB = 20  # ...and at least this much
 WORSE_SPAN = DAY  # samples needed, of the baseline and of this version
 
-NAMES = {"screen": "The screen's", "core": "The app's", "modules": "The modules'", "matter": "Matter's"}
+NAMES = {"screen": "The screen's", "core": "MirrorDash's", "modules": "The modules'", "matter": "Matter's"}
 
 
 def growth(values: list[float]) -> float:
@@ -48,6 +48,19 @@ def _points(samples: list[dict], unit: str, key: str) -> list[tuple[int, str, fl
             if (u := s["units"].get(unit)) and u.get(key) is not None]
 
 
+def figures(sample: dict) -> dict:
+    """One sample's numbers for the admin page: each unit's memory, the free memory and the temperature."""
+    return {**{unit: sample["units"].get(unit, {}).get("mem") for unit in NAMES},
+            "available": sample.get("available"), "temp": sample.get("temp")}
+
+
+def medians(samples: list[dict]) -> dict:
+    """The median of each of figures() over the samples that have it; {} without samples."""
+    each = [figures(s) for s in samples]
+    return {key: median(values) if (values := [f[key] for f in each if f[key] is not None]) else None
+            for key in (each[0] if each else [])}
+
+
 def _newest_run(samples: list[dict], unit: str, key: str) -> list[tuple[int, float]]:
     points = _points(samples, unit, key)
     return [(t, value) for t, run, value in points if run == points[-1][1]]
@@ -65,26 +78,27 @@ def ready(samples: list[dict]) -> bool:
     return any(_settled(samples, unit, "mem") for unit in NAMES)
 
 
-def _grown(samples: list[dict], unit: str, key: str) -> tuple[float, float, int]:
-    """(growth, first floor, days) of the settled run; zeros until there is one."""
+def _grown(samples: list[dict], unit: str, key: str) -> tuple[float, float, float, int]:
+    """(growth, first floor, the value now, whole days) of the settled run; zeros until there is one."""
     points = _settled(samples, unit, key)
     if not points:
-        return 0.0, 0.0, 0
+        return 0.0, 0.0, 0.0, 0
     values = [value for _, value in points]
-    return growth(values), min(values[:len(values) // 3] or values), round((points[-1][0] - points[0][0]) / DAY)
+    return growth(values), min(values[:len(values) // 3]), values[-1], (points[-1][0] - points[0][0]) // DAY
 
 
 def _unit_findings(samples: list[dict], baseline: list[dict], unit: str) -> list[dict]:
+    """At most one about its memory, the most telling first: one leak would show in all three ways."""
     name = NAMES[unit]
-    found = []
-    rise, floor, days = _grown(samples, unit, "mem")
+    found, files = [], []
+    rise, floor, now, days = _grown(samples, unit, "mem")
     if rise > max(MEM_GROWTH_MB, MEM_GROWTH_SHARE * floor):
         found.append({"key": f"growth:{unit}:mem",
-                      "text": f"{name} memory grew from {floor:.0f} to {floor + rise:.0f} MB in {days} days."})
-    rise, floor, days = _grown(samples, unit, "fds")
+                      "text": f"{name} memory grew from {floor:.0f} to {now:.0f} MB in {days} days."})
+    rise, floor, now, days = _grown(samples, unit, "fds")
     if rise > FDS_GROWTH:
-        found.append({"key": f"growth:{unit}:fds",
-                      "text": f"{name} open files grew from {floor:.0f} to {floor + rise:.0f} in {days} days."})
+        files.append({"key": f"growth:{unit}:fds",
+                      "text": f"{name} open files grew from {floor:.0f} to {now:.0f} in {days} days."})
 
     run = _newest_run(samples, unit, "mem")
     if run:
@@ -102,7 +116,7 @@ def _unit_findings(samples: list[dict], baseline: list[dict], unit: str) -> list
         if current > old * (1 + WORSE_SHARE) and current - old > WORSE_MB:
             found.append({"key": f"worse:{unit}", "text": f"{name} memory is {current:.0f} MB, against "
                                                           f"{old:.0f} MB with the version before."})
-    return found
+    return found[:1] + files
 
 
 def _screen_restarts(samples: list[dict]) -> int:

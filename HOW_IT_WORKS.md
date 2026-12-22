@@ -103,6 +103,7 @@ flowchart TB
    - `address_announcer` (`features/wifi/announce.py`) repeats the mirror's `.local` address on the network (#69),
    - `mqtt_bridge` (`features/mqtt/`) connects to the broker, if set up (#42),
    - `matter_watch` (`features/matter/`) watches the Matter node (#35),
+   - `measure_watch` (`features/measure/`) notes memory and temperature over days, when turned on (#71),
    - `notification_watch` (`features/notifications/`) feeds the bell with new versions and saved logs (#57).
 4. **mirrordash-screen** (`screen-kiosk.service`) shows `loading.html` until the server answers, then the mirror's page. `core.js` opens the WebSocket `/ws`, and the core sends it every card it already has (`screen.py` keeps the last one of each, #9).
 

@@ -158,6 +158,11 @@ h2 {
 .reading-tiles { display: flex; gap: 32px; flex-wrap: wrap; }
 .reading-value { font-size: 1.8rem; font-weight: 600; color: var(--text-primary); }
 .reading-label { font-size: 0.75rem; color: var(--text-muted); }
+/* A small table of numbers, its row names at the left (Logs → Diagnostics → Measuring) */
+.figures { width: 100%; max-width: 420px; border-collapse: collapse; font-size: 0.85rem; margin: 12px 0; }
+.figures :is(th, td) { padding: 4px 0 4px 12px; text-align: right; border-bottom: 1px solid var(--card-border); }
+.figures th { font-weight: 500; color: var(--text-muted); }
+.figures th[scope="row"], .figures thead td { padding-left: 0; text-align: left; }
 /* An answer under a button (Settings → Updates): close to the button, no gap below */
 .update-result { margin: 10px 0 0 0; }
 

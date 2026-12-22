@@ -1,0 +1,26 @@
+{% from "schema_form.html" import help_button %}
+{# Measuring (measuring.py measuring()) #}
+<div id="measuring">
+    <h3>Measuring {{ help_button({"title": "Measuring", "help": "Memory, temperature and restarts, noted every 5 minutes, to find what gets worse over days. Now is the newest figure. The other column is the middle value of the version measured before. Switch it on or off under Settings → Developer."}) }}</h3>
+    {% for finding in measuring.findings %}
+    <p><i class="fas fa-triangle-exclamation" style="color: var(--warning-color);" aria-label="Warning"></i> {{ finding }}</p>
+    {% endfor %}
+    {% if measuring.fine %}
+    <p><i class="fas fa-check" style="color: var(--success);" aria-hidden="true"></i> {{ measuring.line }}</p>
+    {% elif measuring.line %}
+    <p class="muted">{{ measuring.line }}</p>
+    {% endif %}
+    {% if measuring.rows %}
+    <table class="figures">
+        <thead>
+            <tr><td></td>{% for header in measuring.headers %}<th scope="col">{{ header }}</th>{% endfor %}</tr>
+        </thead>
+        <tbody>
+            {% for name, cells in measuring.rows %}
+            <tr><th scope="row">{{ name }}</th>{% for cell in cells %}<td>{{ cell }}</td>{% endfor %}</tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    {% if measuring.measured %}<p class="field-description">{{ measuring.measured }}</p>{% endif %}
+</div>

@@ -2,6 +2,7 @@
 """The admin page's Logs panel: the app's log, the modules' log and the system's journal, the logs saved
 from earlier starts, and Diagnostics (the module sandbox's checks, downloadable as a text file)."""
 
+import asyncio
 import html
 import logging
 import os
@@ -14,6 +15,7 @@ from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 from mirrordash_core.admin import require_api_key, templates
 from mirrordash_core.config import load_config
 from mirrordash_core.features.logs.diagnostics import host_state, report
+from mirrordash_core.features.logs.measuring import measuring
 from mirrordash_core.features.logs.saved import (
     delete_saved_logs,
     saved_log_file,
@@ -137,6 +139,14 @@ async def get_diagnostics(request: Request):
     state = await host_state()
     return templates.TemplateResponse(request=request, name="admin_logs_diagnostics.html",
                                       context={"state": state, "titles": guard.titles(load_config(), state["gpio"])})
+
+
+@router.get("/panels/logs/measuring", dependencies=[Depends(require_api_key)])
+async def get_measuring(request: Request):
+    view = await asyncio.to_thread(measuring)
+    if not view:
+        return HTMLResponse("")
+    return templates.TemplateResponse(request=request, name="admin_logs_measuring.html", context={"measuring": view})
 
 
 @router.get("/logs/diagnostics.txt", dependencies=[Depends(require_api_key)])

@@ -14,6 +14,7 @@ import asyncio
 from datetime import UTC, datetime
 
 from mirrordash_core.config import get_core_version, load_config
+from mirrordash_core.features.logs.measuring import measuring_text
 from mirrordash_core.features.logs.saved import SAVED_LOG_DIR, saved_logs
 from mirrordash_core.features.modules.client import module_host
 from mirrordash_core.features.modules.installed import installed_modules
@@ -143,6 +144,7 @@ async def report(app_log: str, module_log: str) -> str:
         "Network": await network(),
         "Module sandbox": state["error"] or (checks if state["sandboxed"] else "Not sandboxed (not on a mirror)\n" + checks),
         "Module host": host + f"\ncore memory: {state['core_memory']}",
+        "Measuring": await asyncio.to_thread(measuring_text),
         "OS slots (rauc status)": await run("rauc", "status"),
         "Failed services": await run("systemctl", "--failed", "--no-pager"),
         "Power (vcgencmd get_throttled)": await run("vcgencmd", "get_throttled"),

@@ -53,6 +53,8 @@
         <div hx-get="/admin/panels/logs/diagnostics" hx-trigger="load" hx-swap="outerHTML">
             <p class="muted">Checking…</p>
         </div>
+        <!-- Measuring (measuring.py): on its own, it reads up to three weeks of samples -->
+        <div hx-get="/admin/panels/logs/measuring" hx-trigger="load" hx-swap="outerHTML"></div>
     </section>
 
     <!-- Logs saved when an update failed: the system log above is gone after a restart -->

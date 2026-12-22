@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """The admin page's Settings tab: the global settings form (language, location, time format), privacy
-mode, developer logging and resetting the mirror to how it came."""
+mode, developer logging, measuring and resetting the mirror to how it came."""
 
 import json
 import logging
 import re
+import time
+from datetime import datetime
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -18,6 +20,7 @@ from mirrordash_core.admin import (
     templates,
 )
 from mirrordash_core.config import get_core_version, load_config, save_config
+from mirrordash_core.features.measure import watch as measure_watch
 from mirrordash_core.features.modules.client import module_host
 from mirrordash_core.features.modules.module_files import find_entry_point
 from mirrordash_core.features.modules.schema import get_module_schema, validate_config
@@ -80,6 +83,7 @@ async def get_panel_config(request: Request):
             "os_build": format_build(build) if (build := installed_os_build()) else None,
             "os_version": installed_os_version(),
             **dev_logging_context(),
+            **measure_context(config),
         }
     )
 
@@ -113,6 +117,30 @@ async def toggle_dev_logging(request: Request):
 async def clear_dev_logging(request: Request):
     await clear_saved_journal()
     return _dev_logging_response(request, "The saved system log is deleted.")
+
+
+# --- Measuring over days (features/measure): its own small form too ---
+
+def measure_context(config: dict) -> dict:
+    until = measure_watch.on_until(config)
+    return {"measure_until": datetime.fromtimestamp(until) if until else None}
+
+
+@router.post("/panels/system/measure", dependencies=[Depends(require_api_key)])
+async def toggle_measure(request: Request):
+    """On for 20 days from now, or off. The measuring reads it every round, so no restart."""
+    on = (await read_form(request)).get("on") in (True, "true")
+    config = load_config()
+    system_cfg = config.setdefault("system", {})
+    if on:
+        system_cfg["measure_until"] = int(time.time()) + measure_watch.DURATION
+    else:
+        system_cfg.pop("measure_until", None)
+    save_config(config)
+    return templates.TemplateResponse(
+        request=request, name="admin_measure.html", context=measure_context(config),
+        headers=events_header(**{"md-notify": {"message": "Measuring is on for 20 days." if on else "Measuring is off.",
+                                               "kind": "success"}}))
 
 
 @router.post("/panels/config/save-visual", dependencies=[Depends(require_api_key)])
