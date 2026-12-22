@@ -152,6 +152,7 @@ Behind ARCHITECTURE #56.
 - With the leak the memory jumps up and down once it is short, since WebKit frees some of it. The lowest values didn't rise steadily and a first version of the test passed it; the median slope finds it.
 - **One open file more each time the screen goes off and on**, also in 0.25.1: `mirrordash-screen` keeps another `/dev/dri/card0` (16 to 25 in 8 times). Its limit is 1024.
   The cause is in WebKit, also in its main branch on 2026-12-22: labwc gives the output a new id each time it comes back, WebKit makes a `DisplayLink` for every id and never removes one (`DisplayLinkCollection`, "FIXME: Remove unused display links?"), and each holds the display open for its vblank. Six times off and on: 1 to 7 as it is, 0 to 0 with `WEBKIT_FORCE_VBLANK_TIMER=1`, which skips that code.
+  What happens at the limit, simulated on the same Pi: with the limit lowered to what the process had open (`prlimit`), it went on through 7 times off and on. It opened no more `card0`, the page loaded again when asked, and it drew as before (590 messages to labwc in 5 s, 592 before). With the limit at 65536 and 1100 more `card0` opened (`gdb`) it drew as before too (574). Not tried: video at the limit.
 
 ## MQTT against a broker
 
