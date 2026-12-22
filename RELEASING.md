@@ -71,6 +71,8 @@ that the tests pass. Then it pushes, publishes, and waits for GitHub Actions to 
 updates**, and install. Only mirrors with Test versions on are offered it. If something is wrong, fix it
 on master and choose **1** again: it suggests the next test version (`0.5.0rc2`).
 
+With the test version installed, run the [stress test](#stress-test-a-test-version) too.
+
 **3. Release it for everyone.** Run the script again and choose **2**. It suggests the version without
 `rc` (`0.5.0`), moves the `[Unreleased]` entries in `CHANGELOG.md` into a `[0.5.0]` section (the
 `### OS image` part stays for the next image), and publishes it with that section as release notes.
@@ -116,6 +118,8 @@ changed between two releases: `gh release download <tag> -p '*.packages.txt'` fo
 
 Steps 1–5 need a freshly flashed card (the download at the end of step 1); for a change that only
 reaches mirrors as a system update, step 6 is the test.
+
+With the test image running, also run the [stress test](#stress-test-a-test-version).
 
 **3. Release that same test version.** Run the script and choose **4**. The pre-release you tested
 becomes the release `vX.Y.Z-osN` for every mirror: the same image and bundle, nothing rebuilt or
@@ -171,6 +175,25 @@ For debugging (an environment variable on the screen service, `debugfs`, stoppin
 3. Boot, turn SSH on in the admin page, then `ssh -i ~/.ssh/mirrordash_debug root@mirrordash.local`.
 
 What root changes in system files is gone at the next reboot (the root is read-only). A factory reset removes the file. A card from someone you don't trust should be flashed anew anyway.
+
+---
+
+## Stress test a test version
+
+On the computer you release from, with [root on your test mirror](#root-on-your-own-mirror):
+
+```bash
+python3 scripts/stress_mirror.py                                    # --host mirrordash.local, --cycles 10
+python3 scripts/stress_mirror.py --only screen --cycles 30          # one scenario, longer
+```
+
+It turns the screen off and on, then reloads the mirror's page, 10 times each, and looks for memory or open files
+that keep growing, clearly more memory than the version tested before it, a restarted service, a slower wake and an
+unhealthy app. It takes about 10 minutes, and leaves the screen on or off as it found it. Keep away from the mirror meanwhile if presence wakes its screen. The result
+is saved in `build_workspace/stress/`, and choices **2** and **4** say whether the version you release passed;
+they warn, they never stop you.
+
+It only finds what it repeats: nothing that needs days, module updates, settings changes, video or a lost network.
 
 ---
 

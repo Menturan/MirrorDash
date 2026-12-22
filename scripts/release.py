@@ -36,6 +36,7 @@ sys.path.insert(0, str(ROOT))
 from mirrordash_core.config import version_key  # noqa: E402
 
 TEST_IMAGE_DIR = ROOT / "build_workspace" / "test-image"
+STRESS_DIR = ROOT / "build_workspace" / "stress"  # scripts/stress_mirror.py's results
 DRY = "--dry-run" in sys.argv
 
 
@@ -266,6 +267,17 @@ def now():
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def stress_line(what, tested):
+    """What the newest stress test result that `tested` accepts says about `what`. It only warns."""
+    results = [json.loads(path.read_text()) for path in STRESS_DIR.glob("*.json")]
+    if not (results := [r for r in results if tested(r)]):
+        return f"Stress test of {what}: not run (python3 scripts/stress_mirror.py)."
+    last = max(results, key=lambda r: r["finished"])
+    return (f"Stress test of {what} ({last['app']}, OS {last['os']}, {last['finished'][:10]}): "
+            + ("faults:" + "".join(f"\n    {f}" for f in last["faults"]) if last["faults"]
+               else "passed." if len(last["scenarios"]) > 1 else f"passed, but only \"{last['scenarios'][0]}\" was run."))
+
+
 # --- Downloading the test image -------------------------------------------------------------
 
 def _clock(seconds):
@@ -396,7 +408,8 @@ def release_app(test):
     check_ready(tag, upgrade=test)
     confirm(f"This sets the version to {version}, " + ("" if test else "moves the CHANGELOG entries, ")
             + f"pushes to master and publishes {tag} on GitHub and PyPI"
-            + (" as a test version (only mirrors with Test versions on get it)." if test else " for every mirror."))
+            + (" as a test version (only mirrors with Test versions on get it)." if test else " for every mirror.")
+            + ("" if test else "\n" + stress_line(f"MirrorDash {version}", lambda r: r["app"].split("rc")[0] == version)))
 
     # ponytail: the release commit (version + CHANGELOG only) lands on top of the tested code, so the release
     # has the tested code but not the tested sha. If an exact sha is ever needed, tag before testing instead.
@@ -481,8 +494,10 @@ def release_image():
     if changed:
         print(f"\n  Master has changed since {tag} was built ({built['sha'][:7]}); it doesn't contain:")
         print("".join(f"    {f}\n" for f in changed[:15]), end="")
+    stamp = next((m[1] for n in names if (m := re.search(r"(\d{8}-\d{4})\.raucb$", n))), None)  # the image's OS build
     confirm(f"This releases {tag} for every mirror: moves the CHANGELOG entries, pushes to master and turns the "
-            f"test version you tried into the release. Nothing is rebuilt.")
+            f"test version you tried into the release. Nothing is rebuilt.\n"
+            + stress_line(f"OS {tag}", lambda r: r["os"] == stamp))
     version = tag[1:]
     move_changelog(version, intro=f"OS image with MirrorDash {core}.", only_os_image=True)
     commit_and_push(f"chore: release {tag}", "CHANGELOG.md")
