@@ -9,6 +9,8 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
+## [0.25.1] - 2026-12-22
+
 ### App
 
 - **The mirror no longer gets slower each time its screen goes off and on**: the browser kept about 60 MB of font copies every time, until a Pi 3 ran out of memory after a few days and the screen came on slowly. The font now comes as one plain file per weight. Some headings and thin texts are a few percent wider or narrower than before.
