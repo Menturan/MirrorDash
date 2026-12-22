@@ -137,6 +137,7 @@ Behind ARCHITECTURE #56.
 * A change of site while the screen is off aborted WPE 2.54.0 to 2.54.2 (`RELEASE_ASSERT(!priv->frameCallback)` in `WPEViewWayland.cpp`): `loading.html` from `file://` going on to `localhost` was such a change, 12 aborts in 12 starts with the screen turned off while loading (WPE 2.54.0-2, 2026-11-06). Cog 2.48 crashed about once a second for as long as the screen was off.
 * Fixed in 2.54.3 (WebKit 326491@main). Measured on the Pi 3B on 2026-12-18 (WPE 2.54.5-1~mirrordash3, MiniBrowser): a `file://` page going on to `http://localhost:8000/` after 4 s, the output turned off 3 s after the start: 12 of 12 runs changed site (a new WPEWebProcess each time), 0 aborted.
 * The screen off by `wlopm --off` instead of `wlr-randr --off` aborted WPE just the same, and freed about 5 MB of CMA where `wlr-randr` frees 10.
+* **Fonts that pile up** (Pi 3B, WPE 2.54.5-1~mirrordash3, 2026-12-22): the web process held 565 MB (memory and swap) after 4 days, most of it copies of the unpacked variable Inter (882 kB each, about 500 by a sample of its heap). With the screen on it stood still at 27 copies for 8 minutes of cards being drawn again; each `wlr-randr --off` and `--on` added about 55 (27, 78, 137, 197), about 60 MB. Three times off and on with other choices, copies before and after: one plain file per weight 7 and 7 (2 MB), DPMS instead of `wlr-randr` 21 and 21, the variable font with `font-optical-sizing: none` 25 and 169.
 
 ## MQTT against a broker
 

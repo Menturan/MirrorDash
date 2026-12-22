@@ -27,7 +27,7 @@ Accents are low-saturation and rare: through glass, colour reads as noise long b
 
 ## Typography
 
-**Inter**, bundled with the mirror (`static/fonts/`), so no network is needed. Large text is thin so it doesn't glare; small text is heavier so the glass doesn't wash its strokes out.
+**Inter**, bundled with the mirror (`static/fonts/`), so no network is needed. One file per weight, 100 to 700, never the variable font: WebKit piles up copies of it ([MEASUREMENTS.md](MEASUREMENTS.md#the-screens-engine)). Large text is thin so it doesn't glare; small text is heavier so the glass doesn't wash its strokes out.
 
 | Class | Size / weight |
 |---|---|

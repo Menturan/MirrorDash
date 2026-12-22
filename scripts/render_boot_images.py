@@ -19,7 +19,7 @@ MONOGRAM = ('<svg width="160" height="160" viewBox="0 0 100 100"><path d="M11.75
 IMAGES = {"splash.png": None, "restart.png": "Restarting", "shutdown.png": "Shutting down"}
 
 PAGE = """<!doctype html><html><head><style>
-@font-face {{ font-family: Inter; src: url('{font}'); font-weight: 100 900; }}
+@font-face {{ font-family: Inter; src: url('{font}'); font-weight: 300; }}
 html, body {{ margin: 0; background: #000; }}
 #image {{ display: inline-flex; flex-direction: column; align-items: center; background: #000; padding: 0 40px; }}
 svg {{ display: block; }}
@@ -28,7 +28,7 @@ p {{ margin: 8px 0 32px; color: #999999; font: 300 22px/1.2 Inter; letter-spacin
 
 
 def main() -> None:
-    font = (STATIC / "fonts" / "Inter-Variable.woff2").as_uri()
+    font = (STATIC / "fonts" / "Inter-300.woff2").as_uri()
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page()

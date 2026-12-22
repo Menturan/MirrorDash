@@ -1,11 +1,14 @@
-/* Inter Variable Font — self-hosted for offline kiosk resilience.
-   Source: https://github.com/rsms/inter (SIL Open Font License 1.1)
-   Single variable font file covers weights 100–900. */
-
-@font-face {
-    font-family: 'Inter';
-    font-style: normal;
-    font-weight: 100 900;
-    font-display: swap;
-    src: url('/static/fonts/Inter-Variable.woff2') format('woff2');
-}
+/* Inter, bundled so no network is needed. Source: https://github.com/rsms/inter (SIL Open Font License 1.1)
+   One file per weight, not the variable font: WebKit unpacks a copy of a variable font for every size and weight,
+   and never let go of them when the screen went off and on (MEASUREMENTS.md, "The screen's engine").
+   Made from Inter-Variable.woff2 (in git until v0.25.0), with fontTools:
+       fonttools varLib.instancer Inter-Variable.woff2 wght=100 opsz=32 -o Inter-100.woff2
+   opsz is the text size the letters are drawn for, near what each weight is used at (DESIGN.md): 32 for 100
+   and 200, 24 for 300, 18 for 400, 20 for 500, 14 for 600 and 700. */
+@font-face { font-family: 'Inter'; font-weight: 100; font-display: swap; src: url('/static/fonts/Inter-100.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 200; font-display: swap; src: url('/static/fonts/Inter-200.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 300; font-display: swap; src: url('/static/fonts/Inter-300.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url('/static/fonts/Inter-400.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 500; font-display: swap; src: url('/static/fonts/Inter-500.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url('/static/fonts/Inter-600.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 700; font-display: swap; src: url('/static/fonts/Inter-700.woff2') format('woff2'); }

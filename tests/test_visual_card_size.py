@@ -115,6 +115,7 @@ def _tall_card(page, overflow, html=TALL, **extra):
         if page.evaluate(f"{CARD}.hasAttribute('data-overflowing')"):
             break
         page.wait_for_timeout(20)
+    page.evaluate(f"{CARD}.getAnimations().forEach(animation => animation.finish())")  # slides in on real time: its place is where it ends
     return send, message
 
 
