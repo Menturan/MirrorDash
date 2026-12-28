@@ -9,16 +9,18 @@ There are two kinds of releases:
 
 ## [Unreleased]
 
+### OS image
+
+- **Security updates**: the screen's web engine is WPE WebKit 2.54.6 (was 2.54.5), and the system has Debian's newest security fixes.
+- **Pages with several large pictures no longer crash the screen on a Raspberry Pi 3**: the web engine made picture sheets larger than its graphics chip can take.
+
+## [0.26.0] - 2026-12-28
+
 ### App
 
 - **Measure this mirror** (off unless you turn it on, under *Settings → Developer*): for trying test versions and finding what gets worse over days. It notes memory, temperature and restarts every 5 minutes, shows them under *Logs → Diagnostics* and in the diagnostics download, and warns in the bell about memory that keeps growing, more memory than the version before and a screen that restarted. It turns itself off after 20 days.
 - **A colour picker for every colour setting**: beside the ready-made colours, a colour box opens your phone's or browser's own picker, for example for a calendar's colour. Colours you have already chosen stay as they are.
 - **An update tried just after a release says to wait**: a new version can take a few minutes to reach every server it is downloaded from. A test version then showed a long error; now it says to try again in a few minutes.
-
-### OS image
-
-- **Security updates**: the screen's web engine is WPE WebKit 2.54.6 (was 2.54.5), and the system has Debian's newest security fixes.
-- **Pages with several large pictures no longer crash the screen on a Raspberry Pi 3**: the web engine made picture sheets larger than its graphics chip can take.
 
 ## [0.25.1] - 2026-12-22
 
