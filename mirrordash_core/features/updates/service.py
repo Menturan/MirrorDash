@@ -116,6 +116,19 @@ def needed_python(requires_python: str | None) -> str | None:
 incompatible: dict = {}
 
 
+def _not_available_yet() -> HTTPException:
+    return HTTPException(status_code=409, detail="The new version isn't available yet. Try again in a few minutes.")
+
+
+def _install_failed(err: str) -> HTTPException:
+    """uv couldn't install MirrorDash. PyPI's JSON API (check_core_update) shows a new version some minutes before
+    every server of the index uv installs from does: a version pinned in between isn't there yet."""
+    logger.error(f"mirrordash upgrade failed: {err}")
+    if "no version of mirrordash==" in " ".join(err.split()):
+        return _not_available_yet()
+    return HTTPException(status_code=500, detail=f"Update failed: {err.strip()}")
+
+
 async def _update_to_new_python(python: str, version: str, skip: tuple[str, ...]) -> dict:
     """A MirrorDash that needs a newer Python (ARCHITECTURE #16). The Python goes next to the running
     one on /storage, an empty venv gets the new MirrorDash, an empty module site every module built for
@@ -140,7 +153,7 @@ async def _update_to_new_python(python: str, version: str, skip: tuple[str, ...]
                 module_host.packages(new_venv_python, fresh=True) as site:
             code, _, err = await uv_pip(new_venv_python, "install", *prerelease_arguments, f"mirrordash=={version}")
             if code != 0:
-                raise HTTPException(status_code=500, detail=f"Update failed: {err.strip()}")
+                raise _install_failed(err)
             await carry_clock(old_venv, new_venv_python)
             failed = {}
             for module in modules:
@@ -222,14 +235,13 @@ async def update_core(skip: tuple[str, ...] = ()) -> dict:
                 requirement = f"mirrordash=={info['latest_version']}"
             code, _, err = await uv_pip(python, "install", *install_arguments, requirement)
             if code != 0:
-                logger.error(f"mirrordash upgrade failed: {err}")
-                raise HTTPException(status_code=500, detail=f"Update failed: {err}")
+                raise _install_failed(err)
             # uv succeeds when there is nothing newer to install, too: only restart for a new version
             _, installed, _ = await run(python, "-c", "import importlib.metadata as m; print(m.version('mirrordash'))")
             installed = installed.strip()
             if version_key(installed) <= version_key(current_version):
                 logger.warning(f"mirrordash upgrade installed {installed or 'nothing'}, not newer than {current_version}")
-                raise HTTPException(status_code=409, detail="The new version isn't available yet. Try again in a few minutes.")
+                raise _not_available_yet()
     except HTTPException:
         raise
     except Exception as e:

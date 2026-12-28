@@ -670,6 +670,29 @@ def test_core_update_without_a_newer_version_doesnt_restart(mock_version, mock_c
     mock_create_task.assert_not_called()
 
 
+@patch("mirrordash_core.features.updates.service.load_config", return_value={"system": {"prerelease": True}})
+@patch("mirrordash_core.features.updates.service.run_in_background", side_effect=lambda coro: coro.close())
+@pytest.mark.parametrize("needs_python", [None, "3.15"])
+@pytest.mark.parametrize("err, status, says", [
+    # uv's own words on a mirror, 85 s after the upload (2026-12-28)
+    ("error: No solution found when resolving dependencies\n  cause: Because there is no version of mirrordash==1.1.0 "
+     "and you require mirrordash==1.1.0, we can conclude that your requirements are unsatisfiable.", 409, "isn't available yet"),
+    ("error: No solution found\n  cause: there is no version of fastapi==9 and mirrordash==1.1.0 needs it", 500, "fastapi==9"),
+])
+def test_a_pinned_version_the_index_doesnt_list_yet_says_to_try_again(mock_background, mock_load, err, status, says, needs_python, client):
+    """The update check sees a version before the index uv installs from does; any other failure keeps uv's words."""
+    from mirrordash_core.features.updates import service
+    info = {**SAME_PYTHON, "needs_python": needs_python}
+    with patch.object(service, "check_core_update", AsyncMock(return_value=info)), \
+         patch.object(service, "run", AsyncMock(return_value=(0, "", ""))), \
+         patch.object(service, "uv_pip", AsyncMock(return_value=(1, "", err))), \
+         patch("mirrordash_core.features.modules.client.module_host", MagicMock()), \
+         patch("mirrordash_core.features.modules.installed.installed_modules", return_value=[]):
+        response = call(service.update_core)
+    assert response.status_code == status and says in response.json()["detail"]
+    mock_background.assert_not_called()
+
+
 @patch("mirrordash_core.features.updates.service.check_core_update", new=AsyncMock(return_value=SAME_PYTHON))
 @patch("mirrordash_core.features.updates.service.load_config")
 @patch("mirrordash_core.features.updates.service.asyncio.create_subprocess_exec", new_callable=AsyncMock)
