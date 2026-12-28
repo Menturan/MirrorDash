@@ -773,28 +773,6 @@ document.body.addEventListener('htmx:afterSettle', (e) => {
     if (e.target.id === 'notes-modal-content-container') renderNotesMarkdown();
 });
 
-function selectSubFieldColor(btn, inputId, value) {
-    const inputEl = document.getElementById(inputId);
-    if (inputEl) {
-        inputEl.value = value;
-    }
-    const cardEl = btn.closest('.swatch-row');
-    const swatches = cardEl.querySelectorAll('.color-swatch-btn');
-    swatches.forEach(sw => {
-        const isSelected = sw === btn;
-        sw.classList.toggle('active', isSelected);
-    });
-}
-
-function updateSwatchSelection(input) {
-    const cardEl = input.closest('.swatch-row');
-    const swatches = cardEl.querySelectorAll('.color-swatch-btn');
-    swatches.forEach(sw => {
-        const isSelected = sw.title.toLowerCase() === input.value.toLowerCase() || sw.getAttribute('onclick').includes(input.value);
-        sw.classList.toggle('active', isSelected);
-    });
-}
-
 function moveArrayItem(btn, direction) {
     const card = btn.closest('.array-item-card');
     const container = card.closest('.array-items-container');
@@ -844,8 +822,8 @@ for (const type of ['input', 'change']) document.addEventListener(type, (event) 
     if (card) arrayItemSummary(card);
 });
 
-// A row's place is in its fields' names ("modules[c][calendars][2][url]") and in the ids, labels, Show buttons,
-// colour swatches and show_if rules made from them (forms.py _html_id): after a move or a removal each row
+// A row's place is in its fields' names ("modules[c][calendars][2][url]") and in the ids, labels, Show buttons
+// and show_if rules made from them (forms.py _html_id): after a move or a removal each row
 // takes its new place in all of them
 const REINDEXED = ['name', 'id', 'for', 'data-reveal', 'aria-controls', 'onclick', 'data-show-if'];
 const htmlId = (text) => text.replace(/[[\]_]/g, '-');

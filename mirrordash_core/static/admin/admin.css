@@ -1522,9 +1522,17 @@ textarea.schema-textarea { min-height: 0; resize: vertical; background: #09090b;
 .array-item-fields .schema-checkboxes { flex-flow: row wrap; column-gap: 18px; font-size: 0.85rem; }  /* a row's choices side by side */
 .sub-form-group { margin-bottom: 8px; }  /* the power settings' indented groups (admin_power.html) */
 .sub-form-group > label { font-size: 0.8rem; color: #a1a1aa; display: block; margin-bottom: 4px; }
-.swatch-row { display: flex; align-items: center; gap: 10px; }
+.swatch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }  /* on a phone the value goes under the swatches */
 .swatches { display: flex; gap: 24px;  /* the hit area of each is 44 px (::after below), so they must not touch */  flex-wrap: wrap; align-items: center; }
-.swatch-value { width: 160px; }
+.color-value { flex: 1 1 212px; display: flex; gap: 8px; }
+.color-value .swatch-value { flex: 1; width: 0; min-width: 0; }
+.color-picker { flex: none; width: 44px; height: auto; min-height: 44px; padding: 0; border: 1px solid #52525b; border-radius: 6px; overflow: hidden; cursor: pointer; background: repeating-linear-gradient(45deg, #27272a 0 6px, #3f3f46 6px 12px); }
+.color-picker:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.color-picker::-webkit-color-swatch-wrapper { padding: 0; }
+.color-picker::-webkit-color-swatch { border: 0; border-radius: 0; }
+.color-picker::-moz-color-swatch { border: 0; border-radius: 0; }
+.color-picker.unknown::-webkit-color-swatch { opacity: 0; }  /* the stripes show: a colour this page can't tell */
+.color-picker.unknown::-moz-color-swatch { opacity: 0; }
 /* A list or search setting (ARCHITECTURE #48, choices.js): a search's suggestions under its box, the status under both */
 .choice-status { margin: 4px 0 0; }
 .choice-status:empty { display: none; }

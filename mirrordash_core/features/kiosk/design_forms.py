@@ -184,7 +184,9 @@ EXAMPLES = [
          "timeout": {"type": "integer", "title": "Timeout (s)", "default": 30, "group": "Advanced"},
          "retries": {"type": "integer", "title": "Retries", "default": 3, "group": "Advanced"}},
      {}, [], ""),
-    ("Colour Picker", "type: string  +  format: color  (the swatches, or any CSS colour typed)", "", {
+    ("Colour Picker", "type: string  +  format: color  (the swatches, the browser's colour picker, or any CSS colour typed)",
+     "The picker saves <code>#rrggbb</code>. A colour typed or saved another way (a <code>var()</code>, <code>#fff</code>, "
+     "a name) stays as it is until another is picked; stripes mean the admin page can't tell its colour.", {
         "accent_color": {"type": "string", "format": "color", "title": "Accent Colour", "default": "#ffffff"}},
      {}, [], ""),
     ("Password / API Key", "type: string  +  format: password  (mirrordash-sdk validate warns about a key like api_key without it)", "", {

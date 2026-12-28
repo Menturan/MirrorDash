@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """The type picks a setting's box, the format changes it, never the key's name (ARCHITECTURE #53)."""
 
+import re
+
 from mirrordash_core.forms import render_array_item, render_schema_form
 
 
@@ -25,3 +27,12 @@ def test_a_list_items_colour_and_icon_by_their_format():
     assert item.count("color-swatch-btn") == 7 and "data-icon-input" in item
     plain = render_array_item("modules[m]", "calendars", {"color": {"type": "string"}}, 0, {}, "Calendar")
     assert "color-swatch-btn" not in plain
+
+
+def test_the_colour_picker_is_never_sent_and_the_saved_value_stays_in_the_text_box():
+    for saved in ("var(--color-rose-pink)", "#fff", "tomato"):
+        item = render_array_item("modules[m]", "calendars", {"color": {"type": "string", "format": "color"}}, 0,
+                                 {"color": saved}, "Calendar")
+        picker = re.search(r'<input type="color"[^>]*>', item)[0]
+        assert " name=" not in picker and "aria-label=" in picker
+        assert f'name="modules[m][calendars][0][color]" value="{saved}"' in item

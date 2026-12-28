@@ -90,7 +90,8 @@ def standard_schema_for(module_schema: dict) -> dict:
 CHOICE_FORMATS = ("list", "search")
 # A setting whose boxes the module builds (ARCHITECTURE #63): saved as {field: value} of the boxes it gave last
 FIELDS_FORMAT = "fields"
-# The colour box's swatches ("format": "color", e.g. a calendar's colour); any CSS colour may be typed beside them.
+# The colour box's swatches ("format": "color", e.g. a calendar's colour); the picker
+# beside them (color_field.js) gives any other, and any CSS colour may be typed.
 # Each swatch: (name, the value saved, the colour shown on the button)
 SWATCHES = [
     ("White", "#ffffff", "#ffffff"),

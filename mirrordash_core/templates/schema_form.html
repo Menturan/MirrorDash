@@ -105,14 +105,16 @@
     {%- else %}<input{{ rules(f) }} type="number" step="{{ '1' if f.schema['type'] == 'integer' else 'any' }}" id="{{ f.id }}" name="{{ f.name }}" value="{{ f.value }}" class="form-control">{% endif %}</div>
 {%- endmacro %}
 
-{# A colour: the design's swatches, or any CSS colour typed (a var() too) #}
+{# A colour: the design's swatches, the browser's colour picker, or any CSS colour typed (a var() too).
+   color_field.js keeps the three in step; only the text box has a name. #}
 {% macro color(f) -%}
 <div class="form-group schema-field wide"{{ reset_data(f) }}>{{ label(f) }}
     <div class="swatch-row"><div class="swatches">
     {%- for title, value, preview_hex_color in SWATCHES %}
-    <button type="button" class="color-swatch-btn{% if f.stored_value == value %} active{% endif %}" style="background-color: {{ preview_hex_color }};" title="{{ title }}" onclick="selectSubFieldColor(this, '{{ f.id }}', '{{ value }}')"></button>
+    <button type="button" class="color-swatch-btn{% if f.stored_value == value %} active{% endif %}" style="background-color: {{ preview_hex_color }};" title="{{ title }}" data-value="{{ value }}" data-shown="{{ preview_hex_color }}"></button>
     {%- endfor %}</div>
-    <input{{ rules(f) }} type="text" id="{{ f.id }}" name="{{ f.name }}" value="{{ f.value }}" class="form-control swatch-value" oninput="updateSwatchSelection(this)"></div></div>
+    <div class="color-value"><input type="color" class="color-picker" aria-label="{{ f.title }}, colour picker">
+    <input{{ rules(f) }} type="text" id="{{ f.id }}" name="{{ f.name }}" value="{{ f.value }}" class="form-control swatch-value"></div></div></div>
 {%- endmacro %}
 
 {% macro password(f) -%}

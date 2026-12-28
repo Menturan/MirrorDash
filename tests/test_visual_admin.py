@@ -1786,6 +1786,47 @@ def test_a_card_with_nothing_to_show_takes_no_space_and_comes_back(page):
     assert turning() == ["news", 1]
 
 
+def test_a_colour_setting_picks_with_a_swatch_the_browsers_picker_or_text(page, server_url):
+    """color_field.js: the picker shows what the text works out to and only a pick writes to it, in a plain
+    setting, in a list row, and in a row swapped in and then moved."""
+    from mirrordash_core.forms import render_array_item
+    page.goto(f"{server_url}/design#forms")
+    plain = page.locator(".component-card", has_text="Colour Picker").locator(".schema-field")
+    text, picker = plain.locator(".swatch-value"), plain.locator(".color-picker")
+    active = plain.locator(".color-swatch-btn.active")
+    assert picker.input_value() == "#ffffff" and active.get_attribute("title") == "White"
+
+    for typed, shown in (("tomato", "#ff6347"), ("#0f0", "#00ff00"), ("rgb(1, 2, 3)", "#010203")):
+        text.fill(typed)
+        assert (text.input_value(), picker.input_value(), active.count()) == (typed, shown, 0)
+    for unknown in ("", "var(--no-such-colour)", "#12"):  # nothing to show, and no swatch lit
+        text.fill(unknown)
+        assert "unknown" in picker.get_attribute("class") and active.count() == 0 and text.input_value() == unknown
+
+    picker.fill("#7c5cff")  # as the browser's picker does: input and change on the colour box
+    assert text.input_value() == "#7c5cff" and "unknown" not in picker.get_attribute("class")
+    assert plain.locator(".reset-link").is_visible()  # the form sees the pick as an edit
+    plain.locator("[title='Rose Pink']").click()
+    assert (text.input_value(), picker.input_value()) == ("var(--color-rose-pink)", "#ffccd5")
+    assert active.get_attribute("title") == "Rose Pink"
+    assert picker.bounding_box()["width"] >= 44 and picker.bounding_box()["height"] >= 44
+
+    page.add_script_tag(url="/static/admin/admin.js")  # moving rows; the admin page has it
+    row = render_array_item("modules[demo]", "entities", {"color": {"type": "string", "format": "color"}}, 2,
+                            {"color": "var(--color-ice-blue)"}, "Entity")
+    page.evaluate("""html => { const list = document.querySelector('.array-items-container');
+        list.insertAdjacentHTML('beforeend', html);
+        list.querySelectorAll('.array-item-card').forEach(row => row.open = true);
+        list.dispatchEvent(new CustomEvent('htmx:afterSwap', { bubbles: true, detail: { target: list } })); }""", row)
+    rows = page.locator(".array-items-container").first.locator(".array-item-card")
+    assert rows.nth(2).locator(".color-picker").input_value() == "#cceeff"  # the saved var() is shown, and kept
+    assert rows.nth(2).locator(".swatch-value").input_value() == "var(--color-ice-blue)"
+    rows.nth(2).locator("button[title='Move up']").evaluate("b => b.click()")
+    rows.nth(1).locator(".color-picker").fill("#123456")
+    assert page.locator("[name='modules[demo][entities][1][color]']").input_value() == "#123456"
+    assert rows.nth(0).locator(".swatch-value").input_value() == "#ffffff"
+
+
 def test_a_fields_setting_loads_its_boxes_follows_its_row_and_shows_the_modules_error(page, server_url):
     """fields.js (ARCHITECTURE #63) in the real admin page: the boxes the route answers are swapped in and set up,
     a change in the same row asks again, a change in the boxes asks nobody, and the module's error replaces the
