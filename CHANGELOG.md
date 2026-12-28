@@ -15,6 +15,11 @@ There are two kinds of releases:
 - **A colour picker for every colour setting**: beside the ready-made colours, a colour box opens your phone's or browser's own picker, for example for a calendar's colour. Colours you have already chosen stay as they are.
 - **An update tried just after a release says to wait**: a new version can take a few minutes to reach every server it is downloaded from. A test version then showed a long error; now it says to try again in a few minutes.
 
+### OS image
+
+- **Security updates**: the screen's web engine is WPE WebKit 2.54.6 (was 2.54.5), and the system has Debian's newest security fixes.
+- **Pages with several large pictures no longer crash the screen on a Raspberry Pi 3**: the web engine made picture sheets larger than its graphics chip can take.
+
 ## [0.25.1] - 2026-12-22
 
 ### App
