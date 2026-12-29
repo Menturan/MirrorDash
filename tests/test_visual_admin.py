@@ -792,25 +792,66 @@ def test_the_footer_removes_the_instance_or_uninstalls_the_module_and_the_phone_
     page.set_viewport_size({"width": 1280, "height": 720})
 
 
-def test_an_icon_setting_suggests_lucide_names_and_draws_the_one_typed(page, server_url):
+def test_an_icon_setting_is_chosen_in_a_grid(page, server_url):
+    """icon_picker.js: the saved icon is drawn, every icon can be found and drawn by the name it is given, a tap
+    writes the name as an edit of the form, and Escape closes only the grid."""
     from mirrordash_core.forms import render_schema_form
     # As Home Assistant's: an icon in each item of a list (its entities)
-    entities = {"type": "array", "items": {"type": "object", "properties": {"custom_icon": {"type": "string", "format": "icon"}}}}
-    form = render_schema_form({"properties": {"entities": entities}}, {"entities": [{"custom_icon": "house"}]}, "modules[ha]")
+    icon = {"type": "string", "format": "icon", "title": "Icon"}
+    entities = {"type": "array", "items": {"type": "object", "properties": {"custom_icon": icon}}}
+    form = render_schema_form({"properties": {"entities": entities, "must": icon}, "required": ["must"]},
+                              {"entities": [{"custom_icon": "house"}], "must": "no-such-icon"}, "modules[ha]")
     navigate_authenticated(page, server_url)
     page.wait_for_function("window.lucide")
-    page.evaluate("""html => { const box = document.createElement('div'); box.id = 'icon-test'; box.innerHTML = html;
-                               document.body.append(box); setUpIconInputs(box); }""", form)
-    preview = page.locator("#icon-test .icon-preview")
-    assert preview.count() == 1
-    assert preview.locator("svg").count() == 1  # the saved one, drawn at once
-    assert page.locator("#lucide-icons option").count() > 1000
-    assert page.locator("#lucide-icons option[value='thermometer-sun']").count() == 1
+    page.evaluate("""html => { const box = document.createElement('form'); box.id = 'icon-test'; box.innerHTML = html;
+        box.style = 'position: fixed; inset: 0; z-index: 500; background: black'; document.body.append(box);
+        window.edits = []; for (const type of ['input', 'change']) box.addEventListener(type, () => edits.push(type));
+        window.escapes = 0; document.addEventListener('keydown', e => { if (e.key === 'Escape') escapes++; });
+        box.dispatchEvent(new CustomEvent('htmx:afterSwap', { bubbles: true, detail: { target: box } })); }""", form)
     page.click("#icon-test .array-item-summary")  # the item opens, as when tapped
-    page.fill("#icon-test [data-icon-input]", "no-such-icon")
-    assert "unknown" in preview.get_attribute("class") and preview.locator("svg").count() == 0
-    page.fill("#icon-test [data-icon-input]", "thermometer-sun")
-    assert "unknown" not in preview.get_attribute("class") and preview.locator("svg").count() == 1
+    box = page.locator("[name='modules[ha][entities][0][custom_icon]']")
+    must = page.locator("[name='modules[ha][must]']")
+    drawn = page.locator("#icon-test .array-item-card .icon-preview svg")
+    dialog, cells = page.locator(".icon-picker"), page.locator(".icon-cell")
+    assert drawn.count() == 1 and page.locator("#icon-test .icon-preview.unknown").count() == 1  # the saved ones
+
+    # Every name the grid can give is one Lucide draws, here and by data-lucide on the mirror
+    assert page.evaluate("""() => { const names = [...Object.keys(lucide.icons).map(kebabIcon),
+            ...Object.values(ICON_GROUPS).flatMap(group => group.split(' '))];
+        const box = document.createElement('div');
+        box.innerHTML = names.map(name => `<i data-lucide="${name}"></i>`).join('');
+        lucide.createIcons({ root: box });
+        return [...names.filter(name => !lucide.icons[pascalIcon(name)]), ...[...box.querySelectorAll('i')].map(i => i.dataset.lucide)]; }""") == []
+
+    box.click()
+    assert dialog.is_visible() and page.locator(".icon-cell[aria-pressed=true]").first.get_attribute("title") == "house"
+    size = cells.first.bounding_box()
+    assert size["width"] >= 44 and size["height"] >= 44
+    before = cells.count()
+    page.locator(".icon-picker-body").evaluate("body => body.scrollTop = body.scrollHeight")
+    page.wait_for_function("count => document.querySelectorAll('.icon-cell').length > count", arg=before)
+    search = dialog.locator("input")
+    search.fill("garbage")
+    assert cells.count() == 0 and "garbage" in page.locator(".icon-none").inner_text()
+    search.fill("Trash 2")
+    assert cells.first.get_attribute("title") == "trash-2"
+    page.keyboard.press("Escape")  # empties the search, as a search box does
+    assert search.input_value() == "" and dialog.is_visible()
+    page.keyboard.press("Escape")
+    page.wait_for_function("!document.querySelector('.icon-picker').open", timeout=5000)
+    assert box.input_value() == "house" and page.evaluate("[edits.length, escapes]") == [0, 0]
+
+    box.press("Enter")  # opens it; it doesn't save the form
+    assert search.input_value() == ""
+    search.fill("thermometer-sun")
+    cells.first.click()
+    assert not dialog.is_visible() and box.input_value() == "thermometer-sun" and drawn.count() == 1
+    assert page.evaluate("edits") == ["input", "change"]
+    box.click()
+    dialog.locator(".icon-remove").click()
+    assert box.input_value() == "" and drawn.count() == 0
+    must.click()
+    assert dialog.is_visible() and not dialog.locator(".icon-remove").is_visible()  # a required one can't be emptied
 
 
 @pytest.mark.only_browser("webkit")  # as a phone's Safari: createImageBitmap's orientation, toBlob

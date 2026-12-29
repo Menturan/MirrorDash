@@ -420,27 +420,6 @@ function schedulePreview(event) {
 }
 document.addEventListener('input', schedulePreview);
 document.addEventListener('change', schedulePreview);
-// An icon setting (forms.py _icon): the page's Lucide icons as suggestions, and the one typed drawn beside it
-// (an unknown name gets a question mark). Lucide's names are PascalCase; the mirror's data-lucide kebab-case.
-const pascalIcon = (name) => name.trim().replace(/(^|-)([a-z0-9])/g, (_, __, c) => c.toUpperCase());
-function drawIcon(input) {
-    const preview = input.parentElement.querySelector('.icon-preview');
-    const icon = window.lucide && input.value.trim() && lucide.icons[pascalIcon(input.value)];
-    preview.classList.toggle('unknown', Boolean(input.value.trim()) && !icon);
-    preview.replaceChildren(...(icon ? [lucide.createElement(icon)] : []));
-}
-function setUpIconInputs(root) {
-    const inputs = root.querySelectorAll('[data-icon-input]');
-    if (!inputs.length || !window.lucide) return;
-    if (!document.getElementById('lucide-icons')) {
-        const list = document.createElement('datalist');
-        list.id = 'lucide-icons';
-        list.append(...Object.keys(lucide.icons).map((name) => new Option('', name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase())));
-        document.body.append(list);
-    }
-    inputs.forEach(drawIcon);
-}
-document.addEventListener('input', (event) => { if (event.target.matches?.('[data-icon-input]')) drawIcon(event.target); });
 // A setting the browser finds breaks its schema's rules (schema_form.html rules, ARCHITECTURE #49) may sit in a
 // folded list item or section, or be hidden by show_if (ARCHITECTURE #50): open and show them, or the browser
 // can't point at it and the save just doesn't happen. (The module sheet doesn't use the browser's check:
@@ -453,7 +432,6 @@ document.addEventListener('invalid', (event) => window.revealField(event.target)
 // The whole settings form, or a new item in one of its lists
 document.body.addEventListener('htmx:afterSwap', (event) => {
     if (!event.target.closest?.('#config-fields-global')) return;
-    setUpIconInputs(event.target);
     event.target.querySelectorAll('[data-files-field]').forEach(setUpFilesField);
 });
 
@@ -739,7 +717,7 @@ document.body.addEventListener('htmx:afterSwap', (event) => {
     triggerLucide(event.detail.target);
 });
 
-// Lucide is only needed for the module icon picker (the same icons the mirror draws).
+// Lucide draws the confirm dialog's icon and the icon settings (icon_picker.js), the same icons as the mirror's.
 // Scan just the swapped element: a full-document scan on every swap was slow on phones.
 function triggerLucide(root) {
     if (typeof lucide !== 'undefined') {

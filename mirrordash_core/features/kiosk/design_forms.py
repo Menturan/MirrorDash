@@ -196,7 +196,7 @@ EXAMPLES = [
     ("Textarea", "type: string  +  format: textarea", "", {
         "message": {"type": "string", "format": "textarea", "title": "Greeting", "default": "Good morning!"}},
      {}, [], ""),
-    ("Icon", "type: string  +  format: icon  (a Lucide name, suggested while typing in the admin page)", "", {
+    ("Icon", "type: string  +  format: icon  (a Lucide name, chosen from a grid with a search)", "", {
         "icon": {"type": "string", "format": "icon", "title": "Icon", "description": "Shown before the value.",
                  "default": "thermometer-sun"}},
      {}, [], ""),

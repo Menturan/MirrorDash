@@ -71,6 +71,7 @@ Loading is always visible: anything that waits shows calm motion (the breathing 
 
 - **The mirror and modules:** [Lucide](https://lucide.dev/icons) outlines (`<i data-lucide="cloud-rain"></i>`), 1.5px stroke, no fill, in the text colour. No emoji and no coloured icons.
 - **The admin page:** the bundled Font Awesome (`static/fontawesome/`).
+- **Choosing one** (a module's icon setting): one box with the icon, its name and a chevron, never typed in. It opens *Choose an icon*, the whole screen on a phone and a dialog on a computer: a search on top, then groups of eight, then all icons, each at least 80 px wide with its name in muted type under it and a white outline on the chosen one. A tap chooses and closes; *Remove icon* empties a setting that isn't required.
 
 ## The admin page
 

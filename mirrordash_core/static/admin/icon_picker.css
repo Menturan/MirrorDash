@@ -1,0 +1,36 @@
+/* An icon setting (icon_picker.js): the box with the chosen icon, and the dialog it opens, the whole screen on a phone */
+
+.icon-field { position: relative; }
+.icon-field > * { position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.icon-field .form-control { position: static; transform: none; pointer-events: auto; padding: 8px 40px 8px 46px; cursor: pointer; text-overflow: ellipsis; }
+.icon-field .form-control:placeholder-shown { padding-left: 12px; }  /* no icon chosen */
+.icon-field .icon-preview { left: 12px; width: 22px; height: 22px; display: grid; place-items: center; color: white; }
+.icon-field .icon-preview svg { width: 22px; height: 22px; }
+.icon-field .icon-preview.unknown::after { content: "?"; color: #f59e0b; font-weight: 600; }
+.icon-field .fa-chevron-down { right: 14px; font-size: 0.75rem; color: var(--text-muted); }
+
+.icon-picker { box-sizing: border-box; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: #121216; color: var(--text-primary); font-family: var(--font-family); overflow: hidden; }
+.icon-picker[open] { display: flex; flex-direction: column; }
+.icon-picker::backdrop { background: rgba(0, 0, 0, 0.7); }
+.icon-picker-head { display: flex; align-items: center; padding: 8px 8px 0 16px; }
+.icon-picker-head h2 { flex: 1; margin: 0; padding: 0; border: 0; color: inherit; font-size: 1.1rem; font-weight: 600; letter-spacing: normal; text-transform: none; }  /* /design has headings of the mirror's */
+.icon-remove { padding: 0 12px; color: var(--text-secondary); }
+.icon-picker-close { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; border-radius: 8px; color: var(--text-secondary); font-size: 1.1rem; cursor: pointer; }
+.icon-picker-search { padding: 8px 16px 12px; border-bottom: 1px solid var(--border-color); }
+.icon-picker-body { flex: 1; padding: 0 16px 24px; overflow-y: auto; overscroll-behavior: contain; outline: none; }
+.icon-picker-body h3 { margin: 16px 0 8px; font-size: 0.8rem; font-weight: 500; color: var(--text-muted); }
+.icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 6px; }
+.icon-cell { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; height: 78px; padding: 14px 4px 0; background: none; border: 1px solid transparent; border-radius: 10px; color: white; font: inherit; cursor: pointer; }
+.icon-cell svg { flex: none; width: 26px; height: 26px; }
+.icon-cell span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.72rem; color: var(--text-muted); }
+@media (hover: hover) { .icon-cell:hover { background: rgba(255, 255, 255, 0.07); } }
+.icon-cell[aria-pressed="true"] { border-color: white; background: rgba(255, 255, 255, 0.1); }
+.icon-cell[aria-pressed="true"] span { color: white; }
+:is(.icon-cell, .icon-picker-close, .icon-remove):focus-visible { outline: 2px solid white; outline-offset: 1px; }
+.icon-none { margin: 32px 0; text-align: center; color: var(--text-muted); }
+@media (min-width: 601px) {
+    .icon-picker { width: min(780px, 94vw); height: min(680px, 85vh); margin: auto; border: 1px solid var(--card-border); border-radius: 16px; }
+    .icon-picker-head { padding: 14px 14px 0 24px; }
+    .icon-picker-search { padding: 8px 24px 16px; }
+    .icon-picker-body { padding: 0 24px 24px; }
+}

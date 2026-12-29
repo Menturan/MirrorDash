@@ -1548,12 +1548,6 @@ textarea.schema-textarea { min-height: 0; resize: vertical; background: #09090b;
 .color-swatch-btn.active { border: 2px solid white; transform: scale(1.15); box-shadow: 0 0 8px white; }
 
 /* A module's settings in its sheet (features/modules/templates/admin_module_config.html) */
-/* An icon setting: the icon typed, drawn in a box before its name */
-.icon-row { display: flex; gap: 8px; }
-.icon-preview { flex: none; box-sizing: border-box; width: 44px; display: grid; place-items: center; border: 1px solid #27272a; border-radius: 6px; color: white; }
-.icon-preview svg { width: 20px; height: 20px; }
-.icon-preview.unknown::after { content: "?"; color: #f59e0b; font-weight: 600; }
-
 /* The sheet is one column, the settings one under the other; the long ones too */
 .module-config-own { margin: 0 0 16px; }
 .sheet-main .form-accordion-body { display: block; }

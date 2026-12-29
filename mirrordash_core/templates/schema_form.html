@@ -147,9 +147,9 @@
     <p class="field-description">MirrorDash lets this module reach this address on your home network, and nothing else there.</p></div>
 {%- endmacro %}
 
-{# A Lucide icon's name, drawn beside it as it is typed; admin.js suggests the names of the page's Lucide. #}
+{# A Lucide icon: a readonly box with its name, drawn beside it; a click opens the grid to choose from (icon_picker.js) #}
 {% macro icon_input(f, size="") -%}
-<div class="icon-row"><span class="icon-preview" aria-hidden="true"></span><input{{ rules(f) }} type="text" id="{{ f.id }}" name="{{ f.name }}" value="{{ f.value }}" class="form-control{{ size }}" list="lucide-icons" data-icon-input autocomplete="off" spellcheck="false"></div>
+<div class="icon-field"><span class="icon-preview" aria-hidden="true"></span><input{{ rules(f) }} type="text" readonly role="combobox" aria-haspopup="dialog" aria-expanded="false" id="{{ f.id }}" name="{{ f.name }}" value="{{ f.value }}" placeholder="Choose an icon" class="form-control{{ size }}" data-icon-input><i class="fas fa-chevron-down" aria-hidden="true"></i></div>
 {%- endmacro %}
 
 {% macro icon(f) -%}
