@@ -80,12 +80,16 @@ def test_only_a_higher_version_is_news():
     assert [item["text"] for item in notifications.items()] == ["MirrorDash updated to 0.16.0"]
 
 
-def test_when_is_said_as_people_do():
+def test_when_is_said_as_people_do(monkeypatch):
+    from mirrordash_core import dates
+    monkeypatch.setattr(dates, "load_config", lambda: {"globals": {"language": "en"}})
     now = datetime(2026, 11, 7, 12, 0).astimezone()
     today = now.replace(hour=7, minute=12)
     assert routes.when(today.isoformat(), now) == "Today 07:12"
     assert routes.when(today.replace(day=6).isoformat(), now) == "Yesterday 07:12"
     assert routes.when(today.replace(day=5).isoformat(), now) == "Nov 5 07:12"
+    monkeypatch.setattr(dates, "load_config", lambda: {"globals": {"language": "sv"}})
+    assert routes.when(today.replace(day=5).isoformat(), now) == "5 Nov 07:12"
 
 
 def test_the_bell_lists_and_marks_read(monkeypatch):

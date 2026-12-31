@@ -2,7 +2,7 @@
 <li class="backup-item">
     <div class="backup-item-info">
         <strong>{{ log.kind }}</strong>
-        <span>{{ log.created }} · {{ log.size }}</span>
+        <span>{{ log.created_formatted }} · {{ log.size }}</span>
     </div>
     <div class="backup-item-actions">
         <a class="btn secondary btn-sm" href="/admin/logs/saved/{{ log.filename }}" download aria-label="Download {{ log.filename }}" title="Download"><i class="fas fa-download"></i></a>

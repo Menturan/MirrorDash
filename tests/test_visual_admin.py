@@ -861,8 +861,9 @@ def test_a_day_of_the_year_is_chosen_as_a_day_and_a_month(page, server_url):
     day = {"type": "string", "format": "month-day", "title": "First day"}
     people = {"type": "array", "items": {"type": "object", "properties": {
         "name": {"type": "string"}, "date": {**day, "title": "Date"}}}}
-    form = render_schema_form({"properties": {"first": {**day, "default": "12-01"}, "people": people}},
-                              {"first": "01-06", "people": [{"name": "Ada", "date": "2016-03-14"}]}, "modules[t]")
+    with patch("mirrordash_core.forms.load_config", return_value={"globals": {"language": "sv"}}):  # day first
+        form = render_schema_form({"properties": {"first": {**day, "default": "12-01"}, "people": people}},
+                                  {"first": "01-06", "people": [{"name": "Ada", "date": "2016-03-14"}]}, "modules[t]")
     open_sheet(page, server_url)
     page.set_viewport_size({"width": 390, "height": 844})
     page.evaluate("""html => { const box = document.querySelector('#config-fields-global .module-config-form');
@@ -907,7 +908,29 @@ def test_a_day_of_the_year_is_chosen_as_a_day_and_a_month(page, server_url):
     assert page.locator("[name='modules[t][people][0][date]']").input_value() == "05-14"
     assert row.locator(".array-item-index-title").inner_text() == "Ada"
     assert row.locator(".array-item-sub").inner_text() == "14 May"
+
     page.set_viewport_size({"width": 1280, "height": 720})
+
+
+def test_a_month_first_date_format_puts_the_month_first(page, server_url):
+    """An English mirror: the month's drop-down and words come before the day's, and write the same value."""
+    from mirrordash_core.forms import render_schema_form
+    people = {"type": "array", "items": {"type": "object", "properties": {
+        "date": {"type": "string", "format": "month-day", "title": "Date"}}}}
+    with patch("mirrordash_core.forms.load_config", return_value={"globals": {"language": "en"}}):
+        form = render_schema_form({"properties": {"people": people}}, {"people": [{"date": "03-14"}]}, "modules[t]")
+    open_sheet(page, server_url)
+    page.evaluate("""html => { const box = document.querySelector('#config-fields-global .module-config-form');
+        box.insertAdjacentHTML('afterbegin', `<div id="day-test">${html}</div>`);
+        arrayItemSummary(box.querySelector('#day-test .array-item-card')); }""", form)
+    row = page.locator("#day-test .array-item-card")
+    assert row.locator(".array-item-sub").inner_text() == "March 14"
+    row.locator(".array-item-summary").click()
+    date_day, month = row.locator("[data-day]"), row.locator("[data-month]")
+    assert month.bounding_box()["x"] < date_day.bounding_box()["x"] and date_day.bounding_box()["width"] < month.bounding_box()["width"]
+    month.select_option("05")
+    assert page.locator("[name='modules[t][people][0][date]']").input_value() == "05-14"
+    assert row.locator(".array-item-sub").inner_text() == "May 14"
 
 
 @pytest.mark.only_browser("webkit")  # as a phone's Safari: createImageBitmap's orientation, toBlob

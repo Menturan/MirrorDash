@@ -67,6 +67,7 @@ def get_default_globals() -> dict:
         "language": "en",
         "timezone": "Europe/Stockholm",
         "time_format": "24h",
+        "date_format": "auto",
         "temperature_unit": "C",
         "distance_unit": "km",
         "latitude": 59.3293,

@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 
 from mirrordash_core import notifications
 from mirrordash_core.admin import events_header, require_api_key, templates
+from mirrordash_core.dates import admin_date
 from mirrordash_core.features.logs.saved import saved_logs
 from mirrordash_core.features.modules.changelog import html
 from mirrordash_core.features.updates.changelog import notification_whats_new
@@ -16,13 +17,13 @@ router = APIRouter(prefix="/admin/notifications", dependencies=[Depends(require_
 
 
 def when(iso_time: str, now: datetime | None = None) -> str:
-    """"Today 07:12", "Yesterday 03:44" or "Nov 5 22:10", in the mirror's time zone."""
+    """"Today 07:12", "Yesterday 03:44" or "Nov 5 22:10" (by the date format), in the mirror's time zone."""
     try:
         time = datetime.fromisoformat(iso_time).astimezone()
     except ValueError:
         return ""
     today = (now or datetime.now().astimezone()).date()
-    day = {today: "Today", today - timedelta(days=1): "Yesterday"}.get(time.date(), f"{time:%b} {time.day}")
+    day = {today: "Today", today - timedelta(days=1): "Yesterday"}.get(time.date()) or admin_date(time)
     return f"{day} {time:%H:%M}"
 
 

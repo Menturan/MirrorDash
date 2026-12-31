@@ -69,6 +69,20 @@ def test_helpers_give_each_module_its_own_translations_and_templates(tmp_path, m
     assert load_translations(tmp_path / "md_test_a", "en") == {"greeting": "Hello", "bye": "Bye"}
 
 
+def test_helpers_write_dates_by_the_global_date_format():
+    from datetime import date
+
+    from mirrordash_core.features.modules.loader import _inject_module_helpers
+    instance = type("Plugin", (), {})()
+    _inject_module_helpers(instance, "md_test_d", {}, "md_test_d",
+                           {"globals": {"language": "sv", "date_format": "dd/MM/y"}}, FakeLink())
+    assert instance.format_date(date(2026, 12, 3), "short", year=True) == "tors 03/12/2026"
+    assert instance.date_pattern() == "dd/MM" and instance.date_pattern("long", "long", True) == "EEEE dd/MM/y"
+    own = type("Own", (), {"format_date": "mine"})()  # a module's own is kept
+    _inject_module_helpers(own, "md_test_d", {}, "md_test_d", {}, FakeLink())
+    assert own.format_date == "mine"
+
+
 def test_render_template_gets_the_heading_and_show_header_of_the_instance(tmp_path, monkeypatch):
     from mirrordash_core.features.modules.defaults import with_defaults
     from mirrordash_core.features.modules.loader import _inject_module_helpers

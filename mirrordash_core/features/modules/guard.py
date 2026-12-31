@@ -156,6 +156,7 @@ def banner(config: dict) -> dict | None:
     the screen crashed, on the owner's clock. None while the guard rests."""
     from datetime import datetime
 
+    from mirrordash_core.dates import admin_date
     from mirrordash_core.features.power.display_power import local_now
     step = level(config)
     if not step:
@@ -164,7 +165,10 @@ def banner(config: dict) -> dict | None:
     by_step = guard.get("by_step") if isinstance(guard.get("by_step"), dict) else {}
 
     def clock(t) -> str:
-        return datetime.fromtimestamp(t, zone).strftime("%Y-%m-%d %H:%M") if isinstance(t, int | float) and t else ""
+        if not (isinstance(t, int | float) and t):
+            return ""
+        moment = datetime.fromtimestamp(t, zone)
+        return f"{admin_date(moment, config.get('globals', {}), year=True)} {moment:%H:%M}"
 
     return {"level": step, "first": list(titles(config, by_step.get("1")).values()), "more": list(titles(config, by_step.get("2")).values()),
             "crashes": [clock(t) for t in guard.get("crashes") or []], "count": guard.get("count") or 0,

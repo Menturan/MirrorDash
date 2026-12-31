@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """The schema of the Settings tab's form: the settings every module inherits ("globals")."""
 
+from mirrordash_core.dates import DATE_FORMATS
 from mirrordash_core.features.power.privacy import CARDS_OVER_PHOTO, SCREEN_SCALES
 
 
@@ -38,6 +39,15 @@ async def get_globals_schema() -> dict:
                 "enum_titles": ["24-hour", "12-hour (AM/PM)"],
                 "title": "Clock time format",
                 "description": "Global standard for clocks and times."
+            },
+            "date_format": {
+                "type": "string",
+                "default": "auto",
+                "enum": list(DATE_FORMATS),
+                "enum_titles": list(DATE_FORMATS.values()),
+                "title": "Date format",
+                "description": "How dates are written.",
+                "help": "The words are in the mirror's language; this picks the order and style. The browser's own date picker follows the phone's or computer's language."
             },
             "temperature_unit": {
                 "type": "string",

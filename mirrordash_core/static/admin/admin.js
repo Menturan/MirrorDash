@@ -793,7 +793,12 @@ function arrayItemSummary(card) {
     const off = own.enabled?.type === 'checkbox' && !own.enabled.checked;
     title.textContent = label ? label + (off ? ' \u00b7 off' : '') : `# ${index + 1}: ${title.dataset.itemTitle || 'Item'}`;
     const day = fields.find((el) => el.matches('[data-month-day]') && el.value);
-    const dayText = day && `${Number(day.value.slice(3))} ${day.parentElement.querySelector('[data-month]').selectedOptions[0].text}`;
+    let dayText = '';
+    if (day) {  // in the drop-downs' order, which follows the date format
+        const [first, second] = day.parentElement.querySelectorAll('select');
+        const words = (select) => (select.matches('[data-day]') ? Number(day.value.slice(3)) : select.selectedOptions[0].text);
+        dayText = `${words(first)} ${words(second)}`;
+    }
     sub.textContent = filled.find((input) => input.value.trim() !== label)?.value.trim() || dayText || '';
 }
 

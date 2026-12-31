@@ -5,7 +5,16 @@ import re
 
 import pytest
 
+from mirrordash_core import forms
 from mirrordash_core.forms import render_array_item, render_schema_form
+
+
+@pytest.fixture(autouse=True)
+def date_setting(monkeypatch):
+    """The saved global settings the forms read; a test changes them (day first: Swedish)."""
+    settings = {"language": "sv"}
+    monkeypatch.setattr(forms, "load_config", lambda: {"globals": settings})
+    return settings
 
 
 def test_the_type_picks_the_box_the_format_changes_it_never_the_name():
@@ -76,6 +85,14 @@ def test_a_required_day_of_the_year_requires_both_drop_downs():
 
 def test_the_reset_link_says_the_day_in_words():
     assert 'data-default-text="1 December"' in day_form("", DAY | {"default": "12-01"})
+
+
+def test_a_month_first_date_format_puts_the_month_first(date_setting):
+    date_setting["date_format"] = "MMMM d, y"
+    html = day_form("12-03", DAY | {"default": "12-01"})
+    assert chosen(html) == ("12-03", ["12", "03"])
+    assert 'id="field-modules-m--first" class="form-control" data-month' in html and html.count('id="field-modules-m--first"') == 1
+    assert 'data-default-text="December 1"' in html
 
 
 def test_a_date_is_the_browsers_date_picker():

@@ -8,7 +8,7 @@
             <div class="form-label-desc">
                 <div class="field-title-row"><label for="sys-dev-logging" class="field-title">Developer logging</label>
                     {{ help_button({"title": "Developer logging", "help": "Keeps the whole system log on the SD card across restarts, to find out why something went wrong (up to 64 MB; read it under Logs → Raspberry Pi). Writing it wears the card, so it turns itself off after 7 days. Switch it off and on again for 7 more days."}) }}</div>
-                <p class="field-description">Keeps the system log across restarts, for 7 days.{% if dev_logging_until %} <strong>On until {{ dev_logging_until.strftime("%Y-%m-%d %H:%M") }}</strong>{% endif %}</p>
+                <p class="field-description">Keeps the system log across restarts, for 7 days.{% if dev_logging_until %} <strong>On until {{ admin_date(dev_logging_until, year=True) }} {{ dev_logging_until.strftime("%H:%M") }}</strong>{% endif %}</p>
             </div>
             <label class="switch">
                 <input type="hidden" name="on" value="false">

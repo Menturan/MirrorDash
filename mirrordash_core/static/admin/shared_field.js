@@ -20,7 +20,7 @@ document.addEventListener('change', (event) => {
     const row = own?.closest('.shared-row');
     const control = row && document.getElementById(row.dataset.sharedControl);
     if (!control) return;
-    // A day of the year's id is its day drop-down: the value is in the hidden input beside it
+    // A day of the year's id is its first drop-down: the value is in the hidden input beside it
     const box = control.closest('.month-day')?.querySelector('[data-month-day]') ?? control;
     const fieldset = row.parentElement.querySelector('.shared-box');
     if (own.checked) {

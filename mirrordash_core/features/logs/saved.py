@@ -15,6 +15,8 @@ from pathlib import Path
 
 from fastapi import HTTPException
 
+from mirrordash_core.dates import admin_date
+
 logger = logging.getLogger("mirrordash.core.logs")
 
 SAVED_LOG_DIR = Path("/storage/mirrordash/logs")
@@ -62,8 +64,10 @@ def saved_logs() -> list[dict]:
     for path in sorted(files, key=lambda p: p.stat().st_mtime, reverse=True):
         kind = KINDS.get(kind_of(path.name), "Saved log")
         stat = path.stat()
+        made = datetime.fromtimestamp(stat.st_mtime)
         logs.append({"filename": path.name, "kind": kind,
-                     "created": datetime.fromtimestamp(stat.st_mtime).strftime("%Y-%m-%d %H:%M"),
+                     "created": made.strftime("%Y-%m-%d %H:%M"),  # the diagnostics download's
+                     "created_formatted": f"{admin_date(made, year=True)} {made:%H:%M}",  # the admin page's
                      "size": f"{stat.st_size / 1024:.0f} KB"})
     return logs
 

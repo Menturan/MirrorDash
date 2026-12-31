@@ -5,6 +5,7 @@ Both read the saved samples: call them in a thread."""
 from datetime import datetime
 
 from mirrordash_core.config import load_config
+from mirrordash_core.dates import admin_date
 from mirrordash_core.features.measure import analysis, watch
 
 ROWS = (("screen", "Screen", "MB"), ("core", "MirrorDash", "MB"), ("modules", "Modules", "MB"),
@@ -12,9 +13,8 @@ ROWS = (("screen", "Screen", "MB"), ("core", "MirrorDash", "MB"), ("modules", "M
 
 
 def _date(t: int) -> str:
-    """"Dec 22", in the mirror's time zone, like the bell's."""
-    time = datetime.fromtimestamp(t).astimezone()
-    return f"{time:%b} {time.day}"
+    """"Dec 22" (by the date format), in the mirror's time zone, like the bell's."""
+    return admin_date(datetime.fromtimestamp(t).astimezone())
 
 
 def _days(seconds: int) -> str:

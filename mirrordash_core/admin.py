@@ -28,12 +28,14 @@ from mirrordash_core.config import (
     load_config,
     write_atomic,
 )
+from mirrordash_core.dates import admin_date
 from mirrordash_core.forms import POSITIONS
 
 PACKAGE_DIR = Path(__file__).parent.resolve()
 # Each feature keeps its templates next to its code; the page shells live in templates/
 templates = Jinja2Templates(directory=[str(PACKAGE_DIR / "templates"),
                                        *sorted(str(p) for p in PACKAGE_DIR.glob("features/*/templates"))])
+templates.env.globals["admin_date"] = admin_date
 templates.env.globals["POSITIONS"] = POSITIONS  # the screen map's "Move to" menu
 
 logger = logging.getLogger("mirrordash.core.admin")

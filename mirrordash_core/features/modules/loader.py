@@ -3,8 +3,8 @@
 
 It lives in the module host, in the instance's own process (instance.py), as its own user, never in the
 core's (ARCHITECTURE #41). The helpers a module gets (_inject_module_helpers) are self.translate,
-self.fetch and self.fetch_json (module_fetch.py), self.render_template, self.video_is_playing,
-self.video_window, self.expose and self.gpio. Finding modules and reading their files is module_files.py;
+self.format_date, self.date_pattern, self.fetch and self.fetch_json (module_fetch.py), self.render_template,
+self.video_is_playing, self.video_window, self.expose and self.gpio. Finding modules and reading their files is module_files.py;
 the settings drawer's preview is preview.py."""
 
 import asyncio
@@ -26,6 +26,7 @@ from jinja2 import (
     select_autoescape,
 )
 
+from mirrordash_core import dates
 from mirrordash_core.config import get_module_dir
 from mirrordash_core.event_bus import event_bus
 from mirrordash_core.features.modules.module_fetch import _make_fetch
@@ -58,6 +59,14 @@ def _inject_module_helpers(plugin_instance, package_name: str, translations: dic
                 return val
             return default if default is not None else key
         plugin_instance.translate = translate
+
+    globals_config = config.get("globals") or {}
+    if not hasattr(plugin_instance, "format_date"):
+        def format_date(day, weekday: str | None = None, month: str = "short", year: bool = False) -> str:
+            return dates.format_date(day, globals_config, weekday, month, year)
+        plugin_instance.format_date = format_date
+    if not hasattr(plugin_instance, "date_pattern"):  # for a module that draws dates in the browser
+        plugin_instance.date_pattern = functools.partial(dates.date_pattern, globals_config)
 
     fetch, fetch_json = _make_fetch(config.get("cache_dir"), module_name, link.awake, getattr(plugin_instance, "keep_running", False),
                                     lambda: getattr(plugin_instance, "interval", None), fixtures)

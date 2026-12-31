@@ -13,6 +13,9 @@ from datetime import date
 from jinja2 import Environment, PackageLoader
 from markupsafe import Markup
 
+from mirrordash_core.config import load_config
+from mirrordash_core.dates import month_first
+
 logger = logging.getLogger("mirrordash.core.forms")
 
 
@@ -174,6 +177,7 @@ class Field:
     required: bool = False  # in its schema's "required": the browser won't send the form empty (setting_rules.py)
     copy_text: str = ""  # copy_value filled in from the stored values of the form level, the row's first text
     suggestions: list = field(default_factory=list)  # names to offer in a text box (a <datalist>)
+    month_first: bool = False  # a day of the year: the month's drop-down and words before the day's
 
     @property
     def value(self) -> str:
@@ -233,7 +237,8 @@ class Field:
         if self.schema.get("format") == "slider" and isinstance(default, (int, float)):
             return self.slider_text(default)
         if self.schema.get("format") == "month-day" and (day := month_day_value(default)):
-            return f"{int(day[3:])} {MONTHS[int(day[:2]) - 1]}"
+            number, month = int(day[3:]), MONTHS[int(day[:2]) - 1]
+            return f"{month} {number}" if self.month_first else f"{number} {month}"
         if default == "":
             return "empty"
         return f"{default} {self.unit}".strip()
@@ -342,6 +347,7 @@ def render_schema_form(schema: dict, current_values: dict, name_prefix: str = ""
         widget = next((widget for matches, widget in WIDGET_RULES if matches(key, prop)), "text")
         if widget == "month_day":
             field.stored_value = month_day_value(field.stored_value)
+            field.month_first = month_first(load_config().get("globals", {}))
         html = _render(widget, field)
         if shared and key in shared:
             html = _macros().shared_field(field, shared[key], Markup(html))
