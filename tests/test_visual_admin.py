@@ -854,6 +854,62 @@ def test_an_icon_setting_is_chosen_in_a_grid(page, server_url):
     assert dialog.is_visible() and not dialog.locator(".icon-remove").is_visible()  # a required one can't be emptied
 
 
+def test_a_day_of_the_year_is_chosen_as_a_day_and_a_month(page, server_url):
+    """month_day.js: the two drop-downs write one value, which the reset link and a list row's line follow; half
+    a date stops the save."""
+    from mirrordash_core.forms import render_schema_form
+    day = {"type": "string", "format": "month-day", "title": "First day"}
+    people = {"type": "array", "items": {"type": "object", "properties": {
+        "name": {"type": "string"}, "date": {**day, "title": "Date"}}}}
+    form = render_schema_form({"properties": {"first": {**day, "default": "12-01"}, "people": people}},
+                              {"first": "01-06", "people": [{"name": "Ada", "date": "2016-03-14"}]}, "modules[t]")
+    open_sheet(page, server_url)
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.evaluate("""html => { const box = document.querySelector('#config-fields-global .module-config-form');
+        box.insertAdjacentHTML('afterbegin', `<div id="day-test">${html}</div>`);
+        window.edits = []; for (const type of ['input', 'change']) box.addEventListener(type, e => { if (e.target.type === 'hidden') edits.push(type); });
+        box.dispatchEvent(new CustomEvent('htmx:afterSwap', { bubbles: true, detail: { target: box.firstElementChild } }));
+        box.querySelectorAll('#day-test .array-item-card').forEach(arrayItemSummary);  // as when the sheet is swapped in
+        updateResetLinks(box); }""", form)
+    value = page.locator("[name='modules[t][first]']")
+    first = page.locator("#day-test > .schema-field").first
+    date_day, month = first.locator("[data-day]"), first.locator("[data-month]")
+    assert value.input_value() == "01-06" and date_day.input_value() == "06" and month.input_value() == "01"
+    page.wait_for_timeout(400)  # the sheet has slid to its phone place
+    boxes = [date_day.bounding_box(), month.bounding_box()]
+    assert min(round(b["height"]) for b in boxes) >= 44 and boxes[0]["y"] == boxes[1]["y"] and boxes[0]["width"] < boxes[1]["width"]
+
+    date_day.select_option("31")
+    assert value.input_value() == "01-31" and page.evaluate("edits") == ["input", "change"]
+    month.select_option("02")
+    assert value.input_value() == "02-29" and date_day.input_value() == "29"
+    assert date_day.locator("option[value='30']").is_disabled()
+
+    month.select_option("")  # clearing one clears both, and neither is then asked for
+    assert value.input_value() == "" and date_day.input_value() == ""
+    valid = "() => document.querySelector('#config-fields-global .module-config-form').checkValidity()"
+    assert first.locator("select:required").count() == 0
+    month.select_option("04")  # half a date: the day is asked for, and the sheet's save waits for it
+    assert value.input_value() == "" and month.input_value() == "04" and not page.evaluate(valid)
+    posted = []
+    page.on("request", lambda request: posted.append(request.url) if "/save?" in request.url else None)
+    page.click("#config-fields-global button[type=submit]")
+    assert first.locator(".field-error").inner_text() == "Choose both a day and a month."
+
+    first.locator(".reset-link").click()
+    assert value.input_value() == "12-01" and date_day.input_value() == "01" and month.input_value() == "12"
+    assert first.locator(".field-error").count() == 0 and posted == []
+
+    row = page.locator("#day-test .array-item-card")
+    assert row.locator(".array-item-sub").inner_text() == "14 March"
+    row.locator(".array-item-summary").click()
+    row.locator("[data-month]").select_option("05")
+    assert page.locator("[name='modules[t][people][0][date]']").input_value() == "05-14"
+    assert row.locator(".array-item-index-title").inner_text() == "Ada"
+    assert row.locator(".array-item-sub").inner_text() == "14 May"
+    page.set_viewport_size({"width": 1280, "height": 720})
+
+
 @pytest.mark.only_browser("webkit")  # as a phone's Safari: createImageBitmap's orientation, toBlob
 def test_a_files_setting_shrinks_a_photo_to_the_screen_before_sending_it(page, server_url):
     """The admin page shrinks an image on the phone (a JPEG at the screen's longest side, the photo's date

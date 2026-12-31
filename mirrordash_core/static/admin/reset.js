@@ -3,7 +3,7 @@
 // the default back, firing input and change so show_if, the preview and the summaries follow.
 
 function resetControl(wrapper) {
-    return wrapper.querySelector('input[name]:not([type=hidden]), select[name], textarea[name]');
+    return wrapper.querySelector('input[name]:not([type=hidden]), input[data-month-day], select[name], textarea[name]');
 }
 
 function resetValueIsDefault(control, defaultValue) {

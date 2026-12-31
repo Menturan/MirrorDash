@@ -12,6 +12,7 @@ There are two kinds of releases:
 ### App
 
 - **Choose an icon from a grid**: an icon setting, for example a calendar's or a Home Assistant entity's, now opens all icons to tap on, with the common ones in groups and a search. Icons you have already chosen stay as they are.
+- **Dates are chosen, not typed**: a module's setting for a day of the year, such as a birthday, can now be a day and a month to choose, and a full date a date picker. Modules have to be updated to use them.
 
 ### OS image
 

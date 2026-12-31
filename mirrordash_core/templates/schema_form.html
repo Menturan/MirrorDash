@@ -139,6 +139,25 @@
     <input{{ rules(f) }} type="time" id="{{ f.id }}" name="{{ f.name }}" value="{{ f.value }}" class="form-control"></div>
 {%- endmacro %}
 
+{# A day of the year, "MM-DD" or blank: a day and a month to choose. month_day.js writes the two into the hidden
+   input, the only one with a name. #}
+{% macro month_day(f) -%}
+{% set month = f.value[:2]|int %}{% set day = f.value[3:]|int %}
+{% set last = MONTH_DAYS[month - 1] if month else 31 %}
+<div class="form-group schema-field"{{ reset_data(f) }}>{{ label(f) }}
+    <div class="month-day"{% if f.required %} data-required{% endif %}><input type="hidden" data-month-day name="{{ f.name }}" value="{{ f.value }}">
+    <select{% if f.required %} required{% endif %} id="{{ f.id }}" class="form-control" data-day aria-label="{{ f.title }}, day"><option value="">Day</option>
+    {%- for number in range(1, 32) %}<option value="{{ '%02d' % number }}"{% if number == day %} selected{% endif %}{% if number > last %} disabled hidden{% endif %}>{{ number }}</option>{% endfor %}</select>
+    <select{% if f.required %} required{% endif %} class="form-control" data-month aria-label="{{ f.title }}, month"><option value="">Month</option>
+    {%- for name in MONTHS %}<option value="{{ '%02d' % loop.index }}"{% if loop.index == month %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></div></div>
+{%- endmacro %}
+
+{# "YYYY-MM-DD" or blank, in the browser's own date picker #}
+{% macro date(f) -%}
+<div class="form-group schema-field"{{ reset_data(f) }}>{{ label(f) }}
+    <input{{ rules(f) }} type="date" id="{{ f.id }}" name="{{ f.name }}" value="{{ f.value }}" class="form-control"></div>
+{%- endmacro %}
+
 {# An address at home the module may reach (client.py lets the module host through to it). The schema's
    default is only a hint, never filled in: saving the form must not open an address the owner didn't type. #}
 {% macro lan_url(f) -%}

@@ -772,7 +772,7 @@ function moveArrayItem(btn, direction) {
 // A folded list item's line (forms.py _row_summary does the same on the server): its name (a filled text field
 // whose key ends in "name"), else its first field in order that says something (a select's choice or a filled
 // text field), " · off" after it while its "enabled" switch is off; the
-// next filled text field beside it; "# 2: Calendar" while there is nothing to say. Only the row's own fields
+// next filled text field beside it, else its filled day of the year ("14 March"); "# 2: Calendar" while there is nothing to say. Only the row's own fields
 // count, not those of a list or object inside it.
 function arrayItemSummary(card) {
     const title = card.querySelector('.array-item-index-title');
@@ -792,7 +792,9 @@ function arrayItemSummary(card) {
     const index = [...card.parentElement.querySelectorAll('.array-item-card')].indexOf(card);
     const off = own.enabled?.type === 'checkbox' && !own.enabled.checked;
     title.textContent = label ? label + (off ? ' \u00b7 off' : '') : `# ${index + 1}: ${title.dataset.itemTitle || 'Item'}`;
-    sub.textContent = filled.find((input) => input.value.trim() !== label)?.value.trim() || '';
+    const day = fields.find((el) => el.matches('[data-month-day]') && el.value);
+    const dayText = day && `${Number(day.value.slice(3))} ${day.parentElement.querySelector('[data-month]').selectedOptions[0].text}`;
+    sub.textContent = filled.find((input) => input.value.trim() !== label)?.value.trim() || dayText || '';
 }
 
 for (const type of ['input', 'change']) document.addEventListener(type, (event) => {

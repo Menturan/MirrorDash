@@ -21,3 +21,8 @@
 }
 .reset-link:hover { text-decoration: underline; }
 .reset-link[hidden] { display: none; }
+
+/* A day of the year: the day narrow, the month the rest (month_day.js) */
+.month-day { display: flex; gap: 8px; }
+.month-day [data-day] { flex: 0 0 84px; }
+.month-day [data-month] { flex: 1; min-width: 0; }

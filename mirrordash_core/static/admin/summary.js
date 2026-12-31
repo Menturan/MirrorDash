@@ -55,7 +55,7 @@ function sharedSummary(block) {
     if (!warn) return void (slot.textContent = slot.dataset.text);
     const icon = Object.assign(document.createElement('i'), { className: 'fas fa-circle-exclamation' });
     icon.setAttribute('aria-hidden', 'true');
-    slot.replaceChildren(icon, ` ${missing.filter(Boolean).join(', ') || 'Required setting'} missing`);
+    slot.replaceChildren(icon, ` ${[...new Set(missing.filter(Boolean))].join(', ') || 'Required setting'} missing`);
 }
 
 window.updateSheetSummaries = function (root = document) {

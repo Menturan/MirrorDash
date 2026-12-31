@@ -18,8 +18,10 @@ function sharedWrite(box, value) {
 document.addEventListener('change', (event) => {
     const own = event.target.closest?.('.shared-own input');
     const row = own?.closest('.shared-row');
-    const box = row && document.getElementById(row.dataset.sharedControl);
-    if (!box) return;
+    const control = row && document.getElementById(row.dataset.sharedControl);
+    if (!control) return;
+    // A day of the year's id is its day drop-down: the value is in the hidden input beside it
+    const box = control.closest('.month-day')?.querySelector('[data-month-day]') ?? control;
     const fieldset = row.parentElement.querySelector('.shared-box');
     if (own.checked) {
         fieldset.disabled = fieldset.hidden = false;

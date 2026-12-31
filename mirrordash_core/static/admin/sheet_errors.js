@@ -31,7 +31,7 @@ function showFieldErrors(form, fields) {
     }
     updateErrorCount(form);
     const first = shown.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))[0];
-    first?.scrollIntoView({ block: 'center' });
+    (first?.type === 'hidden' ? first.parentElement : first)?.scrollIntoView({ block: 'center' });
     first?.focus({ preventScroll: true });
     return shown.length > 0;
 }

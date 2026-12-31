@@ -203,6 +203,13 @@ EXAMPLES = [
     ("Time", "type: string  +  format: time  (\"HH:MM\" or blank)", "", {
         "switch_time": {"type": "string", "format": "time", "title": "Switch to Tomorrow At", "default": "13:00"}},
      {}, [], ""),
+    ("Day of the Year", "type: string  +  format: month-day  (\"MM-DD\" or blank)",
+     "For what comes back every year, a birthday or a season's first day. 29 February can be chosen.", {
+         "first_day": {"type": "string", "format": "month-day", "title": "First Day", "default": "12-01"}},
+     {}, [], ""),
+    ("Date", "type: string  +  format: date  (\"YYYY-MM-DD\" or blank)", "", {
+        "start_date": {"type": "string", "format": "date", "title": "Start Date", "default": ""}},
+     {}, [], ""),
     ("Home Network Address", "type: string  +  format: lan-url",
      "The module reaches the home network only at the addresses typed into these. The default is a hint, never filled in.", {
          "url": {"type": "string", "format": "lan-url", "title": "Home Assistant Address",
@@ -217,8 +224,8 @@ EXAMPLES = [
      "For what is the same in every instance of the module (a server, an account): the owner sets it once and each "
      "instance uses it, unless that instance turns on <b>Own value</b>. The module sees no difference: "
      "<code>self.config[\"url\"]</code> as always. Try the switch. Only on a text, number, switch or dropdown "
-     "(<code>password</code>, <code>lan-url</code>, <code>textarea</code>, <code>color</code>, <code>icon</code> and "
-     "<code>time</code> too), at the top of the settings: not in a list item, an object, a list of boxes, files, "
+     "(<code>password</code>, <code>lan-url</code>, <code>textarea</code>, <code>color</code>, <code>icon</code>, "
+     "<code>time</code>, <code>month-day</code> and <code>date</code> too), at the top of the settings: not in a list item, an object, a list of boxes, files, "
      "a list or search setting or the core's own fields. Below, three instances, the second with its own token.", {
          "url": {"type": "string", "format": "lan-url", "title": "Home Assistant Address", "shared": True,
                  "default": "http://homeassistant.local:8123"},
