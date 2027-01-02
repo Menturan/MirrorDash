@@ -160,7 +160,18 @@ The first long run of *Measure this mirror* (`features/measure`), Pi 3B, app 0.2
 
 - **The core grew from 66 to 87 MB, by being measured**: 15.8 of the 21.1 MB came in the sample right after the hourly look, which read the whole growing file inside the core. Everything else added 1.6 MB in the last 80 hours.
 - **Kept memory, not a leak** (the mirror's file played back on x86-64, Python 3.14.5, growth over 106 looks): a growing file 5 MB and still rising, a file of one size level at 5 to 8 MB, no look 0.1 MB, the look in a process of its own 0.7 MB. That look takes 1.0 s on the Pi with 1321 samples.
-- **The screen's web process** ended at 155 to 165 MB. Between two of WebKit's clean-ups it rises 0.2 to 0.8 MB an hour with the screen off. The level after a clean-up was 140 to 143 MB on December 30, 148 to 154 after five page reloads on December 31 and 154 to 155 the two days after. Not known: whether page reloads raise it.
+- **The screen's web process** ended at 155 to 165 MB. Between two of WebKit's clean-ups it rises 0.2 to 0.8 MB an hour with the screen off. The level after a clean-up was 140 to 143 MB on December 30, 148 to 154 after five page reloads on December 31 and 154 to 155 the two days after. Page reloads raise it, see below.
+
+## Page reloads and the screen's memory
+
+2027-01-02, WPE 2.54.6. Every saved setting reloads the mirror's page.
+
+- **On the Pi 3B** (0.26.0-os1) 16 reloads took the screen from 152 to 177 MB, about 1.5 MB each. Eight minutes' rest and two screen wakes gave nothing back.
+- **The same on x86-64**, in a container with the same WPE version and the mirror's recorded cards, 90 reloads one second apart, growth per reload from 30 to 90: 1.3 to 1.5 MB, still rising. Without the cards' scripts 0.0 to 0.3 MB, and with scripts that do nothing none.
+- **The cause is WebKit's cache for `querySelectorAll`** with a plain tag or class selector (`'.clock-hm'`, `'div'`, `'*'`). The document keeps the results, the results hold the elements and the elements keep the document, so the old page is never freed. A lone `root.querySelectorAll('div').length` in a card's script gives the whole leak; the same elements found with `:not(script):not(style)`, which is not cached, give none. Of our modules only the clock does this.
+- **WebKit has fixed it in its main branch** (bug 327220, commit 9e56c49291, 2026-10-13: `removedLastRef()` empties the cache). 2.54.6 doesn't have it.
+- **Two ways round it, tried in the container only**: the clock asking with `':scope ' + selector` (199 MB after 90 reloads, 314 to 337 as it is), or the page removing every element in the cards' shadow roots on `pagehide` (233 to 254 MB, 0.1 to 0.2 MB per reload, for any module).
+- Ruled out: fonts, timers, the WebSocket, the observers, the Content-Security-Policy and JavaScript garbage not yet collected.
 
 ## MQTT against a broker
 
