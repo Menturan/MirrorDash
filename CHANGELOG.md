@@ -15,7 +15,9 @@ There are two kinds of releases:
 - **Choose an icon from a grid**: an icon setting, for example a calendar's or a Home Assistant entity's, now opens all icons to tap on, with the common ones in groups and a search. Icons you have already chosen stay as they are.
 - **Dates are chosen, not typed**: a module's setting for a day of the year, such as a birthday, can now be a day and a month to choose, and a full date a date picker. Modules have to be updated to use them.
 
-### OS image
+## [0.26.0-os1] - 2027-01-02
+
+OS image with MirrorDash 0.26.0.
 
 - **Security updates**: the screen's web engine is WPE WebKit 2.54.6 (was 2.54.5), and the system has Debian's newest security fixes.
 - **Pages with several large pictures no longer crash the screen on a Raspberry Pi 3**: the web engine made picture sheets larger than its graphics chip can take.
