@@ -154,6 +154,14 @@ Behind ARCHITECTURE #56.
   The cause is in WebKit, also in its main branch on 2026-12-22: labwc gives the output a new id each time it comes back, WebKit makes a `DisplayLink` for every id and never removes one (`DisplayLinkCollection`, "FIXME: Remove unused display links?"), and each holds the display open for its vblank. Six times off and on: 1 to 7 as it is, 0 to 0 with `WEBKIT_FORCE_VBLANK_TIMER=1`, which skips that code.
   What happens at the limit, simulated on the same Pi: with the limit lowered to what the process had open (`prlimit`), it went on through 7 times off and on. It opened no more `card0`, the page loaded again when asked, and it drew as before (590 messages to labwc in 5 s, 592 before). With the limit at 65536 and 1100 more `card0` opened (`gdb`) it drew as before too (574). Not tried: video at the limit.
 
+## The measuring over days
+
+The first long run of *Measure this mirror* (`features/measure`), Pi 3B, app 0.26.0, OS 0.26.0-os1, 2026-12-28 to 2027-01-02, 107 hours without a restart.
+
+- **The core grew from 66 to 87 MB, by being measured**: 15.8 of the 21.1 MB came in the sample right after the hourly look, which read the whole growing file inside the core. Everything else added 1.6 MB in the last 80 hours.
+- **Kept memory, not a leak** (the mirror's file played back on x86-64, Python 3.14.5, growth over 106 looks): a growing file 5 MB and still rising, a file of one size level at 5 to 8 MB, no look 0.1 MB, the look in a process of its own 0.7 MB. That look takes 1.0 s on the Pi with 1321 samples.
+- **The screen's web process** ended at 155 to 165 MB. Between two of WebKit's clean-ups it rises 0.2 to 0.8 MB an hour with the screen off. The level after a clean-up was 140 to 143 MB on December 30, 148 to 154 after five page reloads on December 31 and 154 to 155 the two days after. Not known: whether page reloads raise it.
+
 ## MQTT against a broker
 
 Behind ARCHITECTURE #42.

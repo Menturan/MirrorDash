@@ -12,6 +12,8 @@ import json
 import logging
 import os
 import re
+import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -22,7 +24,7 @@ from mirrordash_core.config import (
     load_config,
     write_atomic,
 )
-from mirrordash_core.features.measure import analysis, sample
+from mirrordash_core.features.measure import analysis, report, sample
 from mirrordash_core.host import installed_os_build
 
 logger = logging.getLogger("mirrordash.core.measure")
@@ -32,6 +34,7 @@ LOOK_EVERY = 12  # samples between two looks for findings: reading three weeks o
 DURATION = 20 * analysis.DAY  # how long it stays on once switched on
 KEEP = 21 * analysis.DAY  # the most a file holds
 TRIM_TO = 20 * analysis.DAY  # a trim leaves this much: rewritten once a day, not every round
+REPORT_TIMEOUT = 120  # seconds: three weeks of lines on a busy Pi 3
 BASELINES = 2  # other versions' files kept beside the running one
 
 
@@ -52,23 +55,6 @@ def _folder() -> Path:
 def _path() -> Path:
     name = f"{get_core_version()}_{installed_os_build() or 'dev'}"
     return _folder() / f"{re.sub(r'[^A-Za-z0-9._+-]', '-', name)}.jsonl"
-
-
-def _read(path: Path) -> list[dict]:
-    """The file's lines; one that doesn't read (a power cut) is skipped. No file: nothing yet."""
-    try:
-        text = path.read_text(encoding="utf-8", errors="replace")
-    except FileNotFoundError:
-        return []
-    lines = []
-    for line in text.splitlines():
-        try:
-            value = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(value, dict) and ("told" in value or ("t" in value and "units" in value)):
-            lines.append(value)
-    return lines
 
 
 def _append(path: Path, value: dict) -> None:
@@ -93,7 +79,8 @@ def _trim(path: Path, now: int) -> None:
             return
     if now - oldest <= KEEP:
         return
-    kept = [value for value in _read(path) if "told" in value or value["t"] >= now - TRIM_TO]
+    # ponytail: read inside the app, but only from the 21st day on; if it is to run longer, trim in report.py's process
+    kept = [value for value in report.read(path) if "told" in value or value["t"] >= now - TRIM_TO]
     write_atomic(path, "".join(json.dumps(value) + "\n" for value in kept))
 
 
@@ -103,21 +90,16 @@ def _others(current: Path) -> list[Path]:
 
 
 def result() -> dict:
-    """What the admin page shows: "now" is the newest sample's figures, "before" the baseline's medians.
-    Reads the files: call it in a thread."""
+    """What the admin page shows: report.py's figures, and the names of the two files they come from.
+    Waits for a process of its own (report.py says why): call it in a thread."""
     path = _path()
-    samples = [value for value in _read(path) if "told" not in value]
-    others = _others(path)
-    baseline = [value for value in _read(others[0]) if "told" not in value] if others else None
-    return {"version": path.stem,
-            "since": samples[0]["t"] if samples else None,
-            "samples": len(samples),
-            "latest": samples[-1] if samples else None,
-            "now": analysis.figures(samples[-1]) if samples else {},
-            "before": analysis.medians(baseline or []),
-            "baseline": others[0].stem if others else None,
-            "findings": analysis.findings(samples, baseline),
-            "ready": analysis.ready(samples)}
+    before = next(iter(_others(path)), None)
+    files = [str(path), str(before)] if before else [str(path)]
+    done = subprocess.run([sys.executable, "-m", "mirrordash_core.features.measure.report", *files],
+                          capture_output=True, text=True, timeout=REPORT_TIMEOUT)
+    if done.returncode:
+        raise RuntimeError(f"the report failed: {done.stderr.strip()[-300:]}")
+    return {"version": path.stem, "baseline": before.stem if before else None, **json.loads(done.stdout)}
 
 
 def _measure(look: bool) -> tuple[Path, list[dict]]:
@@ -130,8 +112,8 @@ def _measure(look: bool) -> tuple[Path, list[dict]]:
     _trim(path, taken["t"])
     for old in _others(path)[BASELINES:]:
         old.unlink(missing_ok=True)
-    told = {value["told"] for value in _read(path) if "told" in value}
-    return path, [finding for finding in result()["findings"] if finding["key"] not in told]
+    found = result()
+    return path, [finding for finding in found["findings"] if finding["key"] not in found["told"]]
 
 
 _told: set[tuple[Path, str]] = set()  # also in memory: a full card must not ring the bell every round

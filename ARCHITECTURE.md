@@ -649,6 +649,7 @@ Each decision starts with **In short**, a sentence or two: read only those to sk
 * **Off by default**: it is for trying test versions and chasing a fault, and writes to the SD card all day. It ends after 20 days so it isn't forgotten on.
 * **Three days before growth is said**: memory goes up and down with the day's use. Each third of three days holds a whole day with its quiet night, when caches have been thrown away.
 * **The floor over days, the median slope in the stress test**: over days there are many samples and quiet hours, so a leak shows as the lowest values rising. `scripts/stress_mirror.py` has a few samples from a short, busy run, where a leaking screen jumps up and down and its floor needn't rise; it takes the median slope between all pairs instead.
+* **The saved samples are read in a process of its own** (`report.py`), once an hour and when the admin page shows them: read inside the core, the growing file made the core grow about 4 MB a day, the very thing it looks for ([MEASUREMENTS.md](MEASUREMENTS.md#the-measuring-over-days)).
 * **Limits**: the limits in `analysis.py` are first guesses. A restart of a service starts its three days over.
 
 ## 72. A Date Format of Its Own Beside the Language

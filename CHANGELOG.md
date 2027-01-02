@@ -14,6 +14,7 @@ There are two kinds of releases:
 - **Choose how dates are written**: the new *Date format* setting, under *Settings*, has 31 December 2026, December 31, 2026 and the number styles. *Automatic*, the default, follows the mirror's language. Modules have to be updated to use it.
 - **Choose an icon from a grid**: an icon setting, for example a calendar's or a Home Assistant entity's, now opens all icons to tap on, with the common ones in groups and a search. Icons you have already chosen stay as they are.
 - **Dates are chosen, not typed**: a module's setting for a day of the year, such as a birthday, can now be a day and a month to choose, and a full date a date picker. Modules have to be updated to use them.
+- **Measuring the mirror no longer uses more memory every day**: with *Measure this mirror* on, MirrorDash itself grew by about 4 MB a day, because it read all saved figures every hour. They are now read in a short process of their own.
 
 ## [0.26.0-os1] - 2027-01-02
 

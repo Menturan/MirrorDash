@@ -8,7 +8,7 @@ import subprocess
 import pytest
 
 from mirrordash_core import notifications
-from mirrordash_core.features.measure import analysis, sample, watch
+from mirrordash_core.features.measure import analysis, report, sample, watch
 
 DAY, HOUR = analysis.DAY, analysis.HOUR
 T0 = 1_766_000_000
@@ -142,7 +142,7 @@ def test_old_lines_are_trimmed_and_old_versions_dropped(mirror):
         os.utime(other, (T0 - age, T0 - age))
     mirror["file"].write_text("".join(json.dumps(make(T0 - d * DAY)) + "\n" for d in (22, 21, 19, 1)))
     asyncio.run(watch.check())
-    assert [s["t"] for s in watch._read(mirror["file"])] == [T0 - 19 * DAY, T0 - DAY, T0]
+    assert [s["t"] for s in report.read(mirror["file"])] == [T0 - 19 * DAY, T0 - DAY, T0]
     assert sorted(p.name for p in mirror["file"].parent.iterdir()) == ["0.8_dev.jsonl", "0.9_dev.jsonl", "1.0.0_dev.jsonl"]
     assert watch.result()["baseline"] == "0.9_dev"
 
@@ -165,6 +165,26 @@ def test_findings_are_looked_for_now_and_then(mirror, monkeypatch):
         asyncio.run(watch.check())
     assert len(notifications.items()) == 1
     assert watch.result()["samples"] == 3  # every round is kept
+
+
+def test_the_saved_lines_are_not_read_inside_the_app(mirror, monkeypatch):
+    """Read in the app's own process, the growing file made the app's memory grow with it."""
+    def read_here(*args):
+        raise AssertionError("read in the app's process")
+    monkeypatch.setattr(report, "read", read_here)
+    mirror["sample"] = make(T0, restarts=0)
+    asyncio.run(watch.check())
+    mirror["sample"] = make(T0 + 300, restarts=1)
+    asyncio.run(watch.check())
+    assert watch.result()["samples"] == 2
+    assert len(notifications.items()) == 1
+
+
+def test_a_report_that_fails_says_why(mirror, monkeypatch, caplog):
+    monkeypatch.setattr(watch.sys, "executable", "false")
+    asyncio.run(watch.check())
+    assert "the report failed" in caplog.text
+    assert len(report.read(mirror["file"])) == 1  # the sample is kept
 
 
 def test_a_full_card_is_logged_once(mirror, monkeypatch, caplog):
